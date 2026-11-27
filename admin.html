@@ -873,9 +873,128 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
   <!-- 09. HOMEPAGE HTML -->
   <section id="homepagePage" class="admin-page hidden"><h2>Homepage Sections</h2><p class="muted">Preview which books appear in each homepage collection. Use the arrows to change section order.</p><div class="toolbar"><button id="refreshHomepage">Refresh Homepage</button><button id="resetHomepageOrder">Reset Section Order</button></div><p class="hint">Homepage section order is saved in this browser only. Book order is saved in Supabase through the Books manager.</p><div id="homepageMessage" class="message"></div><div id="homepageContent"></div></section>
 
-  <!-- 10. GENRES HTML -->
-  <section id="genresPage" class="admin-page hidden"><h2>Genre Library</h2><p class="muted">The genre and subgenre choices used in Book Management.</p><div id="genresContent" class="card-grid"></div></section>
 
+<!-- =========================================
+     16. GENRES MANAGER HTML
+========================================= -->
+
+<section id="genresPage" class="admin-page hidden">
+
+  <div class="gm-header">
+    <div>
+      <h2>Genres Manager</h2>
+      <p class="muted">
+        Create, edit, organize and manage your book genres and subgenres.
+      </p>
+    </div>
+
+    <button type="button" id="gmNew" class="primary">
+      + Add Genre
+    </button>
+  </div>
+
+  <div class="gm-toolbar">
+    <input
+      type="search"
+      id="gmSearch"
+      placeholder="Search genres and subgenres..."
+    >
+
+    <select id="gmFilter">
+      <option value="all">All Genres</option>
+      <option value="main">Main Genres</option>
+      <option value="sub">Subgenres</option>
+      <option value="inactive">Inactive Genres</option>
+    </select>
+  </div>
+
+  <div class="gm-layout">
+
+    <div class="gm-editor card">
+      <h3 id="gmFormTitle">Add New Genre</h3>
+
+      <form id="gmForm">
+
+        <input type="hidden" id="gmId">
+
+        <label for="gmName">Genre Name</label>
+        <input
+          type="text"
+          id="gmName"
+          placeholder="Enter genre name"
+          required
+        >
+
+        <label for="gmSlug">Slug</label>
+        <input
+          type="text"
+          id="gmSlug"
+          placeholder="genre-name"
+          required
+        >
+
+        <label for="gmParent">Parent Genre</label>
+        <select id="gmParent">
+          <option value="">Main Genre (No Parent)</option>
+        </select>
+
+        <label for="gmDescription">Description</label>
+        <textarea
+          id="gmDescription"
+          rows="3"
+          placeholder="Describe this genre..."
+        ></textarea>
+
+        <label for="gmImage">Image URL</label>
+        <input
+          type="url"
+          id="gmImage"
+          placeholder="https://example.com/image.jpg"
+        >
+
+        <label for="gmOrder">Display Order</label>
+        <input
+          type="number"
+          id="gmOrder"
+          value="0"
+          min="0"
+        >
+
+        <label class="gm-active">
+          <input type="checkbox" id="gmActive" checked>
+          Genre is active
+        </label>
+
+        <div class="gm-form-actions">
+          <button type="submit" class="primary" id="gmSave">
+            Save Genre
+          </button>
+
+          <button type="button" id="gmCancel" class="secondary">
+            Cancel
+          </button>
+        </div>
+
+        <p id="gmMessage" class="muted"></p>
+
+      </form>
+    </div>
+
+    <div class="gm-library card">
+      <div class="gm-library-heading">
+        <h3>Genre Library</h3>
+        <span id="gmCount">0 Genres</span>
+      </div>
+
+      <div id="gmList" class="gm-list">
+        <p class="muted">Loading genres...</p>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+    
   <!-- 11. NOTIFICATIONS HTML -->
   <section id="notificationsPage" class="admin-page hidden"><h2>Notification & Interest Settings</h2><p class="muted">Control which books display Notify Me / free-interest and Pre-order options. These are display settings; delivery integrations are separate.</p><div class="toolbar"><button id="refreshNotifications">Refresh</button></div><div id="notificationsMessage" class="message"></div><div id="notificationsContent" class="card-grid"></div></section>
 
