@@ -1243,80 +1243,81 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
 (() => {
   'use strict';
 
-  const loginForm = $('loginForm');
-  const loginButton = $('loginButton');
-  const logoutButton = $('logoutButton');
+  document.addEventListener('submit', async event => {
+    const form = event.target;
 
-  if (loginForm) {
-    loginForm.addEventListener('submit', async event => {
-      event.preventDefault();
+    if (form.id !== 'loginForm') return;
 
-      if (loginButton?.disabled) return;
+    event.preventDefault();
+    event.stopPropagation();
 
+    const loginButton = $('loginButton');
+
+    if (loginButton?.disabled) return;
+
+    if (loginButton) {
+      loginButton.disabled = true;
+      loginButton.textContent = 'Signing In...';
+    }
+
+    setMessage('loginMessage', 'Connecting securely...');
+
+    try {
+      const email = $('email')?.value.trim();
+      const password = $('password')?.value;
+
+      if (!email || !password) {
+        throw new Error('Enter your email and password.');
+      }
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      if (!data.user) {
+        throw new Error('Login was not confirmed.');
+      }
+
+      await openAdmin(data.user);
+
+    } catch (error) {
+      console.error('Login failed:', error);
+
+      setMessage(
+        'loginMessage',
+        'Login error: ' + error.message
+      );
+
+    } finally {
       if (loginButton) {
-        loginButton.disabled = true;
-        loginButton.textContent = 'Signing In...';
+        loginButton.disabled = false;
+        loginButton.textContent = 'Sign In';
       }
+    }
+  });
 
-      setMessage('loginMessage', 'Connecting securely...');
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('#logoutButton');
 
-      try {
-        const email = $('email')?.value.trim();
-        const password = $('password')?.value;
+    if (!button) return;
 
-        if (!email || !password) {
-          throw new Error('Enter your email and password.');
-        }
+    button.disabled = true;
 
-        const { data, error } = await db.auth.signInWithPassword({
-          email,
-          password
-        });
+    try {
+      const { error } = await db.auth.signOut();
 
-        if (error) throw error;
+      if (error) throw error;
 
-        if (!data.user) {
-          throw new Error('Login was not confirmed.');
-        }
+      location.reload();
 
-        setMessage('loginMessage', '');
-
-        await openAdmin(data.user);
-
-      } catch (error) {
-        console.error('Login failed:', error);
-
-        setMessage(
-          'loginMessage',
-          'Login error: ' + error.message
-        );
-
-      } finally {
-        if (loginButton) {
-          loginButton.disabled = false;
-          loginButton.textContent = 'Sign In';
-        }
-      }
-    });
-  }
-
-  if (logoutButton) {
-    logoutButton.addEventListener('click', async () => {
-      logoutButton.disabled = true;
-
-      try {
-        const { error } = await db.auth.signOut();
-
-        if (error) throw error;
-
-        location.reload();
-
-      } catch (error) {
-        alert('Logout error: ' + error.message);
-        logoutButton.disabled = false;
-      }
-    });
-  }
+    } catch (error) {
+      alert('Logout error: ' + error.message);
+      button.disabled = false;
+    }
+  });
 
 })();
          
