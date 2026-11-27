@@ -1394,342 +1394,726 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
 
 </section>
    
-<!-- =========================================================
+
+<!-- =========================================
      16. GENRES MANAGER CSS
-========================================================= -->
+========================================= -->
 
 <style>
-.gm-toolbar {
+#genresPage .gm-header,
+#genresPage .gm-library-heading,
+#genresPage .gm-form-actions,
+#genresPage .gm-toolbar {
   display: flex;
-  gap: 10px;
-  margin: 20px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.gm-toolbar input,
-.gm-toolbar select {
-  flex: 1;
-  min-width: 150px;
+#genresPage .gm-header {
+  margin-bottom: 22px;
 }
 
-.gm-form {
-  background: #15151b;
-  border: 1px solid #38343a;
-  border-radius: 10px;
-  padding: 18px;
-  display: grid;
-  gap: 13px;
+#genresPage .gm-header h2,
+#genresPage .gm-library-heading h3 {
+  margin: 0;
+}
+
+#genresPage .gm-toolbar {
   margin-bottom: 20px;
 }
 
-.gm-form.hidden {
-  display: none;
+#genresPage .gm-toolbar input {
+  flex: 1;
+  min-width: 180px;
 }
 
-.gm-form label {
+#genresPage .gm-toolbar select {
+  min-width: 160px;
+}
+
+#genresPage .gm-layout {
   display: grid;
-  gap: 6px;
-  color: #ddd;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(300px, 1.5fr);
+  gap: 20px;
+  align-items: start;
 }
 
-.gm-form input:not([type="checkbox"]),
-.gm-form select,
-.gm-form textarea,
-.gm-toolbar input,
-.gm-toolbar select {
-  background: #101014;
-  color: #fff;
-  border: 1px solid #38343a;
-  border-radius: 7px;
-  padding: 12px;
+#genresPage .gm-editor,
+#genresPage .gm-library {
+  min-width: 0;
+  padding: 20px;
+}
+
+#genresPage .gm-editor h3 {
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+#genresPage .gm-editor label {
+  display: block;
+  margin: 14px 0 7px;
+  font-weight: 600;
+}
+
+#genresPage .gm-editor input:not([type="checkbox"]),
+#genresPage .gm-editor select,
+#genresPage .gm-editor textarea {
   width: 100%;
   box-sizing: border-box;
 }
 
-.gm-form textarea {
-  min-height: 85px;
-  resize: vertical;
-}
-
-.gm-form h3,
-.gm-card h3 {
-  color: #d4af37;
-  margin: 0;
-}
-
-.gm-check {
+#genresPage .gm-active {
   display: flex !important;
   align-items: center;
-  gap: 9px !important;
+  gap: 9px;
 }
 
-.gm-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 8px;
+#genresPage .gm-active input {
+  accent-color: var(--gold, #d4af37);
 }
 
-.gm-card {
-  background: #15151b;
-  border: 1px solid #38343a;
-  border-radius: 9px;
-  padding: 15px;
-  margin-bottom: 10px;
+#genresPage .gm-form-actions {
+  justify-content: flex-start;
+  margin-top: 20px;
 }
 
-.gm-card p {
-  color: #aaa;
-  margin: 7px 0;
+#genresPage .gm-library-heading {
+  margin-bottom: 18px;
 }
 
-.gm-card .gm-type {
-  color: #d4af37;
+#genresPage #gmCount {
+  color: var(--gold, #d4af37);
   font-size: 13px;
 }
 
-.gm-actions button {
+#genresPage .gm-list {
+  display: grid;
+  gap: 12px;
+}
+
+#genresPage .gm-item {
+  padding: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 10px;
+  background: var(--panel, #15151b);
+}
+
+#genresPage .gm-item-top,
+#genresPage .gm-item-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#genresPage .gm-item h4 {
+  margin: 0;
+}
+
+#genresPage .gm-item p {
+  margin: 8px 0;
+}
+
+#genresPage .gm-item-actions {
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+
+#genresPage .gm-item-actions button {
   cursor: pointer;
 }
 
-.gm-empty {
-  padding: 25px;
-  text-align: center;
-  color: #aaa;
-  border: 1px dashed #38343a;
-  border-radius: 10px;
+#genresPage .gm-subgenres {
+  margin: 12px 0 0 14px;
+  padding-left: 14px;
+  border-left: 2px solid rgba(212, 175, 55, 0.3);
+  display: grid;
+  gap: 9px;
 }
 
-@media (max-width: 600px) {
-  .gm-toolbar {
-    flex-direction: column;
+#genresPage .gm-subgenre {
+  padding: 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+#genresPage .gm-status {
+  font-size: 11px;
+  color: var(--gold, #d4af37);
+  text-transform: uppercase;
+}
+
+#genresPage .gm-empty {
+  padding: 25px;
+  text-align: center;
+  color: var(--muted, #999);
+}
+
+@media (max-width: 800px) {
+  #genresPage .gm-layout {
+    grid-template-columns: 1fr;
   }
 
-  .gm-toolbar input,
-  .gm-toolbar select {
-    width: 100%;
+  #genresPage .gm-editor,
+  #genresPage .gm-library {
+    padding: 15px;
   }
 }
 </style>
-   
-<!-- =========================================================
-     16. GENRES MANAGER JAVASCRIPT
-========================================================= -->
+         
 
-<script>
+
+/* =========================================
+   16. GENRES MANAGER JAVASCRIPT
+   WORLD OF BLESSGLOW
+========================================= */
+
 const AdminGenres = (() => {
+  'use strict';
+
   let rows = [];
 
   const $g = id => document.getElementById(id);
+
   const form = $g('gmForm');
 
+  /* =========================================
+     LOAD GENRES FROM SUPABASE
+  ========================================= */
+
   async function load() {
-    setMessage('gmMessage', 'Loading genres...');
+    const list = $g('gmList');
+
+    if (list) {
+      list.innerHTML = '<p class="muted">Loading genres...</p>';
+    }
 
     try {
       const { data, error } = await db
         .from('genres')
         .select('*')
-        .order('display_order')
-        .order('name');
+        .order('display_order', { ascending: true })
+        .order('name', { ascending: true });
 
       if (error) throw error;
 
       rows = data || [];
+
       fillParents();
       render();
 
-      setMessage('gmMessage', `${rows.length} genres loaded.`);
     } catch (error) {
-      setMessage('gmMessage', 'Could not load genres: ' + error.message);
-      console.error(error);
+      console.error('Genres loading error:', error);
+
+      if (list) {
+        list.innerHTML =
+          '<p class="gm-empty">Could not load genres: ' +
+          escapeHTML(error.message) +
+          '</p>';
+      }
+
+      setMessage('gmMessage', error.message);
+      throw error;
     }
   }
 
-  function fillParents(excludeId = '') {
-    $g('gmParent').innerHTML =
-      '<option value="">Main Genre</option>' +
-      rows
-        .filter(g => !g.parent_id && g.id !== excludeId)
-        .map(g => `
-          <option value="${escapeHTML(g.id)}">
-            ${escapeHTML(g.name)}
-          </option>
-        `).join('');
+  /* =========================================
+     FIND GENRE BY ID
+  ========================================= */
+
+  function findGenre(id) {
+    return rows.find(row => String(row.id) === String(id));
   }
 
-  function render() {
-    const search = $g('gmSearch').value.toLowerCase().trim();
-    const filter = $g('gmFilter').value;
+  function childrenOf(id) {
+    return rows.filter(row => String(row.parent_id) === String(id));
+  }
 
-    const filtered = rows.filter(g => {
-      const isMain = !g.parent_id;
-      const parent = rows.find(x => x.id === g.parent_id);
-      const matchesSearch =
-        g.name.toLowerCase().includes(search) ||
-        (parent?.name || '').toLowerCase().includes(search);
+  /* =========================================
+     PARENT GENRE OPTIONS
+  ========================================= */
 
-      return matchesSearch &&
-        (filter === 'all' ||
-         (filter === 'main' && isMain) ||
-         (filter === 'sub' && !isMain) ||
-         (filter === 'inactive' && !g.is_active));
+  function fillParents(excludeId = '') {
+    const select = $g('gmParent');
+    if (!select) return;
+
+    const currentValue = select.value;
+
+    const parents = rows.filter(row =>
+      !row.parent_id &&
+      String(row.id) !== String(excludeId)
+    );
+
+    select.innerHTML =
+      '<option value="">Main Genre (No Parent)</option>';
+
+    parents.forEach(parent => {
+      const option = document.createElement('option');
+
+      option.value = parent.id;
+      option.textContent = parent.name;
+
+      select.appendChild(option);
     });
 
-    $g('gmList').innerHTML = filtered.map(g => {
-      const parent = rows.find(x => x.id === g.parent_id);
+    if (
+      currentValue &&
+      parents.some(parent => String(parent.id) === String(currentValue))
+    ) {
+      select.value = currentValue;
+    }
+  }
 
-      return `
-        <div class="gm-card">
-          <h3>${escapeHTML(g.name)}</h3>
+  /* =========================================
+     RENDER GENRE LIBRARY
+  ========================================= */
 
-          <p class="gm-type">
-            ${parent ? 'Subgenre of ' + escapeHTML(parent.name) : 'Main Genre'}
-          </p>
+  function render() {
+    const list = $g('gmList');
+    if (!list) return;
 
-          <p>${g.is_active ? 'Active' : 'Inactive'}</p>
+    const search = ($g('gmSearch')?.value || '')
+      .trim()
+      .toLowerCase();
 
-          <p>${escapeHTML(g.description || '')}</p>
+    const filter = $g('gmFilter')?.value || 'all';
 
-          <div class="gm-actions">
-            <button type="button" data-edit="${escapeHTML(g.id)}">
-              Edit
-            </button>
+    let visible = rows.filter(row => {
+      const parent = findGenre(row.parent_id);
 
-            <button type="button" data-delete="${escapeHTML(g.id)}">
-              Delete
-            </button>
+      const matchesSearch =
+        !search ||
+        row.name.toLowerCase().includes(search) ||
+        (parent?.name || '').toLowerCase().includes(search);
+
+      let matchesFilter = true;
+
+      if (filter === 'main') {
+        matchesFilter = !row.parent_id;
+      }
+
+      if (filter === 'sub') {
+        matchesFilter = !!row.parent_id;
+      }
+
+      if (filter === 'inactive') {
+        matchesFilter = !row.is_active;
+      }
+
+      return matchesSearch && matchesFilter;
+    });
+
+    const mainGenres = visible.filter(row => !row.parent_id);
+    const subGenres = visible.filter(row => !!row.parent_id);
+
+    let output = '';
+
+    mainGenres.forEach(genre => {
+      const children = subGenres.filter(
+        child => String(child.parent_id) === String(genre.id)
+      );
+
+      output += renderGenre(genre, children);
+    });
+
+    subGenres.forEach(genre => {
+      if (!findGenre(genre.parent_id)) {
+        output += renderGenre(genre, []);
+      }
+    });
+
+    list.innerHTML = output ||
+      '<div class="gm-empty">No matching genres found.</div>';
+
+    const count = $g('gmCount');
+
+    if (count) {
+      count.textContent =
+        `${visible.length} ${visible.length === 1 ? 'Genre' : 'Genres'}`;
+    }
+  }
+
+  /* =========================================
+     GENRE CARD
+  ========================================= */
+
+  function renderGenre(genre, children) {
+    const activeLabel = genre.is_active ? 'Active' : 'Inactive';
+
+    const childHTML = children.map(child => `
+      <div class="gm-subgenre">
+        <div class="gm-item-top">
+          <div>
+            <h4>${escapeHTML(child.name)}</h4>
+            <span class="gm-status">
+              ${child.is_active ? 'Active' : 'Inactive'}
+            </span>
           </div>
         </div>
-      `;
-    }).join('') || '<div class="gm-empty">No genres found.</div>';
+
+        <p class="muted">
+          Slug: ${escapeHTML(child.slug)}
+        </p>
+
+        <div class="gm-item-actions">
+          <button
+            type="button"
+            class="small"
+            data-action="edit"
+            data-id="${escapeHTML(child.id)}"
+          >Edit</button>
+
+          <button
+            type="button"
+            class="small danger"
+            data-action="delete"
+            data-id="${escapeHTML(child.id)}"
+          >Delete</button>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="gm-item">
+
+        <div class="gm-item-top">
+          <div>
+            <h4>${escapeHTML(genre.name)}</h4>
+            <span class="gm-status">${activeLabel}</span>
+          </div>
+
+          <span class="muted">
+            ${children.length} Subgenres
+          </span>
+        </div>
+
+        <p class="muted">
+          Slug: ${escapeHTML(genre.slug)}
+        </p>
+
+        <p class="muted">
+          ${escapeHTML(genre.description || 'No description provided.')}
+        </p>
+
+        <div class="gm-item-actions">
+          <button
+            type="button"
+            class="small"
+            data-action="edit"
+            data-id="${escapeHTML(genre.id)}"
+          >Edit</button>
+
+          <button
+            type="button"
+            class="small danger"
+            data-action="delete"
+            data-id="${escapeHTML(genre.id)}"
+          >Delete</button>
+        </div>
+
+        ${children.length ? `
+          <div class="gm-subgenres">
+            ${childHTML}
+          </div>
+        ` : ''}
+
+      </div>
+    `;
   }
+
+  /* =========================================
+     RESET FORM
+  ========================================= */
 
   function reset() {
-    form.reset();
-    $g('gmId').value = '';
-    $g('gmActive').checked = true;
-    $g('gmFormTitle').textContent = 'Add Genre';
+    form?.reset();
+
+    if ($g('gmId')) $g('gmId').value = '';
+    if ($g('gmOrder')) $g('gmOrder').value = '0';
+    if ($g('gmActive')) $g('gmActive').checked = true;
+
+    if ($g('gmFormTitle')) {
+      $g('gmFormTitle').textContent = 'Add New Genre';
+    }
+
+    if ($g('gmSave')) {
+      $g('gmSave').textContent = 'Save Genre';
+    }
+
     fillParents();
-    form.classList.add('hidden');
+
+    setMessage('gmMessage', '');
   }
 
-  $g('gmNew').addEventListener('click', () => {
-    reset();
-    form.classList.remove('hidden');
-  });
+  /* =========================================
+     EDIT GENRE
+  ========================================= */
 
-  $g('gmCancel').addEventListener('click', reset);
-  $g('gmSearch').addEventListener('input', render);
-  $g('gmFilter').addEventListener('change', render);
+  function edit(id) {
+    const genre = findGenre(id);
+    if (!genre) return;
 
-  $g('gmName').addEventListener('input', () => {
+    fillParents(genre.id);
+
+    $g('gmId').value = genre.id;
+    $g('gmName').value = genre.name || '';
+    $g('gmSlug').value = genre.slug || '';
+    $g('gmParent').value = genre.parent_id || '';
+    $g('gmDescription').value = genre.description || '';
+    $g('gmImage').value = genre.image_url || '';
+    $g('gmOrder').value = genre.display_order ?? 0;
+    $g('gmActive').checked = !!genre.is_active;
+
+    $g('gmFormTitle').textContent = 'Edit Genre';
+    $g('gmSave').textContent = 'Update Genre';
+
+    setMessage('gmMessage', '');
+
+    $g('gmFormTitle').scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+  }
+
+  /* =========================================
+     SAVE GENRE
+  ========================================= */
+
+  async function save(event) {
+    event.preventDefault();
+
+    const saveButton = $g('gmSave');
+
+    if (saveButton.disabled) return;
+
+    const id = $g('gmId').value;
+    const name = $g('gmName').value.trim();
+    const slug = slugify($g('gmSlug').value);
+    const parentId = $g('gmParent').value || null;
+
+    if (!name || !slug) {
+      setMessage('gmMessage', 'Enter a genre name and slug.');
+      return;
+    }
+
+    const existing = id ? findGenre(id) : null;
+
+    if (id && !existing) {
+      setMessage('gmMessage', 'This genre could not be found.');
+      return;
+    }
+
+    if (parentId) {
+      const parent = findGenre(parentId);
+
+      if (!parent || parent.parent_id) {
+        setMessage(
+          'gmMessage',
+          'A subgenre must belong directly to a main genre.'
+        );
+        return;
+      }
+
+      if (String(parent.id) === String(id)) {
+        setMessage(
+          'gmMessage',
+          'A genre cannot be its own parent.'
+        );
+        return;
+      }
+    }
+
+    if (existing && !existing.parent_id && parentId) {
+      if (childrenOf(id).length) {
+        setMessage(
+          'gmMessage',
+          'Move or remove this genre’s subgenres before making it a subgenre.'
+        );
+        return;
+      }
+    }
+
+    if (existing && existing.parent_id && !parentId) {
+      // A subgenre may be promoted to a main genre.
+      // Its own children are not permitted by this manager.
+      if (childrenOf(id).length) {
+        setMessage(
+          'gmMessage',
+          'This genre has children and cannot be promoted yet.'
+        );
+        return;
+      }
+    }
+
+    const duplicate = rows.find(row =>
+      row.slug === slug &&
+      String(row.id) !== String(id)
+    );
+
+    if (duplicate) {
+      setMessage('gmMessage', 'This slug is already being used.');
+      return;
+    }
+
+    const payload = {
+      name,
+      slug,
+      parent_id: parentId,
+      description: $g('gmDescription').value.trim() || null,
+      image_url: $g('gmImage').value.trim() || null,
+      display_order: Math.max(
+        0,
+        Number($g('gmOrder').value) || 0
+      ),
+      is_active: $g('gmActive').checked
+    };
+
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving...';
+
+    try {
+      let result;
+
+      if (id) {
+        result = await db
+          .from('genres')
+          .update(payload)
+          .eq('id', id);
+      } else {
+        result = await db
+          .from('genres')
+          .insert(payload);
+      }
+
+      if (result.error) throw result.error;
+
+      setMessage(
+        'gmMessage',
+        id ? 'Genre updated successfully.' : 'Genre created successfully.'
+      );
+
+      reset();
+      await load();
+
+      if (
+        window.AdminBooks &&
+        typeof AdminBooks.refreshGenres === 'function'
+      ) {
+        await AdminBooks.refreshGenres();
+      }
+
+    } catch (error) {
+      console.error('Genre save error:', error);
+      setMessage('gmMessage', 'Could not save genre: ' + error.message);
+
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = id ? 'Update Genre' : 'Save Genre';
+    }
+  }
+
+  /* =========================================
+     DELETE GENRE
+  ========================================= */
+
+  async function remove(id) {
+    const genre = findGenre(id);
+    if (!genre) return;
+
+    const children = childrenOf(id);
+
+    if (children.length) {
+      alert(
+        'This main genre still has subgenres. Delete or move its subgenres first.'
+      );
+      return;
+    }
+
+    const confirmed = confirm(
+      `Are you sure you want to delete "${genre.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const { error } = await db
+        .from('genres')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+
+      if (String($g('gmId')?.value) === String(id)) {
+        reset();
+      }
+
+      setMessage('gmMessage', 'Genre deleted successfully.');
+
+      await load();
+
+      if (
+        window.AdminBooks &&
+        typeof AdminBooks.refreshGenres === 'function'
+      ) {
+        await AdminBooks.refreshGenres();
+      }
+
+    } catch (error) {
+      console.error('Genre delete error:', error);
+      alert('Could not delete genre: ' + error.message);
+    }
+  }
+
+  /* =========================================
+     EVENT LISTENERS
+  ========================================= */
+
+  $g('gmNew')?.addEventListener('click', reset);
+
+  $g('gmCancel')?.addEventListener('click', reset);
+
+  $g('gmSearch')?.addEventListener('input', render);
+
+  $g('gmFilter')?.addEventListener('change', render);
+
+  $g('gmName')?.addEventListener('input', () => {
     if (!$g('gmId').value) {
       $g('gmSlug').value = slugify($g('gmName').value);
     }
   });
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-
-    const id = $g('gmId').value;
-
-    const payload = {
-      name: $g('gmName').value.trim(),
-      slug: $g('gmSlug').value.trim(),
-      parent_id: $g('gmParent').value || null,
-      description: $g('gmDescription').value.trim(),
-      image_url: $g('gmImage').value.trim() || null,
-      display_order: Number($g('gmOrder').value) || 0,
-      is_active: $g('gmActive').checked
-    };
-
-    if (!payload.name || !payload.slug) {
-      setMessage('gmMessage', 'Enter a genre name and slug.');
-      return;
-    }
-
-    try {
-      const result = id
-        ? await db.from('genres').update(payload).eq('id', id)
-        : await db.from('genres').insert(payload);
-
-      if (result.error) throw result.error;
-
-      reset();
-      await load();
-
-      if (typeof AdminBooks !== 'undefined') {
-        await AdminBooks.refreshGenres();
-      }
-
-    } catch (error) {
-      setMessage('gmMessage', 'Save failed: ' + error.message);
-    }
+  $g('gmSlug')?.addEventListener('input', () => {
+    $g('gmSlug').value = slugify($g('gmSlug').value);
   });
 
-  $g('gmList').addEventListener('click', async event => {
-    const button = event.target.closest('button');
+  form?.addEventListener('submit', save);
+
+  $g('gmList')?.addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
     if (!button) return;
 
-    const editId = button.dataset.edit;
-    const deleteId = button.dataset.delete;
+    const id = button.dataset.id;
 
-    if (editId) {
-      const g = rows.find(x => x.id === editId);
-      if (!g) return;
-
-      fillParents(g.id);
-
-      $g('gmId').value = g.id;
-      $g('gmName').value = g.name;
-      $g('gmSlug').value = g.slug;
-      $g('gmParent').value = g.parent_id || '';
-      $g('gmDescription').value = g.description || '';
-      $g('gmImage').value = g.image_url || '';
-      $g('gmOrder').value = g.display_order || 0;
-      $g('gmActive').checked = g.is_active;
-      $g('gmFormTitle').textContent = 'Edit Genre';
-
-      form.classList.remove('hidden');
-      return;
+    if (button.dataset.action === 'edit') {
+      edit(id);
     }
 
-    if (deleteId) {
-      const g = rows.find(x => x.id === deleteId);
-      if (!g) return;
-
-      if (rows.some(x => x.parent_id === deleteId)) {
-        alert('Delete this genre’s subgenres first.');
-        return;
-      }
-
-      if (!confirm(`Delete "${g.name}"?`)) return;
-
-      try {
-        const { error } = await db
-          .from('genres')
-          .delete()
-          .eq('id', deleteId);
-
-        if (error) throw error;
-
-        await load();
-
-        if (typeof AdminBooks !== 'undefined') {
-          await AdminBooks.refreshGenres();
-        }
-
-      } catch (error) {
-        setMessage('gmMessage', 'Delete failed: ' + error.message);
-      }
+    if (button.dataset.action === 'delete') {
+      remove(id);
     }
   });
 
-  return { load };
+  return {
+    load,
+    reset
+  };
+
 })();
-</script>
-   
+         
+
 
      17. CHAPTERS MANAGER JAVASCRIPT — independent module
      ========================================================= -->
@@ -1827,12 +2211,195 @@ async function load(){setMessage('settingsMessage','Calculating dashboard totals
 $('refreshSettings').addEventListener('click',load);return{load};})();
 </script>
 
-<!-- =========================================================
-     25. SECURITY MANAGER JAVASCRIPT — independent module
-     ========================================================= -->
-<script>
-const AdminSecurity=(()=>{async function load(){const {data,error}=await db.auth.getUser();if(error)throw error;const user=data.user,meta=user?.app_metadata||{};$('securityContent').innerHTML=`<h3>Signed-in administrator</h3><p><b>Email:</b> ${escapeHTML(user?.email||'Not available')}</p><p><b>Role:</b> ${escapeHTML(meta.role||(meta.roles||[]).join(', ')||'No role shown')}</p><p><b>User ID:</b> <span class="hint">${escapeHTML(user?.id||'')}</span></p><p class="hint">Your administrator access is checked using Supabase app_metadata. Do not place a service-role key in this file.</p>`;}
-$('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value,c=$('confirmPassword').value;if(p.length<8){setMessage('securityMessage','Use at least 8 characters.');return;}if(p!==c){setMessage('securityMessage','The passwords do not match.');return;}setMessage('securityMessage','Updating password...');const {error}=await db.auth.updateUser({password:p});if(error){setMessage('securityMessage','Update failed: '+error.message);return;}$('passwordForm').reset();setMessage('securityMessage','Password updated successfully.');});return{load};})();
-</script>
-</body>
-</html>
+
+/* =========================================
+   25. SECURITY MANAGER JAVASCRIPT
+   WORLD OF BLESSGLOW
+========================================= */
+
+const AdminSecurity = (() => {
+  'use strict';
+
+  /* =========================================
+     LOAD SECURITY INFORMATION
+  ========================================= */
+
+  async function load() {
+    const content = $('securityContent');
+
+    if (content) {
+      content.innerHTML = `
+        <div class="card">
+          <p class="muted">Checking administrator access...</p>
+        </div>
+      `;
+    }
+
+    try {
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const user = sessionData.session?.user;
+
+      if (!user) {
+        throw new Error('No active administrator session found.');
+      }
+
+      const isAdmin = await verifyAdminUser(user);
+
+      if (!isAdmin) {
+        throw new Error('Administrator access could not be verified.');
+      }
+
+      if (content) {
+        content.innerHTML = `
+          <div class="card">
+            <h3>Administrator Account</h3>
+
+            <p>
+              <strong>Email:</strong>
+              ${escapeHTML(user.email || 'Not available')}
+            </p>
+
+            <p>
+              <strong>Administrator Access:</strong>
+              <span class="status status-active">Verified</span>
+            </p>
+
+            <p class="muted">
+              Your administrator permissions are verified through
+              the Supabase admin_users table.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Password Security</h3>
+
+            <p class="muted">
+              Change your account password using the form below.
+            </p>
+          </div>
+        `;
+      }
+
+      setMessage('securityMessage', '');
+
+    } catch (error) {
+      console.error('Security loading error:', error);
+
+      if (content) {
+        content.innerHTML = `
+          <div class="card">
+            <h3>Security Information</h3>
+            <p class="muted">
+              ${escapeHTML(error.message)}
+            </p>
+          </div>
+        `;
+      }
+
+      setMessage(
+        'securityMessage',
+        'Could not load security information: ' + error.message
+      );
+
+      throw error;
+    }
+  }
+
+  /* =========================================
+     CHANGE ACCOUNT PASSWORD
+  ========================================= */
+
+  const passwordForm = $('passwordForm');
+
+  passwordForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const button = passwordForm.querySelector(
+      'button[type="submit"]'
+    );
+
+    const newPassword = $('newPassword')?.value || '';
+    const confirmPassword = $('confirmPassword')?.value || '';
+
+    if (button?.disabled) return;
+
+    if (newPassword.length < 8) {
+      setMessage(
+        'securityMessage',
+        'Your new password must contain at least 8 characters.'
+      );
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setMessage(
+        'securityMessage',
+        'The passwords do not match.'
+      );
+      return;
+    }
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Updating Password...';
+    }
+
+    setMessage('securityMessage', 'Updating your password...');
+
+    try {
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const user = sessionData.session?.user;
+
+      if (!user) {
+        throw new Error('Your session has expired. Please sign in again.');
+      }
+
+      const isAdmin = await verifyAdminUser(user);
+
+      if (!isAdmin) {
+        throw new Error('Administrator access could not be verified.');
+      }
+
+      const { error } = await db.auth.updateUser({
+        password: newPassword
+      });
+
+      if (error) throw error;
+
+      passwordForm.reset();
+
+      setMessage(
+        'securityMessage',
+        'Your password has been updated successfully.'
+      );
+
+    } catch (error) {
+      console.error('Password update error:', error);
+
+      setMessage(
+        'securityMessage',
+        'Password update failed: ' + error.message
+      );
+
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Update Password';
+      }
+    }
+  });
+
+  return {
+    load
+  };
+
+})();
+       
