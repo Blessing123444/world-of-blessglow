@@ -935,21 +935,23 @@ $('logoutButton').addEventListener('click',async()=>{const {error}=await db.auth
 })();
 </script>
 
+   
 <!-- =========================================================
-     16. BOOKS MANAGER JAVASCRIPT — replace only BOOKS HTML + JS
-     ========================================================= -->
-<!-- 16. GENRES MANAGER HTML -->
+     16. GENRES MANAGER HTML
+========================================================= -->
+
 <section id="genresPage" class="admin-page hidden">
+
   <div class="page-head">
     <div>
       <h2>Genres Manager</h2>
       <p class="muted">Manage main genres and subgenres.</p>
     </div>
-    <button class="primary" id="gmNew">+ Add Genre</button>
+    <button class="primary" type="button" id="gmNew">+ Add Genre</button>
   </div>
 
   <div class="gm-toolbar">
-    <input id="gmSearch" placeholder="Search genres...">
+    <input id="gmSearch" type="search" placeholder="Search genres...">
     <select id="gmFilter">
       <option value="all">All Genres</option>
       <option value="main">Main Genres</option>
@@ -959,248 +961,389 @@ $('logoutButton').addEventListener('click',async()=>{const {error}=await db.auth
   </div>
 
   <form id="gmForm" class="gm-form hidden">
+    <h3 id="gmFormTitle">Add Genre</h3>
+
     <input type="hidden" id="gmId">
 
-    <input id="gmName" placeholder="Genre name" required>
-    <input id="gmSlug" placeholder="Slug" required>
+    <label>Genre Name
+      <input id="gmName" placeholder="Enter genre name" required>
+    </label>
 
-    <select id="gmParent">
-      <option value="">Main Genre</option>
-    </select>
+    <label>Slug
+      <input id="gmSlug" placeholder="genre-slug" required>
+    </label>
 
-    <textarea id="gmDescription" placeholder="Description"></textarea>
-    <input id="gmImage" placeholder="Image URL">
-    <input id="gmOrder" type="number" placeholder="Display order" value="0">
+    <label>Parent Genre
+      <select id="gmParent">
+        <option value="">Main Genre</option>
+      </select>
+    </label>
 
-    <label><input type="checkbox" id="gmActive" checked> Active</label>
+    <label>Description
+      <textarea id="gmDescription" placeholder="Genre description"></textarea>
+    </label>
 
-    <button class="primary" type="submit">Save Genre</button>
-    <button type="button" class="secondary" id="gmCancel">Cancel</button>
+    <label>Image URL
+      <input id="gmImage" type="url" placeholder="https://...">
+    </label>
+
+    <label>Display Order
+      <input id="gmOrder" type="number" value="0">
+    </label>
+
+    <label class="gm-check">
+      <input type="checkbox" id="gmActive" checked>
+      Active
+    </label>
+
+    <div class="gm-actions">
+      <button class="primary" type="submit">Save Genre</button>
+      <button class="secondary" type="button" id="gmCancel">Cancel</button>
+    </div>
   </form>
 
   <p id="gmMessage" class="muted"></p>
   <div id="gmList"></div>
+
 </section>
    
-   /* 16. GENRES MANAGER CSS */
+<!-- =========================================================
+     16. GENRES MANAGER CSS
+========================================================= -->
 
+<style>
 .gm-toolbar {
-  display:flex;
-  gap:10px;
-  margin:20px 0;
-  flex-wrap:wrap;
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+  flex-wrap: wrap;
 }
 
 .gm-toolbar input,
-.gm-toolbar select,
-.gm-form input,
-.gm-form select,
-.gm-form textarea {
-  background:#15151b;
-  color:#fff;
-  border:1px solid #38343a;
-  padding:12px;
-  border-radius:7px;
-  width:100%;
+.gm-toolbar select {
+  flex: 1;
+  min-width: 150px;
 }
 
 .gm-form {
-  background:#15151b;
-  padding:18px;
-  border:1px solid #38343a;
-  border-radius:10px;
-  display:grid;
-  gap:12px;
-  margin-bottom:20px;
+  background: #15151b;
+  border: 1px solid #38343a;
+  border-radius: 10px;
+  padding: 18px;
+  display: grid;
+  gap: 13px;
+  margin-bottom: 20px;
 }
 
-.gm-form.hidden { display:none; }
-
-.gm-card {
-  background:#15151b;
-  border:1px solid #38343a;
-  padding:15px;
-  border-radius:9px;
-  margin-bottom:10px;
+.gm-form.hidden {
+  display: none;
 }
 
-.gm-card h3 { color:#d4af37; }
+.gm-form label {
+  display: grid;
+  gap: 6px;
+  color: #ddd;
+}
+
+.gm-form input:not([type="checkbox"]),
+.gm-form select,
+.gm-form textarea,
+.gm-toolbar input,
+.gm-toolbar select {
+  background: #101014;
+  color: #fff;
+  border: 1px solid #38343a;
+  border-radius: 7px;
+  padding: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.gm-form textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.gm-form h3,
+.gm-card h3 {
+  color: #d4af37;
+  margin: 0;
+}
+
+.gm-check {
+  display: flex !important;
+  align-items: center;
+  gap: 9px !important;
+}
 
 .gm-actions {
-  display:flex;
-  gap:8px;
-  margin-top:10px;
-  flex-wrap:wrap;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.gm-card {
+  background: #15151b;
+  border: 1px solid #38343a;
+  border-radius: 9px;
+  padding: 15px;
+  margin-bottom: 10px;
+}
+
+.gm-card p {
+  color: #aaa;
+  margin: 7px 0;
+}
+
+.gm-card .gm-type {
+  color: #d4af37;
+  font-size: 13px;
 }
 
 .gm-actions button {
-  padding:7px 12px;
-  cursor:pointer;
+  cursor: pointer;
 }
-   
-   /* 16. GENRES MANAGER JAVASCRIPT */
 
+.gm-empty {
+  padding: 25px;
+  text-align: center;
+  color: #aaa;
+  border: 1px dashed #38343a;
+  border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+  .gm-toolbar {
+    flex-direction: column;
+  }
+
+  .gm-toolbar input,
+  .gm-toolbar select {
+    width: 100%;
+  }
+}
+</style>
+   
+<!-- =========================================================
+     16. GENRES MANAGER JAVASCRIPT
+========================================================= -->
+
+<script>
 const AdminGenres = (() => {
   let rows = [];
 
-  const form = $('gmForm');
+  const $g = id => document.getElementById(id);
+  const form = $g('gmForm');
 
   async function load() {
     setMessage('gmMessage', 'Loading genres...');
 
-    const { data, error } = await db
-      .from('genres')
-      .select('*')
-      .order('display_order');
+    try {
+      const { data, error } = await db
+        .from('genres')
+        .select('*')
+        .order('display_order')
+        .order('name');
 
-    if (error) throw error;
+      if (error) throw error;
 
-    rows = data || [];
-    fillParents();
-    render();
-    setMessage('gmMessage', `${rows.length} genres loaded.`);
+      rows = data || [];
+      fillParents();
+      render();
+
+      setMessage('gmMessage', `${rows.length} genres loaded.`);
+    } catch (error) {
+      setMessage('gmMessage', 'Could not load genres: ' + error.message);
+      console.error(error);
+    }
   }
 
-  function fillParents() {
-    $('gmParent').innerHTML =
+  function fillParents(excludeId = '') {
+    $g('gmParent').innerHTML =
       '<option value="">Main Genre</option>' +
-      rows.filter(g => !g.parent_id).map(g =>
-        `<option value="${g.id}">${escapeHTML(g.name)}</option>`
-      ).join('');
+      rows
+        .filter(g => !g.parent_id && g.id !== excludeId)
+        .map(g => `
+          <option value="${escapeHTML(g.id)}">
+            ${escapeHTML(g.name)}
+          </option>
+        `).join('');
   }
 
   function render() {
-    const search = $('gmSearch').value.toLowerCase();
-    const filter = $('gmFilter').value;
+    const search = $g('gmSearch').value.toLowerCase().trim();
+    const filter = $g('gmFilter').value;
 
     const filtered = rows.filter(g => {
-      const main = !g.parent_id;
-      return g.name.toLowerCase().includes(search) &&
+      const isMain = !g.parent_id;
+      const parent = rows.find(x => x.id === g.parent_id);
+      const matchesSearch =
+        g.name.toLowerCase().includes(search) ||
+        (parent?.name || '').toLowerCase().includes(search);
+
+      return matchesSearch &&
         (filter === 'all' ||
-         (filter === 'main' && main) ||
-         (filter === 'sub' && !main) ||
+         (filter === 'main' && isMain) ||
+         (filter === 'sub' && !isMain) ||
          (filter === 'inactive' && !g.is_active));
     });
 
-    $('gmList').innerHTML = filtered.map(g => `
-      <div class="gm-card">
-        <h3>${escapeHTML(g.name)}</h3>
-        <p>${g.parent_id ? 'Subgenre' : 'Main Genre'}</p>
-        <p>${g.is_active ? 'Active' : 'Inactive'}</p>
-        <div class="gm-actions">
-          <button data-edit="${g.id}">Edit</button>
-          <button data-delete="${g.id}">Delete</button>
+    $g('gmList').innerHTML = filtered.map(g => {
+      const parent = rows.find(x => x.id === g.parent_id);
+
+      return `
+        <div class="gm-card">
+          <h3>${escapeHTML(g.name)}</h3>
+
+          <p class="gm-type">
+            ${parent ? 'Subgenre of ' + escapeHTML(parent.name) : 'Main Genre'}
+          </p>
+
+          <p>${g.is_active ? 'Active' : 'Inactive'}</p>
+
+          <p>${escapeHTML(g.description || '')}</p>
+
+          <div class="gm-actions">
+            <button type="button" data-edit="${escapeHTML(g.id)}">
+              Edit
+            </button>
+
+            <button type="button" data-delete="${escapeHTML(g.id)}">
+              Delete
+            </button>
+          </div>
         </div>
-      </div>
-    `).join('') || '<p class="empty">No genres found.</p>';
+      `;
+    }).join('') || '<div class="gm-empty">No genres found.</div>';
   }
 
   function reset() {
     form.reset();
-    $('gmId').value = '';
-    $('gmActive').checked = true;
+    $g('gmId').value = '';
+    $g('gmActive').checked = true;
+    $g('gmFormTitle').textContent = 'Add Genre';
+    fillParents();
     form.classList.add('hidden');
   }
 
-  $('gmNew').addEventListener('click', () => {
+  $g('gmNew').addEventListener('click', () => {
     reset();
     form.classList.remove('hidden');
   });
 
-  $('gmCancel').addEventListener('click', reset);
-  $('gmSearch').addEventListener('input', render);
-  $('gmFilter').addEventListener('change', render);
+  $g('gmCancel').addEventListener('click', reset);
+  $g('gmSearch').addEventListener('input', render);
+  $g('gmFilter').addEventListener('change', render);
 
-  $('gmName').addEventListener('input', () => {
-    if (!$('gmId').value) {
-      $('gmSlug').value = slugify($('gmName').value);
+  $g('gmName').addEventListener('input', () => {
+    if (!$g('gmId').value) {
+      $g('gmSlug').value = slugify($g('gmName').value);
     }
   });
 
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
 
-    const id = $('gmId').value;
+    const id = $g('gmId').value;
+
     const payload = {
-      name: $('gmName').value.trim(),
-      slug: $('gmSlug').value.trim(),
-      parent_id: $('gmParent').value || null,
-      description: $('gmDescription').value.trim(),
-      image_url: $('gmImage').value.trim() || null,
-      display_order: Number($('gmOrder').value) || 0,
-      is_active: $('gmActive').checked
+      name: $g('gmName').value.trim(),
+      slug: $g('gmSlug').value.trim(),
+      parent_id: $g('gmParent').value || null,
+      description: $g('gmDescription').value.trim(),
+      image_url: $g('gmImage').value.trim() || null,
+      display_order: Number($g('gmOrder').value) || 0,
+      is_active: $g('gmActive').checked
     };
 
-    const query = id
-      ? db.from('genres').update(payload).eq('id', id)
-      : db.from('genres').insert(payload);
-
-    const { error } = await query;
-
-    if (error) {
-      setMessage('gmMessage', error.message);
+    if (!payload.name || !payload.slug) {
+      setMessage('gmMessage', 'Enter a genre name and slug.');
       return;
     }
 
-    reset();
-    await load();
-    if (typeof AdminBooks !== 'undefined') {
-      await AdminBooks.refreshGenres();
+    try {
+      const result = id
+        ? await db.from('genres').update(payload).eq('id', id)
+        : await db.from('genres').insert(payload);
+
+      if (result.error) throw result.error;
+
+      reset();
+      await load();
+
+      if (typeof AdminBooks !== 'undefined') {
+        await AdminBooks.refreshGenres();
+      }
+
+    } catch (error) {
+      setMessage('gmMessage', 'Save failed: ' + error.message);
     }
   });
 
-  $('gmList').addEventListener('click', async e => {
-    const edit = e.target.dataset.edit;
-    const del = e.target.dataset.delete;
+  $g('gmList').addEventListener('click', async event => {
+    const button = event.target.closest('button');
+    if (!button) return;
 
-    if (edit) {
-      const g = rows.find(x => x.id === edit);
+    const editId = button.dataset.edit;
+    const deleteId = button.dataset.delete;
+
+    if (editId) {
+      const g = rows.find(x => x.id === editId);
       if (!g) return;
 
-      $('gmId').value = g.id;
-      $('gmName').value = g.name;
-      $('gmSlug').value = g.slug;
-      $('gmParent').value = g.parent_id || '';
-      $('gmDescription').value = g.description || '';
-      $('gmImage').value = g.image_url || '';
-      $('gmOrder').value = g.display_order || 0;
-      $('gmActive').checked = g.is_active;
+      fillParents(g.id);
+
+      $g('gmId').value = g.id;
+      $g('gmName').value = g.name;
+      $g('gmSlug').value = g.slug;
+      $g('gmParent').value = g.parent_id || '';
+      $g('gmDescription').value = g.description || '';
+      $g('gmImage').value = g.image_url || '';
+      $g('gmOrder').value = g.display_order || 0;
+      $g('gmActive').checked = g.is_active;
+      $g('gmFormTitle').textContent = 'Edit Genre';
 
       form.classList.remove('hidden');
+      return;
     }
 
-    if (del) {
-      const g = rows.find(x => x.id === del);
+    if (deleteId) {
+      const g = rows.find(x => x.id === deleteId);
       if (!g) return;
 
-      if (rows.some(x => x.parent_id === del)) {
+      if (rows.some(x => x.parent_id === deleteId)) {
         alert('Delete this genre’s subgenres first.');
         return;
       }
 
       if (!confirm(`Delete "${g.name}"?`)) return;
 
-      const { error } = await db
-        .from('genres')
-        .delete()
-        .eq('id', del);
+      try {
+        const { error } = await db
+          .from('genres')
+          .delete()
+          .eq('id', deleteId);
 
-      if (error) {
-        setMessage('gmMessage', error.message);
-        return;
-      }
+        if (error) throw error;
 
-      await load();
-      if (typeof AdminBooks !== 'undefined') {
-        await AdminBooks.refreshGenres();
+        await load();
+
+        if (typeof AdminBooks !== 'undefined') {
+          await AdminBooks.refreshGenres();
+        }
+
+      } catch (error) {
+        setMessage('gmMessage', 'Delete failed: ' + error.message);
       }
     }
   });
 
   return { load };
 })();
+</script>
    
-       
+
      17. CHAPTERS MANAGER JAVASCRIPT — independent module
      ========================================================= -->
 <script>
