@@ -887,39 +887,234 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
  </main>
 </div>
 
-<!-- =========================================================
-     14. SHARED ADMIN CORE — Supabase, helpers and navigation
-     Do not replace this when changing one manager.
-     ========================================================= -->
-<script>
+
+/* =========================================
+   14. SHARED ADMIN CORE
+   WORLD OF BLESSGLOW
+========================================= */
+
 (() => {
-'use strict';
-const SUPABASE_URL='https://zngagaolaiidgyxoldsh.supabase.co';
-const SUPABASE_KEY='sb_publishable_e0wd6fhM_Fr7gsKkKzT2RA_vAReV50F';
-if(!window.supabase) throw new Error('Supabase library did not load. Check your internet connection.');
-window.db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-window.$=id=>document.getElementById(id);
-window.escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-window.slugify=value=>String(value||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-window.setMessage=(id,text)=>{const el=$(id);if(el)el.textContent=text||''};
-window.statusBadge=value=>`<span class="status status-${escapeHTML(value)}">${escapeHTML((value||'').replaceAll('_',' '))}</span>`;
-window.makeButton=(label,action,extra='')=>`<button type="button" class="small ${extra}" data-action="${escapeHTML(action)}">${escapeHTML(label)}</button>`;
-window.adminBooks=[];
-window.adminPages={books:'booksPage',chapters:'chaptersPage',frontmatter:'frontMatterPage',media:'mediaPage',reviews:'reviewsPage',homepage:'homepagePage',genres:'genresPage',notifications:'notificationsPage',settings:'settingsPage',security:'securityPage'};
-window.verifyAdminUser=async user=>{const meta=user?.app_metadata||{};return meta.role==='admin'||(Array.isArray(meta.roles)&&meta.roles.includes('admin'));};
-window.showAdminPage=async page=>{
- Object.values(adminPages).forEach(id=>$(id)?.classList.add('hidden'));
- $(adminPages[page])?.classList.remove('hidden');
- document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- const btn=document.querySelector(`.nav-btn[data-page="${page}"]`);$('pageTitle').textContent=btn?.textContent||page;
- const loaders={books:()=>AdminBooks.load(),chapters:()=>AdminChapters.load(),frontmatter:()=>AdminFrontMatter.load(),media:()=>AdminMedia.load(),reviews:()=>AdminReviews.load(),homepage:()=>AdminHomepage.load(),genres:()=>AdminGenres.load(),notifications:()=>AdminNotifications.load(),settings:()=>AdminSettings.load(),security:()=>AdminSecurity.load()};
- try{await loaders[page]?.()}catch(e){console.error(e);alert('Could not load '+page+': '+e.message)}
-};
-document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showAdminPage(b.dataset.page)));
-window.openAdmin=async user=>{if(!(await verifyAdminUser(user))){await db.auth.signOut();$('adminApp').classList.add('hidden');$('loginSection').classList.remove('hidden');setMessage('loginMessage','This account does not have the administrator role in Supabase.');return;} $('loginSection').classList.add('hidden');$('adminApp').classList.remove('hidden');await showAdminPage('books');};
-window.addEventListener('DOMContentLoaded',async()=>{const {data,error}=await db.auth.getSession();if(error){setMessage('loginMessage',error.message);return;}if(data.session?.user)await openAdmin(data.session.user);});
+  'use strict';
+
+  const SUPABASE_URL =
+    'https://zngagaolaiidgyxoldsh.supabase.co';
+
+  const SUPABASE_KEY =
+    'sb_publishable_e0wd6fhM_Fr7gsKkKzT2RA_vAReV50F';
+
+  if (!window.supabase) {
+    throw new Error(
+      'Supabase library did not load. Check your internet connection.'
+    );
+  }
+
+  window.db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  window.$ = id => document.getElementById(id);
+
+  window.escapeHTML = value =>
+    String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[character]);
+
+  window.slugify = value =>
+    String(value || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+
+  window.setMessage = (id, message) => {
+    const element = $(id);
+    if (element) element.textContent = message || '';
+  };
+
+  window.statusBadge = value =>
+    `<span class="status status-${escapeHTML(value)}">${escapeHTML(
+      (value || '').replaceAll('_', ' ')
+    )}</span>`;
+
+  window.makeButton = (label, action, extra = '') =>
+    `<button type="button" class="small ${extra}" data-action="${escapeHTML(action)}">${escapeHTML(label)}</button>`;
+
+  window.adminBooks = [];
+
+  window.adminPages = {
+    books: 'booksPage',
+    chapters: 'chaptersPage',
+    frontmatter: 'frontMatterPage',
+    media: 'mediaPage',
+    reviews: 'reviewsPage',
+    homepage: 'homepagePage',
+    genres: 'genresPage',
+    notifications: 'notificationsPage',
+    settings: 'settingsPage',
+    security: 'securityPage'
+  };
+
+  /* =========================================
+     ADMIN ACCESS VERIFICATION
+     Uses public.is_blessglow_admin()
+  ========================================= */
+
+  window.verifyAdminUser = async user => {
+    if (!user) return false;
+
+    const { data, error } = await db.rpc(
+      'is_blessglow_admin'
+    );
+
+    if (error) {
+      console.error('Admin verification failed:', error);
+      throw error;
+    }
+
+    return data === true;
+  };
+
+  /* =========================================
+     ADMIN PAGE NAVIGATION
+  ========================================= */
+
+  window.showAdminPage = async page => {
+    const pageId = window.adminPages[page];
+
+    if (!pageId || !$(pageId)) {
+      console.error('Admin page not found:', page);
+      return;
+    }
+
+    Object.values(window.adminPages).forEach(id => {
+      $(id)?.classList.add('hidden');
+    });
+
+    $(pageId).classList.remove('hidden');
+
+    document.querySelectorAll('.nav-btn').forEach(button => {
+      button.classList.toggle(
+        'active',
+        button.dataset.page === page
+      );
+    });
+
+    const navButton = document.querySelector(
+      `.nav-btn[data-page="${page}"]`
+    );
+
+    if ($('pageTitle')) {
+      $('pageTitle').textContent =
+        navButton?.textContent || page;
+    }
+
+    const loaders = {
+      books: () => AdminBooks.load(),
+      chapters: () => AdminChapters.load(),
+      frontmatter: () => AdminFrontMatter.load(),
+      media: () => AdminMedia.load(),
+      reviews: () => AdminReviews.load(),
+      homepage: () => AdminHomepage.load(),
+      genres: () => AdminGenres.load(),
+      notifications: () => AdminNotifications.load(),
+      settings: () => AdminSettings.load(),
+      security: () => AdminSecurity.load()
+    };
+
+    try {
+      await loaders[page]?.();
+    } catch (error) {
+      console.error('Page loading error:', error);
+
+      alert(
+        'Could not load ' + page + ': ' + error.message
+      );
+    }
+  };
+
+  /* =========================================
+     SIDEBAR NAVIGATION EVENTS
+  ========================================= */
+
+  document.querySelectorAll('.nav-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      window.showAdminPage(button.dataset.page);
+    });
+  });
+
+  /* =========================================
+     OPEN ADMIN DASHBOARD
+  ========================================= */
+
+  window.openAdmin = async user => {
+    try {
+      const isAdmin = await window.verifyAdminUser(user);
+
+      if (!isAdmin) {
+        await db.auth.signOut();
+
+        $('adminApp')?.classList.add('hidden');
+        $('loginSection')?.classList.remove('hidden');
+
+        setMessage(
+          'loginMessage',
+          'This account does not have administrator access in the admin_users table.'
+        );
+
+        return;
+      }
+
+      $('loginSection')?.classList.add('hidden');
+      $('adminApp')?.classList.remove('hidden');
+
+      await window.showAdminPage('books');
+
+    } catch (error) {
+      console.error('Could not open admin dashboard:', error);
+
+      await db.auth.signOut();
+
+      $('adminApp')?.classList.add('hidden');
+      $('loginSection')?.classList.remove('hidden');
+
+      setMessage(
+        'loginMessage',
+        'Could not verify administrator access: ' + error.message
+      );
+    }
+  };
+
+  /* =========================================
+     RESTORE EXISTING SESSION
+  ========================================= */
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const { data, error } = await db.auth.getSession();
+
+      if (error) throw error;
+
+      if (data.session?.user) {
+        await window.openAdmin(data.session.user);
+      }
+
+    } catch (error) {
+      console.error('Session restoration failed:', error);
+
+      setMessage(
+        'loginMessage',
+        'Could not restore your session: ' + error.message
+      );
+    }
+  });
+
 })();
-</script>
+         
 
 <!-- =========================================================
      15. LOGIN JAVASCRIPT — replace only this script for login
