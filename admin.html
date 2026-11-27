@@ -938,496 +938,268 @@ $('logoutButton').addEventListener('click',async()=>{const {error}=await db.auth
 <!-- =========================================================
      16. BOOKS MANAGER JAVASCRIPT — replace only BOOKS HTML + JS
      ========================================================= -->
+<!-- 16. GENRES MANAGER HTML -->
+<section id="genresPage" class="admin-page hidden">
+  <div class="page-head">
+    <div>
+      <h2>Genres Manager</h2>
+      <p class="muted">Manage main genres and subgenres.</p>
+    </div>
+    <button class="primary" id="gmNew">+ Add Genre</button>
+  </div>
 
-<!-- SECTION 16 IS JAVASCRIPT: paste this inside your existing script area,
-     without the HTML comment above or the script tags below. -->
+  <div class="gm-toolbar">
+    <input id="gmSearch" placeholder="Search genres...">
+    <select id="gmFilter">
+      <option value="all">All Genres</option>
+      <option value="main">Main Genres</option>
+      <option value="sub">Subgenres</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
 
-const AdminBooks = (() => {
+  <form id="gmForm" class="gm-form hidden">
+    <input type="hidden" id="gmId">
+
+    <input id="gmName" placeholder="Genre name" required>
+    <input id="gmSlug" placeholder="Slug" required>
+
+    <select id="gmParent">
+      <option value="">Main Genre</option>
+    </select>
+
+    <textarea id="gmDescription" placeholder="Description"></textarea>
+    <input id="gmImage" placeholder="Image URL">
+    <input id="gmOrder" type="number" placeholder="Display order" value="0">
+
+    <label><input type="checkbox" id="gmActive" checked> Active</label>
+
+    <button class="primary" type="submit">Save Genre</button>
+    <button type="button" class="secondary" id="gmCancel">Cancel</button>
+  </form>
+
+  <p id="gmMessage" class="muted"></p>
+  <div id="gmList"></div>
+</section>
+   
+   /* 16. GENRES MANAGER CSS */
+
+.gm-toolbar {
+  display:flex;
+  gap:10px;
+  margin:20px 0;
+  flex-wrap:wrap;
+}
+
+.gm-toolbar input,
+.gm-toolbar select,
+.gm-form input,
+.gm-form select,
+.gm-form textarea {
+  background:#15151b;
+  color:#fff;
+  border:1px solid #38343a;
+  padding:12px;
+  border-radius:7px;
+  width:100%;
+}
+
+.gm-form {
+  background:#15151b;
+  padding:18px;
+  border:1px solid #38343a;
+  border-radius:10px;
+  display:grid;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.gm-form.hidden { display:none; }
+
+.gm-card {
+  background:#15151b;
+  border:1px solid #38343a;
+  padding:15px;
+  border-radius:9px;
+  margin-bottom:10px;
+}
+
+.gm-card h3 { color:#d4af37; }
+
+.gm-actions {
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+  flex-wrap:wrap;
+}
+
+.gm-actions button {
+  padding:7px 12px;
+  cursor:pointer;
+}
+   
+   /* 16. GENRES MANAGER JAVASCRIPT */
+
+const AdminGenres = (() => {
   let rows = [];
-  let trash = false;
-  let filter = 'all';
-  let coverFile = null;
-  let currentCover = '';
-  let genres = {};
 
-  const statuses = [
-    'all',
-    'draft',
-    'coming_soon',
-    'ongoing',
-    'completed',
-    'published',
-    'archived'
-  ];
-
-  // =============================================
-  // LOAD GENRES FROM SUPABASE
-  // =============================================
-
-  async function refreshGenres() {
-    const { data, error } = await db
-      .from('genres')
-      .select('id, name, parent_id, display_order, is_active')
-      .eq('is_active', true)
-      .order('display_order', { ascending: true })
-      .order('name', { ascending: true });
-
-    if (error) throw error;
-
-    const records = data || [];
-    const mainGenres = records.filter(g => !g.parent_id);
-    const subGenres = records.filter(g => g.parent_id);
-
-    genres = {};
-
-    mainGenres.forEach(main => {
-      genres[main.name] = subGenres
-        .filter(sub => sub.parent_id === main.id)
-        .map(sub => sub.name);
-    });
-
-    setupGenres($('bookGenre')?.value || '');
-  }
-
-  // =============================================
-  // GENRE DROPDOWNS
-  // =============================================
-
-  function setupGenres(selected = '') {
-    const genreSelect = $('bookGenre');
-    if (!genreSelect) return;
-
-    genreSelect.innerHTML =
-      '<option value="">Choose genre</option>' +
-      Object.keys(genres).map(name =>
-        `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`
-      ).join('');
-
-    genreSelect.value = selected;
-
-    fillSubgenres();
-  }
-
-  function fillSubgenres(selected = '') {
-    const genreSelect = $('bookGenre');
-    const subgenreSelect = $('bookSubgenre');
-
-    if (!genreSelect || !subgenreSelect) return;
-
-    const list = genres[genreSelect.value] || [];
-
-    subgenreSelect.innerHTML =
-      '<option value="">Choose subgenre</option>' +
-      list.map(name =>
-        `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`
-      ).join('');
-
-    subgenreSelect.value = list.includes(selected) ? selected : '';
-  }
-
-  // =============================================
-  // STATUS TABS
-  // =============================================
-
-  function tabs() {
-    $('bookStatusTabs').innerHTML = statuses.map(status =>
-      `<button class="tab ${filter === status ? 'active' : ''}"
-        data-filter="${status}">
-        ${status === 'all' ? 'All' : status.replaceAll('_', ' ')}
-      </button>`
-    ).join('');
-  }
-
-  // =============================================
-  // LOAD BOOKS
-  // =============================================
+  const form = $('gmForm');
 
   async function load() {
-    setMessage('bookMessage', 'Loading books...');
+    setMessage('gmMessage', 'Loading genres...');
 
-    await refreshGenres();
-
-    let query = db
-      .from('books')
+    const { data, error } = await db
+      .from('genres')
       .select('*')
-      .order('display_order', { ascending: true })
-      .order('created_at', { ascending: true });
-
-    query = trash
-      ? query.not('deleted_at', 'is', null)
-      : query.is('deleted_at', null);
-
-    const { data, error } = await query;
+      .order('display_order');
 
     if (error) throw error;
 
     rows = data || [];
-    window.adminBooks = rows;
-
-    tabs();
+    fillParents();
     render();
-
-    setMessage('bookMessage', '');
+    setMessage('gmMessage', `${rows.length} genres loaded.`);
   }
 
-  // =============================================
-  // RENDER BOOKS
-  // =============================================
+  function fillParents() {
+    $('gmParent').innerHTML =
+      '<option value="">Main Genre</option>' +
+      rows.filter(g => !g.parent_id).map(g =>
+        `<option value="${g.id}">${escapeHTML(g.name)}</option>`
+      ).join('');
+  }
 
   function render() {
-    const list = $('bookList');
+    const search = $('gmSearch').value.toLowerCase();
+    const filter = $('gmFilter').value;
 
-    const shown = rows.filter(book =>
-      trash || filter === 'all' ||
-      book.publication_status === filter
-    );
-
-    list.innerHTML = shown.length
-      ? shown.map(book => `
-        <article class="item-card" data-id="${escapeHTML(book.id)}">
-          <img
-            class="cover"
-            src="${escapeHTML(book.cover_url || '')}"
-            alt=""
-            onerror="this.style.display='none'"
-          >
-
-          <h3>${escapeHTML(book.title)}</h3>
-
-          <p>
-            ${escapeHTML(book.main_genre || '')}
-            ${book.subgenre ? '· ' + escapeHTML(book.subgenre) : ''}
-          </p>
-
-          ${statusBadge(book.publication_status)}
-
-          <p class="hint">
-            Order: ${Number(book.display_order) || 0}
-          </p>
-
-          <div class="item-actions">
-            ${trash
-              ? makeButton('Restore', 'restore') +
-                makeButton('Delete forever', 'purge', 'danger')
-              : makeButton('Edit', 'edit') +
-                makeButton('↑', 'up') +
-                makeButton('↓', 'down') +
-                makeButton('Trash', 'trash', 'danger')
-            }
-          </div>
-        </article>
-      `).join('')
-      : '<div class="empty">No books in this view yet.</div>';
-
-    list.querySelectorAll('.item-card').forEach(card => {
-      card.querySelectorAll('[data-action]').forEach(button => {
-        button.addEventListener('click', () => {
-          const book = rows.find(item => item.id === card.dataset.id);
-          act(button.dataset.action, book);
-        });
-      });
+    const filtered = rows.filter(g => {
+      const main = !g.parent_id;
+      return g.name.toLowerCase().includes(search) &&
+        (filter === 'all' ||
+         (filter === 'main' && main) ||
+         (filter === 'sub' && !main) ||
+         (filter === 'inactive' && !g.is_active));
     });
+
+    $('gmList').innerHTML = filtered.map(g => `
+      <div class="gm-card">
+        <h3>${escapeHTML(g.name)}</h3>
+        <p>${g.parent_id ? 'Subgenre' : 'Main Genre'}</p>
+        <p>${g.is_active ? 'Active' : 'Inactive'}</p>
+        <div class="gm-actions">
+          <button data-edit="${g.id}">Edit</button>
+          <button data-delete="${g.id}">Delete</button>
+        </div>
+      </div>
+    `).join('') || '<p class="empty">No genres found.</p>';
   }
 
-  // =============================================
-  // BOOK EDITOR
-  // =============================================
-
-  function editor(book = null) {
-    $('bookEditor').classList.remove('hidden');
-    $('bookEditor').reset();
-
-    coverFile = null;
-    currentCover = book?.cover_url || '';
-
-    $('bookId').value = book?.id || '';
-    $('bookTitle').value = book?.title || '';
-    $('bookSlug').value = book?.slug || '';
-
-    setupGenres(book?.main_genre || '');
-    fillSubgenres(book?.subgenre || '');
-
-    $('bookStatus').value = book?.publication_status || 'draft';
-    $('bookReleaseDate').value = book?.release_date || '';
-    $('bookOrder').value = book?.display_order ?? rows.length + 1;
-    $('bookDescription').value = book?.description || '';
-
-    $('bookFeatured').checked = !!book?.is_featured;
-    $('bookEditorsPick').checked = !!book?.is_editors_pick;
-    $('bookFreeInterest').checked = !!book?.allow_free_interest;
-    $('bookPreorder').checked = !!book?.allow_pre_order;
-
-    $('bookCoverPreview').src = currentCover;
-    $('bookCoverPreview').classList.toggle('hidden', !currentCover);
-
-    $('bookCoverName').textContent = currentCover
-      ? 'Current cover will be kept unless replaced.'
-      : 'No new image selected';
-
-    $('bookEditorTitle').textContent = book ? 'Edit Book' : 'Add Book';
-
-    $('bookEditor').scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
+  function reset() {
+    form.reset();
+    $('gmId').value = '';
+    $('gmActive').checked = true;
+    form.classList.add('hidden');
   }
 
-  // =============================================
-  // COVER UPLOAD
-  // =============================================
+  $('gmNew').addEventListener('click', () => {
+    reset();
+    form.classList.remove('hidden');
+  });
 
-  async function uploadCover() {
-    if (!coverFile) return currentCover;
+  $('gmCancel').addEventListener('click', reset);
+  $('gmSearch').addEventListener('input', render);
+  $('gmFilter').addEventListener('change', render);
 
-    if (!coverFile.type.startsWith('image/')) {
-      throw new Error('Please select an image file.');
-    }
-
-    if (coverFile.size > 20 * 1024 * 1024) {
-      throw new Error('Image must be 20 MB or smaller.');
-    }
-
-    const safe = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, '-');
-    const path = `covers/${Date.now()}-${safe}`;
-
-    const { error } = await db.storage
-      .from('book-covers')
-      .upload(path, coverFile, {
-        upsert: false,
-        contentType: coverFile.type
-      });
-
-    if (error) throw error;
-
-    return db.storage
-      .from('book-covers')
-      .getPublicUrl(path).data.publicUrl;
-  }
-
-  // =============================================
-  // SAVE BOOK
-  // =============================================
-
-  async function save(event) {
-    event.preventDefault();
-
-    const id = $('bookId').value;
-
-    try {
-      setMessage('bookMessage', 'Saving book...');
-
-      const cover_url = await uploadCover();
-
-      const payload = {
-        title: $('bookTitle').value.trim(),
-        slug: slugify($('bookSlug').value || $('bookTitle').value),
-        description: $('bookDescription').value.trim(),
-        main_genre: $('bookGenre').value,
-        subgenre: $('bookSubgenre').value,
-        publication_status: $('bookStatus').value,
-        release_date: $('bookReleaseDate').value || null,
-        display_order: Number($('bookOrder').value) || 0,
-        cover_url,
-        is_featured: $('bookFeatured').checked,
-        is_editors_pick: $('bookEditorsPick').checked,
-        allow_free_interest: $('bookFreeInterest').checked,
-        allow_pre_order: $('bookPreorder').checked,
-        updated_at: new Date().toISOString()
-      };
-
-      if (!payload.title || !payload.slug) {
-        throw new Error('Title and slug are required.');
-      }
-
-      const result = id
-        ? await db.from('books').update(payload).eq('id', id)
-        : await db.from('books').insert(payload);
-
-      if (result.error) throw result.error;
-
-      $('bookEditor').classList.add('hidden');
-
-      setMessage('bookMessage', 'Book saved.');
-
-      await load();
-
-    } catch (error) {
-      setMessage('bookMessage', 'Save failed: ' + error.message);
-    }
-  }
-
-  // =============================================
-  // REORDER BOOKS
-  // =============================================
-
-  async function move(book, direction) {
-    const index = rows.findIndex(item => item.id === book.id);
-    const nextIndex = index + direction;
-
-    if (index < 0 || nextIndex < 0 || nextIndex >= rows.length) return;
-
-    const first = rows[index];
-    const second = rows[nextIndex];
-
-    const firstOrder = first.display_order || 0;
-    const secondOrder = second.display_order || 0;
-
-    try {
-      let result = await db.from('books')
-        .update({ display_order: -999999 })
-        .eq('id', first.id);
-
-      if (result.error) throw result.error;
-
-      result = await db.from('books')
-        .update({ display_order: firstOrder })
-        .eq('id', second.id);
-
-      if (result.error) throw result.error;
-
-      result = await db.from('books')
-        .update({ display_order: secondOrder })
-        .eq('id', first.id);
-
-      if (result.error) throw result.error;
-
-      await load();
-
-    } catch (error) {
-      setMessage('bookMessage', 'Reorder failed: ' + error.message);
-    }
-  }
-
-  // =============================================
-  // BOOK ACTIONS
-  // =============================================
-
-  async function act(action, book) {
-    if (!book) return;
-
-    try {
-      if (action === 'edit') return editor(book);
-
-      if (action === 'up' || action === 'down') {
-        if (filter !== 'all') {
-          setMessage('bookMessage', 'Choose All to reorder books.');
-          return;
-        }
-
-        return move(book, action === 'up' ? -1 : 1);
-      }
-
-      if (action === 'trash' || action === 'restore') {
-        const { error } = await db.from('books')
-          .update({
-            deleted_at: action === 'trash'
-              ? new Date().toISOString()
-              : null,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', book.id);
-
-        if (error) throw error;
-      }
-
-      if (action === 'purge') {
-        if (!confirm('Permanently delete this book? This cannot be undone.')) {
-          return;
-        }
-
-        const { error } = await db.from('books')
-          .delete()
-          .eq('id', book.id);
-
-        if (error) throw error;
-      }
-
-      await load();
-
-    } catch (error) {
-      setMessage('bookMessage', error.message);
-    }
-  }
-
-  // =============================================
-  // EVENT LISTENERS
-  // =============================================
-
-  $('bookGenre').addEventListener('change', () => fillSubgenres());
-
-  $('bookTitle').addEventListener('input', () => {
-    if (!$('bookId').value) {
-      $('bookSlug').value = slugify($('bookTitle').value);
+  $('gmName').addEventListener('input', () => {
+    if (!$('gmId').value) {
+      $('gmSlug').value = slugify($('gmName').value);
     }
   });
 
-  $('bookCoverFile').addEventListener('change', event => {
-    coverFile = event.target.files?.[0] || null;
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
 
-    $('bookCoverName').textContent =
-      coverFile?.name || 'No new image selected';
+    const id = $('gmId').value;
+    const payload = {
+      name: $('gmName').value.trim(),
+      slug: $('gmSlug').value.trim(),
+      parent_id: $('gmParent').value || null,
+      description: $('gmDescription').value.trim(),
+      image_url: $('gmImage').value.trim() || null,
+      display_order: Number($('gmOrder').value) || 0,
+      is_active: $('gmActive').checked
+    };
 
-    if (coverFile) {
-      const reader = new FileReader();
+    const query = id
+      ? db.from('genres').update(payload).eq('id', id)
+      : db.from('genres').insert(payload);
 
-      reader.onload = () => {
-        $('bookCoverPreview').src = reader.result;
-        $('bookCoverPreview').classList.remove('hidden');
-      };
+    const { error } = await query;
 
-      reader.readAsDataURL(coverFile);
+    if (error) {
+      setMessage('gmMessage', error.message);
+      return;
     }
-  });
 
-  $('bookEditor').addEventListener('submit', save);
-
-  $('addBook').addEventListener('click', () => editor());
-
-  $('cancelBook').addEventListener('click', () =>
-    $('bookEditor').classList.add('hidden')
-  );
-
-  $('cancelBook2').addEventListener('click', () =>
-    $('bookEditor').classList.add('hidden')
-  );
-
-  $('toggleBookTrash').addEventListener('click', async () => {
-    trash = !trash;
-    filter = 'all';
-
-    $('toggleBookTrash').textContent =
-      trash ? 'Show Active Books' : 'Show Trash';
-
+    reset();
     await load();
-  });
-
-  $('bookStatusTabs').addEventListener('click', event => {
-    const button = event.target.closest('[data-filter]');
-
-    if (!button) return;
-
-    filter = button.dataset.filter;
-
-    tabs();
-    render();
-  });
-
-  // =============================================
-  // INITIAL SETUP
-  // =============================================
-
-  return {
-    load,
-    refreshGenres,
-    get genres() {
-      return genres;
-    },
-    editById: id => {
-      const book = rows.find(item => item.id === id);
-      if (book) editor(book);
+    if (typeof AdminBooks !== 'undefined') {
+      await AdminBooks.refreshGenres();
     }
-  };
+  });
+
+  $('gmList').addEventListener('click', async e => {
+    const edit = e.target.dataset.edit;
+    const del = e.target.dataset.delete;
+
+    if (edit) {
+      const g = rows.find(x => x.id === edit);
+      if (!g) return;
+
+      $('gmId').value = g.id;
+      $('gmName').value = g.name;
+      $('gmSlug').value = g.slug;
+      $('gmParent').value = g.parent_id || '';
+      $('gmDescription').value = g.description || '';
+      $('gmImage').value = g.image_url || '';
+      $('gmOrder').value = g.display_order || 0;
+      $('gmActive').checked = g.is_active;
+
+      form.classList.remove('hidden');
+    }
+
+    if (del) {
+      const g = rows.find(x => x.id === del);
+      if (!g) return;
+
+      if (rows.some(x => x.parent_id === del)) {
+        alert('Delete this genre’s subgenres first.');
+        return;
+      }
+
+      if (!confirm(`Delete "${g.name}"?`)) return;
+
+      const { error } = await db
+        .from('genres')
+        .delete()
+        .eq('id', del);
+
+      if (error) {
+        setMessage('gmMessage', error.message);
+        return;
+      }
+
+      await load();
+      if (typeof AdminBooks !== 'undefined') {
+        await AdminBooks.refreshGenres();
+      }
+    }
+  });
+
+  return { load };
 })();
+   
        
      17. CHAPTERS MANAGER JAVASCRIPT — independent module
      ========================================================= -->
