@@ -1022,9 +1022,7 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
     'sb_publishable_e0wd6fhM_Fr7gsKkKzT2RA_vAReV50F';
 
   if (!window.supabase) {
-    throw new Error(
-      'Supabase library did not load. Check your internet connection.'
-    );
+    throw new Error('Supabase library did not load.');
   }
 
   window.db = window.supabase.createClient(
@@ -1035,18 +1033,16 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
   window.$ = id => document.getElementById(id);
 
   window.escapeHTML = value =>
-    String(value ?? '').replace(/[&<>"']/g, character => ({
+    String(value ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;',
       '<': '&lt;',
       '>': '&gt;',
       '"': '&quot;',
       "'": '&#39;'
-    })[character]);
+    })[c]);
 
   window.slugify = value =>
-    String(value || '')
-      .toLowerCase()
-      .trim()
+    String(value || '').toLowerCase().trim()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
 
@@ -1078,10 +1074,7 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
     security: 'securityPage'
   };
 
-  /* =========================================
-     ADMIN ACCESS VERIFICATION
-     Uses public.is_blessglow_admin()
-  ========================================= */
+  /* ADMIN VERIFICATION */
 
   window.verifyAdminUser = async user => {
     if (!user) return false;
@@ -1090,17 +1083,12 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
       'is_blessglow_admin'
     );
 
-    if (error) {
-      console.error('Admin verification failed:', error);
-      throw error;
-    }
+    if (error) throw error;
 
     return data === true;
   };
 
-  /* =========================================
-     ADMIN PAGE NAVIGATION
-  ========================================= */
+  /* PAGE NAVIGATION */
 
   window.showAdminPage = async page => {
     const pageId = window.adminPages[page];
@@ -1149,16 +1137,11 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
       await loaders[page]?.();
     } catch (error) {
       console.error('Page loading error:', error);
-
-      alert(
-        'Could not load ' + page + ': ' + error.message
-      );
+      alert('Could not load ' + page + ': ' + error.message);
     }
   };
 
-  /* =========================================
-     SIDEBAR NAVIGATION EVENTS
-  ========================================= */
+  /* SIDEBAR EVENTS */
 
   document.querySelectorAll('.nav-btn').forEach(button => {
     button.addEventListener('click', () => {
@@ -1166,9 +1149,7 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
     });
   });
 
-  /* =========================================
-     OPEN ADMIN DASHBOARD
-  ========================================= */
+  /* OPEN ADMIN */
 
   window.openAdmin = async user => {
     try {
@@ -1182,7 +1163,7 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
 
         setMessage(
           'loginMessage',
-          'This account does not have administrator access in the admin_users table.'
+          'Administrator access was not found for this account.'
         );
 
         return;
@@ -1194,7 +1175,7 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
       await window.showAdminPage('books');
 
     } catch (error) {
-      console.error('Could not open admin dashboard:', error);
+      console.error('Admin opening error:', error);
 
       await db.auth.signOut();
 
@@ -1203,14 +1184,12 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
 
       setMessage(
         'loginMessage',
-        'Could not verify administrator access: ' + error.message
+        'Admin verification failed: ' + error.message
       );
     }
   };
 
-  /* =========================================
-     RESTORE EXISTING SESSION
-  ========================================= */
+  /* RESTORE SESSION */
 
   window.addEventListener('DOMContentLoaded', async () => {
     try {
@@ -1223,17 +1202,18 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
       }
 
     } catch (error) {
-      console.error('Session restoration failed:', error);
+      console.error('Session restoration error:', error);
 
       setMessage(
         'loginMessage',
-        'Could not restore your session: ' + error.message
+        'Session error: ' + error.message
       );
     }
   });
 
 })();
          
+
 
 /* =========================================
    15. LOGIN JAVASCRIPT
