@@ -1116,19 +1116,92 @@ input,select,textarea{width:100%;background:#0e0e13;color:var(--text);border:1px
 })();
          
 
-<!-- =========================================================
-     15. LOGIN JAVASCRIPT — replace only this script for login
-     ========================================================= -->
-<script>
+/* =========================================
+   15. LOGIN JAVASCRIPT
+   WORLD OF BLESSGLOW
+========================================= */
+
 (() => {
-'use strict';
-$('loginForm').addEventListener('submit',async event=>{event.preventDefault();const btn=$('loginButton');if(btn.disabled)return;btn.disabled=true;btn.textContent='Signing In...';setMessage('loginMessage','Connecting securely...');
- try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data.user)throw new Error('Login was not confirmed.');if(!(await verifyAdminUser(data.user))){await db.auth.signOut();throw new Error('Administrator role is missing in Supabase app_metadata.');}setMessage('loginMessage','');await openAdmin(data.user);}
- catch(e){setMessage('loginMessage','Login error: '+e.message);}finally{btn.disabled=false;btn.textContent='Sign In';}
-});
-$('logoutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){alert(error.message);return;}location.reload();});
+  'use strict';
+
+  const loginForm = $('loginForm');
+  const loginButton = $('loginButton');
+  const logoutButton = $('logoutButton');
+
+  if (loginForm) {
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+
+      if (loginButton?.disabled) return;
+
+      if (loginButton) {
+        loginButton.disabled = true;
+        loginButton.textContent = 'Signing In...';
+      }
+
+      setMessage('loginMessage', 'Connecting securely...');
+
+      try {
+        const email = $('email')?.value.trim();
+        const password = $('password')?.value;
+
+        if (!email || !password) {
+          throw new Error('Enter your email and password.');
+        }
+
+        const { data, error } = await db.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        if (!data.user) {
+          throw new Error('Login was not confirmed.');
+        }
+
+        setMessage('loginMessage', '');
+
+        await openAdmin(data.user);
+
+      } catch (error) {
+        console.error('Login failed:', error);
+
+        setMessage(
+          'loginMessage',
+          'Login error: ' + error.message
+        );
+
+      } finally {
+        if (loginButton) {
+          loginButton.disabled = false;
+          loginButton.textContent = 'Sign In';
+        }
+      }
+    });
+  }
+
+  if (logoutButton) {
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+
+      try {
+        const { error } = await db.auth.signOut();
+
+        if (error) throw error;
+
+        location.reload();
+
+      } catch (error) {
+        alert('Logout error: ' + error.message);
+        logoutButton.disabled = false;
+      }
+    });
+  }
+
 })();
-</script>
+         
+
 
    
 <!-- =========================================================
