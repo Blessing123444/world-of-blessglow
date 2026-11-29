@@ -1075,24 +1075,53 @@
       if (book) openEditor(book);
     }
 
-    async function uploadCoverIfSelected(slug) {
-      const file = $('bookCoverFile')?.files?.[0];
-      const typedUrl = ($('bookCoverUrl')?.value || '').trim();
-      if (!file) return typedUrl || null;
+async function uploadCoverIfSelected(slug) {
+  const file = $('bookCoverFile')?.files?.[0];
+  const typedUrl = ($('bookCoverUrl')?.value || '').trim();
+  if (!file) return typedUrl || null;
 
-      if (!file.type.startsWith('image/')) throw new Error('Cover must be an image file.');
-      if (file.size > 20 * 1024 * 1024) throw new Error('Cover image must be 20 MB or smaller.');
-
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-      const path = `covers/${slug || 'book'}-${Date.now()}.${ext}`;
-      const { error } = await db.storage.from(BUCKET).upload(path, file, {
-        upsert: false,
-        contentType: file.type,
-        cacheControl: '31536000'
-      });
-      if (error) throw error;
-      return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  if (!file.type || !file.type.startsWith('image/')) {
+    throw new Error('Please choose a valid image file (JPG, PNG, WEBP).');
   }
+  if (file.size > 20 * 1024 * 1024) {
+    throw new Error('Cover image must be 20 MB or smaller.');
+  }
+
+  const mimeToExt = {
+    'image/jpeg': 'jpg',
+    'image/jpg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'image/avif': 'avif'
+  };
+  const rawExt = (file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const ext = rawExt || mimeToExt[file.type] || 'jpg';
+  const safeSlug = slugify(slug || 'book') || 'book';
+  const path = `covers/${safeSlug}-${Date.now()}.${ext}`;
+
+  const { data, error } = await db.storage
+    .from(BUCKET)
+    .upload(path, file, {
+      upsert: true,
+      contentType: file.type,
+      cacheControl: '31536000'
+    });
+
+  if (error) {
+    throw new Error(`Storage upload failed (${error.message}). Check bucket "${BUCKET}" policies in Supabase.`);
+  }
+
+  const uploadedPath = data?.path || path;
+  const { data: urlData } = db.storage.from(BUCKET).getPublicUrl(uploadedPath);
+  if (!urlData?.publicUrl) {
+    throw new Error('Uploaded image, but could not generate a public URL.');
+  }
+
+  $('bookCoverUrl').value = urlData.publicUrl;
+  return urlData.publicUrl;
+    }
+    
       async function saveBook(event) {
       event.preventDefault();
       const saveBtn = $('saveBookButton');
