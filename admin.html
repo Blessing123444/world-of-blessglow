@@ -307,7 +307,9 @@
         <button type="button" id="logoutButton" class="small">Sign Out</button>
       </header>
 
-      <!-- 04. BOOKS HTML -->
+      <!-- =========================================================
+     04. BOOKS MANAGER JAVASCRIPT (ALWAYS CLICKABLE + SAVES)
+     ========================================================= -->
 <script>
 window.AdminBooks = (() => {
   'use strict';
@@ -357,15 +359,17 @@ window.AdminBooks = (() => {
   }
 
   async function refreshGenres() {
-    const { data, error } = await db
-      .from('genres')
-      .select('*')
-      .order('display_order', { ascending: true })
-      .order('name', { ascending: true });
-    if (!error && Array.isArray(data)) {
-      genres = data;
-      fillGenreSelects($('bookGenre')?.value || '', $('bookSubgenre')?.value || '');
-    }
+    try {
+      const { data, error } = await db
+        .from('genres')
+        .select('*')
+        .order('display_order', { ascending: true })
+        .order('name', { ascending: true });
+      if (!error && Array.isArray(data)) {
+        genres = data;
+        fillGenreSelects($('bookGenre')?.value || '', $('bookSubgenre')?.value || '');
+      }
+    } catch (_) {}
   }
 
   function renderTabs() {
@@ -434,7 +438,7 @@ window.AdminBooks = (() => {
       .order('created_at', { ascending: true });
     if (error) {
       setMessage('bookMessage', 'Could not load books: ' + error.message);
-      throw error;
+      return;
     }
     books = data || [];
     window.adminBooks = books;
@@ -444,8 +448,8 @@ window.AdminBooks = (() => {
   }
 
   function openEditor(book = null) {
-    $('bookEditor').classList.remove('hidden');
-    $('bookEditor').reset();
+    $('bookEditor')?.classList.remove('hidden');
+    $('bookEditor')?.reset();
     $('bookId').value = book?.id ?? '';
     $('bookTitle').value = book?.title || '';
     $('bookSlug').value = book?.slug || '';
@@ -463,7 +467,7 @@ window.AdminBooks = (() => {
     $('bookEditorTitle').textContent = book ? 'Edit Book' : 'Add Book';
     setCoverPreview(existingCover, existingCover ? 'Existing cover preserved unless a new file is chosen' : 'No new image selected');
     setMessage('bookMessage', '');
-    $('bookEditor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('bookEditor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function editById(id) {
@@ -559,7 +563,7 @@ window.AdminBooks = (() => {
 
       if (result.error) throw new Error(result.error.message);
 
-      $('bookEditor').classList.add('hidden');
+      $('bookEditor')?.classList.add('hidden');
       setMessage('bookMessage', id ? 'Book updated successfully.' : 'Book saved successfully.');
       await load();
     } catch (err) {
@@ -608,182 +612,868 @@ window.AdminBooks = (() => {
     }
   }
 
-  $('addBook')?.addEventListener('click', () => openEditor());
-  $('cancelBook')?.addEventListener('click', () => $('bookEditor').classList.add('hidden'));
-  $('cancelBook2')?.addEventListener('click', () => $('bookEditor').classList.add('hidden'));
-  $('bookEditor')?.addEventListener('submit', saveBook);
-  $('bookGenre')?.addEventListener('change', () => fillGenreSelects($('bookGenre').value, ''));
-  $('bookTitle')?.addEventListener('input', () => {
-    if (!$('bookId').value) $('bookSlug').value = slugify($('bookTitle').value);
-  });
-  $('bookCoverUrl')?.addEventListener('input', e => {
-    if (!$('bookCoverFile').files?.length) {
-      setCoverPreview(e.target.value.trim(), e.target.value.trim() ? 'Using cover URL' : 'No cover image selected');
-    }
-  });
-  $('bookCoverFile')?.addEventListener('change', e => {
-    const file = e.target.files?.[0];
-    if (!file) {
-      setCoverPreview($('bookCoverUrl').value.trim());
+  document.addEventListener('click', e => {
+    if (e.target.closest('#addBook')) return openEditor();
+    if (e.target.closest('#cancelBook, #cancelBook2')) return $('bookEditor')?.classList.add('hidden');
+
+    const statusBtn = e.target.closest('#bookStatusTabs [data-status]');
+    if (statusBtn) {
+      showTrash = false;
+      if ($('toggleBookTrash')) $('toggleBookTrash').textContent = 'Show Trash';
+      statusFilter = statusBtn.dataset.status;
+      renderTabs();
+      renderBooks();
       return;
     }
-    setMessage('bookMessage', `Selected "${file.name}" — tap Save Book to upload.`);
-    if ($('bookCoverName')) $('bookCoverName').textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') setCoverPreview(reader.result, `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`);
-    };
-    reader.readAsDataURL(file);
+
+    if (e.target.closest('#toggleBookTrash')) {
+      showTrash = !showTrash;
+      if ($('toggleBookTrash')) $('toggleBookTrash').textContent = showTrash ? 'Show Active Books' : 'Show Trash';
+      renderTabs();
+      renderBooks();
+    }
   });
-  $('bookStatusTabs')?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-status]');
-    if (!btn) return;
-    showTrash = false;
-    $('toggleBookTrash').textContent = 'Show Trash';
-    statusFilter = btn.dataset.status;
-    renderTabs();
-    renderBooks();
+
+  document.addEventListener('submit', e => {
+    if (e.target.id === 'bookEditor') saveBook(e);
   });
-  $('toggleBookTrash')?.addEventListener('click', () => {
-    showTrash = !showTrash;
-    $('toggleBookTrash').textContent = showTrash ? 'Show Active Books' : 'Show Trash';
-    renderTabs();
-    renderBooks();
+
+  document.addEventListener('change', e => {
+    if (e.target.id === 'bookGenre') fillGenreSelects(e.target.value, '');
+    if (e.target.id === 'bookCoverFile') {
+      const file = e.target.files?.[0];
+      if (!file) {
+        setCoverPreview($('bookCoverUrl')?.value.trim() || '');
+        return;
+      }
+      setMessage('bookMessage', `Selected "${file.name}" — tap Save Book to upload.`);
+      if ($('bookCoverName')) $('bookCoverName').textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setCoverPreview(reader.result, `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  document.addEventListener('input', e => {
+    if (e.target.id === 'bookTitle' && !$('bookId')?.value) {
+      if ($('bookSlug')) $('bookSlug').value = slugify(e.target.value);
+    }
+    if (e.target.id === 'bookCoverUrl' && !$('bookCoverFile')?.files?.length) {
+      const val = e.target.value.trim();
+      setCoverPreview(val, val ? 'Using cover URL' : 'No cover image selected');
+    }
   });
 
   return { load, refreshGenres, editById };
 })();
-</script>
+      </script>
       
+ 
+        <!-- =========================================================
+     05. CHAPTERS (COMBINED HTML + JAVASCRIPT)
+     ========================================================= -->
+<section id="chaptersPage" class="admin-page hidden">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">STORY MANAGEMENT</p>
+      <h2>Chapter Studio</h2>
+      <p class="muted">Write, format, illustrate and organise your chapters with full font and emoji support.</p>
+    </div>
+    <button type="button" id="addChapter" class="primary-button">＋ New Chapter</button>
+  </div>
 
-      <!-- 05. CHAPTERS HTML -->
-      <section id="chaptersPage" class="admin-page hidden">
-        <div class="page-heading">
-          <div>
-            <p class="eyebrow">STORY MANAGEMENT</p>
-            <h2>Chapter Studio</h2>
-            <p class="muted">Write, format, illustrate and organise your chapters.</p>
-          </div>
-          <button type="button" id="addChapter" class="primary-button">＋ New Chapter</button>
-        </div>
+  <div class="manager-toolbar">
+    <label class="field">
+      <span>Choose book</span>
+      <select id="chapterBook"><option value="">Choose a book</option></select>
+    </label>
+    <div id="chapterStatusTabs" class="status-tabs" role="group" aria-label="Filter chapters">
+      <button type="button" class="active" data-chapter-filter="all">All</button>
+      <button type="button" data-chapter-filter="draft">Draft</button>
+      <button type="button" data-chapter-filter="published">Published</button>
+      <button type="button" data-chapter-filter="trash">Trash</button>
+    </div>
+  </div>
 
-        <div class="manager-toolbar">
-          <label class="field">
-            <span>Choose book</span>
-            <select id="chapterBook"><option value="">Choose a book</option></select>
+  <p id="chapterMessage" class="manager-message" aria-live="polite"></p>
+  <div id="chapterList" class="manager-list"></div>
+
+  <div id="chapterEditor" class="editor-panel hidden">
+    <div class="editor-heading">
+      <div>
+        <p class="eyebrow">CHAPTER EDITOR</p>
+        <h3 id="chapterEditorHeading">New chapter</h3>
+      </div>
+      <button type="button" id="cancelChapter" class="quiet-button">Close</button>
+    </div>
+
+    <form id="chapterForm">
+      <input type="hidden" id="chapterId">
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Chapter number</span>
+          <input id="chapterNumber" type="number" min="1" required>
+        </label>
+        <label class="field">
+          <span>Chapter title (emojis supported)</span>
+          <input id="chapterTitle" type="text" maxlength="240" required placeholder="Enter chapter title ✨👑">
+        </label>
+        <label class="field">
+          <span>Heading emoji (optional)</span>
+          <input id="chapterHeadingEmoji" type="text" maxlength="24" placeholder="🌙✨" inputmode="text">
+        </label>
+        <label class="field">
+          <span>Publication status</span>
+          <select id="chapterStatus">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Display order</span>
+          <input id="chapterOrder" type="number" min="0" value="0">
+        </label>
+      </div>
+
+      <div class="chapter-heading-preview" aria-live="polite">
+        <span id="chapterHeadingNumber">CHAPTER ONE</span>
+        <h2 id="chapterHeadingTitle">Your chapter title</h2>
+      </div>
+
+      <div class="chapter-writing-shell">
+        <div id="chapterFloatingTools" class="chapter-floating-tools" role="toolbar" aria-label="Text formatting" hidden>
+          <select id="chapterFontFamily" aria-label="Font family" title="Font family">
+            <option value="Lora" selected>Lora (Story Body)</option>
+            <option value="Cormorant Garamond">Cormorant Garamond (Editorial)</option>
+            <option value="EB Garamond">EB Garamond (Classic Book)</option>
+            <option value="Libre Baskerville">Libre Baskerville (Crisp Serif)</option>
+            <option value="Crimson Pro">Crimson Pro (Literary)</option>
+            <option value="Playfair Display">Playfair Display (Luxury Title)</option>
+            <option value="Cinzel">Cinzel (Royal Display)</option>
+            <option value="Almendra">Almendra (Dark Fantasy)</option>
+            <option value="Pinyon Script">Pinyon Script (Letter / Script)</option>
+            <option value="Great Vibes">Great Vibes (Flourish Script)</option>
+            <option value="Inter">Inter (Clean Sans)</option>
+            <option value="DM Sans">DM Sans (Modern Sans)</option>
+          </select>
+
+          <select id="chapterFontSize" aria-label="Font size" title="Font size">
+            <option value="12px">12</option>
+            <option value="14px">14</option>
+            <option value="16px" selected>16</option>
+            <option value="18px">18</option>
+            <option value="20px">20</option>
+            <option value="24px">24</option>
+            <option value="28px">28</option>
+            <option value="32px">32</option>
+          </select>
+
+          <button type="button" data-command="bold" title="Bold"><strong>B</strong></button>
+          <button type="button" data-command="italic" title="Italic"><em>I</em></button>
+          <button type="button" data-command="underline" title="Underline"><u>U</u></button>
+          <button type="button" data-command="justifyLeft" title="Align left">⇤</button>
+          <button type="button" data-command="justifyCenter" title="Centre">↔</button>
+          <button type="button" data-command="justifyRight" title="Align right">⇥</button>
+          <button type="button" data-command="insertUnorderedList" title="Bulleted list">• List</button>
+          <button type="button" data-command="formatBlock" data-value="blockquote" title="Quotation">Quote</button>
+          <label class="chapter-color-tool" title="Text colour">A
+            <input id="chapterTextColor" type="color" value="#f5efe6" aria-label="Text colour">
           </label>
-          <div id="chapterStatusTabs" class="status-tabs" role="group" aria-label="Filter chapters">
-            <button type="button" class="active" data-chapter-filter="all">All</button>
-            <button type="button" data-chapter-filter="draft">Draft</button>
-            <button type="button" data-chapter-filter="published">Published</button>
-            <button type="button" data-chapter-filter="trash">Trash</button>
-          </div>
+          <button type="button" data-command="undo" title="Undo">↶</button>
+          <button type="button" data-command="redo" title="Redo">↷</button>
         </div>
-          <p id="chapterMessage" class="manager-message" aria-live="polite"></p>
-        <div id="chapterList" class="manager-list"></div>
 
-        <div id="chapterEditor" class="editor-panel hidden">
-          <div class="editor-heading">
-            <div>
-              <p class="eyebrow">CHAPTER EDITOR</p>
-              <h3 id="chapterEditorHeading">New chapter</h3>
-            </div>
-            <button type="button" id="cancelChapter" class="quiet-button">Close</button>
-          </div>
-
-          <form id="chapterForm">
-            <input type="hidden" id="chapterId">
-
-            <div class="form-grid">
-              <label class="field">
-                <span>Chapter number</span>
-                <input id="chapterNumber" type="number" min="1" required>
-              </label>
-              <label class="field">
-                <span>Chapter title</span>
-                <input id="chapterTitle" type="text" maxlength="180" required placeholder="Enter chapter title">
-              </label>
-              <label class="field">
-                <span>Heading emoji (optional)</span>
-                <input id="chapterHeadingEmoji" type="text" maxlength="12" placeholder="🌸" inputmode="text">
-              </label>
-              <label class="field">
-                <span>Publication status</span>
-                <select id="chapterStatus">
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Display order</span>
-                <input id="chapterOrder" type="number" min="0" value="0">
-              </label>
-            </div>
-
-            <div class="chapter-heading-preview" aria-live="polite">
-              <span id="chapterHeadingNumber">CHAPTER ONE</span>
-              <h2 id="chapterHeadingTitle">Your chapter title</h2>
-            </div>
-
-            <div class="chapter-writing-shell">
-              <div id="chapterFloatingTools" class="chapter-floating-tools" role="toolbar" aria-label="Text formatting" hidden>
-                <select id="chapterFontFamily" aria-label="Font family" title="Font family">
-                  <option value="Georgia">Georgia</option>
-                  <option value="Magnolia Script">Magnolia Script</option>
-                  <option value="Canva Student">Canva Student</option>
-                  <option value="Canva Sans">Canva Sans</option>
-                  <option value="Times New Roman MT">Times New Roman MT</option>
-                  <option value="Arial">Arial</option>
-                  <option value="Lora">Lora</option>
-                </select>
-                <select id="chapterFontSize" aria-label="Font size" title="Font size">
-                  <option value="12px">12</option>
-                  <option value="14px" selected>14</option>
-                  <option value="16px">16</option>
-                  <option value="18px">18</option>
-                  <option value="20px">20</option>
-                  <option value="24px">24</option>
-                  <option value="28px">28</option>
-                  <option value="32px">32</option>
-                </select>
-                <button type="button" data-command="bold" title="Bold"><strong>B</strong></button>
-                <button type="button" data-command="italic" title="Italic"><em>I</em></button>
-                <button type="button" data-command="underline" title="Underline"><u>U</u></button>
-                <button type="button" data-command="justifyLeft" title="Align left">⇤</button>
-                <button type="button" data-command="justifyCenter" title="Centre">↔</button>
-                <button type="button" data-command="justifyRight" title="Align right">⇥</button>
-                <button type="button" data-command="insertUnorderedList" title="Bulleted list">• List</button>
-                <button type="button" data-command="formatBlock" data-value="blockquote" title="Quotation">Quote</button>
-                <label class="chapter-color-tool" title="Text colour">A
-                  <input id="chapterTextColor" type="color" value="#222222" aria-label="Text colour">
-                </label>
-                <button type="button" data-command="undo" title="Undo">↶</button>
-                <button type="button" data-command="redo" title="Redo">↷</button>
-              </div>
-
-              <div class="chapter-fixed-tools">
-                <button type="button" id="insertChapterImage">＋ Insert image</button>
-                <button type="button" id="uploadChapterFont">＋ Upload font</button>
-                <span class="muted small">Select text to show the formatting toolbar beside it.</span>
-              </div>
-            </div>
-               <input id="chapterImageFile" type="file" accept="image/*" hidden>
-            <input id="chapterFontFile" type="file" accept=".woff,.woff2,.ttf,.otf,font/woff,font/woff2,font/ttf,font/otf" hidden>
-
-            <div class="editor-note">
-              Paste formatted text from Canva into the writing area. Clipboard formatting depends on what Canva provides, so review the pasted result. Enter starts a new paragraph; Shift + Enter inserts a line break.
-            </div>
-
-            <div id="chapterContent" class="rich-writing-area" contenteditable="true"
-                 role="textbox" aria-multiline="true" data-placeholder="Start writing or paste your formatted story from Canva..."></div>
-
-            <div class="editor-footer">
-              <span class="muted small">Formatting and inserted image links are saved with this chapter.</span>
-              <button type="submit" id="saveChapter" class="primary-button">Save Chapter</button>
-            </div>
-          </form>
+        <div class="chapter-fixed-tools">
+          <button type="button" id="insertChapterEmoji">✨ Insert emoji</button>
+          <button type="button" id="insertChapterImage">＋ Insert image</button>
+          <button type="button" id="uploadChapterFont">＋ Upload font</button>
+          <span class="muted small">Select text to show the formatting toolbar beside it. Emojis stay intact across titles and paragraphs.</span>
         </div>
-      </section>
+
+        <div id="chapterEmojiPicker" class="chapter-emoji-picker hidden" role="group" aria-label="Quick story emojis">
+          <button type="button" data-emoji="🌙">🌙</button>
+          <button type="button" data-emoji="🐺">🐺</button>
+          <button type="button" data-emoji="👑">👑</button>
+          <button type="button" data-emoji="🖤">🖤</button>
+          <button type="button" data-emoji="🥀">🥀</button>
+          <button type="button" data-emoji="🔥">🔥</button>
+          <button type="button" data-emoji="✨">✨</button>
+          <button type="button" data-emoji="⚔️">⚔️</button>
+          <button type="button" data-emoji="🩸">🩸</button>
+          <button type="button" data-emoji="🏰">🏰</button>
+          <button type="button" data-emoji="🕯️">🕯️</button>
+          <button type="button" data-emoji="💫">💫</button>
+          <button type="button" data-emoji="💌">💌</button>
+          <button type="button" data-emoji="⚡">⚡</button>
+        </div>
+      </div>
+
+      <input id="chapterImageFile" type="file" accept="image/*" hidden>
+      <input id="chapterFontFile" type="file" accept=".woff,.woff2,.ttf,.otf,font/woff,font/woff2,font/ttf,font/otf" hidden>
+
+      <div class="editor-note">
+        Paste formatted text or emojis directly from Canva, notes, or your keyboard. Enter starts a new paragraph; Shift + Enter inserts a line break.
+      </div>
+
+      <div id="chapterContent" class="rich-writing-area" contenteditable="true"
+           role="textbox" aria-multiline="true" data-placeholder="Start writing or paste your formatted story and emojis here..."></div>
+
+      <div class="editor-footer">
+        <span class="muted small">Formatting, emojis, and inserted image links are saved with this chapter.</span>
+        <button type="submit" id="saveChapter" class="primary-button">Save Chapter</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+window.AdminChapters = (() => {
+  'use strict';
+
+  const BUCKET = 'book-covers';
+  const chapterState = {
+    books: [],
+    chapters: [],
+    selectedBookId: '',
+    filter: 'all',
+    savedRange: null
+  };
+
+  function $c(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeAttr(value) {
+    return String(value ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;');
+  }
+
+  function numberToWord(num) {
+    const n = Number(num);
+    const words = [
+      '', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN',
+      'ELEVEN', 'TWELVE', 'THIRTEEN', 'FOURTEEN', 'FIFTEEN', 'SIXTEEN', 'SEVENTEEN',
+      'EIGHTEEN', 'NINETEEN', 'TWENTY'
+    ];
+    if (!Number.isFinite(n) || n < 1) return 'CHAPTER ONE';
+    return `CHAPTER ${words[n] || n}`;
+  }
+
+  function updateHeadingPreview() {
+    const numInput = $c('chapterNumber');
+    const titleInput = $c('chapterTitle');
+    const emojiInput = $c('chapterHeadingEmoji');
+    const numPreview = $c('chapterHeadingNumber');
+    const titlePreview = $c('chapterHeadingTitle');
+
+    if (numPreview) {
+      numPreview.textContent = numberToWord(numInput?.value || 1);
+    }
+    if (titlePreview) {
+      const emoji = (emojiInput?.value || '').trim();
+      const title = (titleInput?.value || '').trim() || 'Your chapter title';
+      titlePreview.textContent = emoji ? `${emoji} ${title} ${emoji}`.trim() : title;
+    }
+  }
+
+  function isSelectionInsideEditor(range) {
+    const editor = $c('chapterContent');
+    if (!range || !editor) return false;
+    return editor.contains(range.commonAncestorContainer);
+  }
+
+  function saveEditorSelection() {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (isSelectionInsideEditor(range)) {
+      chapterState.savedRange = range.cloneRange();
+    }
+  }
+
+  function restoreEditorSelection() {
+    const editor = $c('chapterContent');
+    if (!editor) return false;
+    editor.focus({ preventScroll: true });
+
+    const sel = window.getSelection();
+    if (!sel) return false;
+
+    if (chapterState.savedRange && isSelectionInsideEditor(chapterState.savedRange)) {
+      sel.removeAllRanges();
+      sel.addRange(chapterState.savedRange);
+      return true;
+    }
+
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    chapterState.savedRange = range.cloneRange();
+    return true;
+  }
+
+  function insertPlainTextAtCursor(text) {
+    const cleanText = String(text ?? '');
+    if (!cleanText) return;
+    restoreEditorSelection();
+
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+
+    const frag = document.createDocumentFragment();
+    const parts = cleanText.split('\n');
+    parts.forEach((line, idx) => {
+      if (idx > 0) {
+        frag.appendChild(document.createElement('br'));
+      }
+      if (line.length > 0) {
+        frag.appendChild(document.createTextNode(line));
+      }
+    });
+
+    range.insertNode(frag);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    chapterState.savedRange = range.cloneRange();
+  }
+
+  function applyFontFamily(fontName) {
+    if (!fontName) return;
+    restoreEditorSelection();
+    const sel = window.getSelection();
+    const formattedFont = /\s/.test(fontName) && !fontName.startsWith('"')
+      ? `"${fontName}"`
+      : fontName;
+
+    if (sel && sel.rangeCount > 0 && !sel.getRangeAt(0).collapsed) {
+      const range = sel.getRangeAt(0);
+      const span = document.createElement('span');
+      span.style.fontFamily = `${formattedFont}, Georgia, serif`;
+      try {
+        range.surroundContents(span);
+        const nextRange = document.createRange();
+        nextRange.selectNodeContents(span);
+        nextRange.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(nextRange);
+        chapterState.savedRange = nextRange.cloneRange();
+        return;
+      } catch (_) {
+        document.execCommand('fontName', false, fontName);
+        return;
+      }
+    }
+
+    const editor = $c('chapterContent');
+    if (editor) {
+      editor.style.fontFamily = `${formattedFont}, Lora, Georgia, serif`;
+    }
+  }
+
+  function applyFontSize(sizeValue) {
+    if (!sizeValue) return;
+    restoreEditorSelection();
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && !sel.getRangeAt(0).collapsed) {
+      const range = sel.getRangeAt(0);
+      const span = document.createElement('span');
+      span.style.fontSize = sizeValue;
+      try {
+        range.surroundContents(span);
+        const nextRange = document.createRange();
+        nextRange.selectNodeContents(span);
+        nextRange.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(nextRange);
+        chapterState.savedRange = nextRange.cloneRange();
+        return;
+      } catch (_) {}
+    }
+    const editor = $c('chapterContent');
+    if (editor) editor.style.fontSize = sizeValue;
+  }
+
+  function runCommand(cmd, value = null) {
+    restoreEditorSelection();
+    if (cmd === 'formatBlock') {
+      document.execCommand('formatBlock', false, value ? `<${value}>` : 'p');
+    } else {
+      document.execCommand(cmd, false, value);
+    }
+    saveEditorSelection();
+  }
+
+  function positionFloatingToolbar() {
+    const toolbar = $c('chapterFloatingTools');
+    const editor = $c('chapterContent');
+    if (!toolbar || !editor) return;
+
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+      toolbar.hidden = true;
+      return;
+    }
+
+    const range = sel.getRangeAt(0);
+    if (!editor.contains(range.commonAncestorContainer)) {
+      toolbar.hidden = true;
+      return;
+    }
+
+    saveEditorSelection();
+    toolbar.hidden = false;
+  }
+
+  async function populateBooks(preferredBookId = '') {
+    const select = $c('chapterBook');
+    if (!select) return;
+
+    const { data, error } = await db
+      .from('books')
+      .select('id, title, slug, deleted_at, display_order')
+      .order('display_order', { ascending: true })
+      .order('title', { ascending: true });
+
+    if (error) {
+      setMessage('chapterMessage', 'Could not load books for chapters: ' + error.message);
+      return;
+    }
+
+    const activeBooks = (data || []).filter(b => !b.deleted_at);
+    chapterState.books = activeBooks;
+
+    const targetId = preferredBookId || chapterState.selectedBookId || select.value || (activeBooks[0]?.id ?? '');
+    select.innerHTML = '<option value="">Choose a book</option>' +
+      activeBooks.map(b => `<option value="${escapeAttr(b.id)}">${escapeHTML(b.title)}</option>`).join('');
+
+    if (targetId && activeBooks.some(b => String(b.id) === String(targetId))) {
+      select.value = String(targetId);
+      chapterState.selectedBookId = String(targetId);
+    } else {
+      chapterState.selectedBookId = '';
+    }
+  }
+
+  function renderTabs() {
+    const wrap = $c('chapterStatusTabs');
+    if (!wrap) return;
+    wrap.querySelectorAll('[data-chapter-filter]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.chapterFilter === chapterState.filter);
+    });
+  }
+
+  function renderChapters() {
+    const list = $c('chapterList');
+    if (!list) return;
+
+    if (!chapterState.selectedBookId) {
+      list.innerHTML = '<div class="empty">Select a book above to view and manage its chapters.</div>';
+      return;
+    }
+
+    const visible = chapterState.chapters.filter(ch => {
+      if (chapterState.filter === 'trash') return !!ch.deleted_at;
+      if (ch.deleted_at) return false;
+      if (chapterState.filter === 'all') return true;
+      return (ch.publication_status || ch.status || 'draft') === chapterState.filter;
+    });
+
+    if (!visible.length) {
+      list.innerHTML = `<div class="empty">${
+        chapterState.filter === 'trash' ? 'Chapter trash is empty.' : 'No chapters in this filter yet.'
+      }</div>`;
+      return;
+    }
+
+    list.innerHTML = visible.map((ch, index) => {
+      const chNum = ch.chapter_number ?? ch.number ?? index + 1;
+      const emoji = (ch.heading_emoji || '').trim();
+      const fullTitle = emoji ? `${emoji} ${ch.title || 'Untitled Chapter'}` : (ch.title || 'Untitled Chapter');
+      const status = ch.deleted_at ? 'trash' : (ch.publication_status || ch.status || 'draft');
+
+      return `
+        <article class="item-card" data-chapter-id="${escapeAttr(ch.id)}">
+          <h3>Ch. ${escapeHTML(chNum)} — ${escapeHTML(fullTitle)}</h3>
+          <p class="hint">Display order: ${Number(ch.display_order ?? ch.chapter_order ?? index)}</p>
+          ${statusBadge(status)}
+          <div class="item-actions">
+            ${ch.deleted_at
+              ? makeButton('Restore', 'restore') + makeButton('Delete permanently', 'purge', 'danger')
+              : makeButton('Edit', 'edit') +
+                makeButton('↑', 'up') +
+                makeButton('↓', 'down') +
+                makeButton('Move to trash', 'trash', 'danger') +
+                makeButton('Delete permanently', 'purge', 'danger')
+            }
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    list.querySelectorAll('.item-card').forEach(card => {
+      const chapter = chapterState.chapters.find(c => String(c.id) === String(card.dataset.chapterId));
+      card.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => handleChapterAction(btn.dataset.action, chapter));
+      });
+    });
+  }
+
+  async function loadChapters(bookId = '') {
+    if (bookId) {
+      chapterState.selectedBookId = String(bookId);
+      if ($c('chapterBook')) $c('chapterBook').value = String(bookId);
+    } else if ($c('chapterBook')) {
+      chapterState.selectedBookId = $c('chapterBook').value || '';
+    }
+
+    renderTabs();
+
+    if (!chapterState.selectedBookId) {
+      chapterState.chapters = [];
+      renderChapters();
+      setMessage('chapterMessage', 'Choose a book to load chapters.');
+      return;
+    }
+
+    setMessage('chapterMessage', 'Loading chapters...');
+    const { data, error } = await db
+      .from('chapters')
+      .select('*')
+      .eq('book_id', chapterState.selectedBookId)
+      .order('display_order', { ascending: true })
+      .order('chapter_number', { ascending: true });
+
+    if (error) {
+      setMessage('chapterMessage', 'Could not load chapters: ' + error.message);
+      return;
+    }
+
+    chapterState.chapters = data || [];
+    renderChapters();
+    const activeCount = chapterState.chapters.filter(c => !c.deleted_at).length;
+    setMessage('chapterMessage', `${activeCount} active chapter(s) loaded.`);
+  }
+
+  function openEditor(chapter = null) {
+    if (!chapter && !chapterState.selectedBookId) {
+      setMessage('chapterMessage', 'Please choose a book before creating a chapter.');
+      return;
+    }
+
+    const editorPanel = $c('chapterEditor');
+    const form = $c('chapterForm');
+    const contentEl = $c('chapterContent');
+    if (!editorPanel || !form || !contentEl) return;
+
+    editorPanel.classList.remove('hidden');
+    form.reset();
+
+    const nextNumber = chapter
+      ? (chapter.chapter_number ?? chapter.number ?? 1)
+      : (chapterState.chapters.filter(c => !c.deleted_at).length + 1);
+
+    $c('chapterId').value = chapter?.id ?? '';
+    $c('chapterNumber').value = nextNumber;
+    $c('chapterTitle').value = chapter?.title || '';
+    $c('chapterHeadingEmoji').value = chapter?.heading_emoji || '';
+    $c('chapterStatus').value = chapter?.publication_status || chapter?.status || 'draft';
+    $c('chapterOrder').value = chapter?.display_order ?? chapter?.chapter_order ?? nextNumber;
+    $c('chapterEditorHeading').textContent = chapter ? `Edit chapter ${nextNumber}` : 'New chapter';
+
+    const rawHtml = chapter?.content_html ?? chapter?.content ?? '';
+    contentEl.innerHTML = rawHtml || '';
+    contentEl.style.fontFamily = '"Lora", Georgia, serif';
+    contentEl.style.fontSize = '16px';
+    if ($c('chapterFontFamily')) $c('chapterFontFamily').value = 'Lora';
+    if ($c('chapterFontSize')) $c('chapterFontSize').value = '16px';
+
+    updateHeadingPreview();
+    setMessage('chapterMessage', '');
+    editorPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function saveChapter(event) {
+    event.preventDefault();
+    const saveBtn = $c('saveChapter');
+    const bookId = chapterState.selectedBookId || $c('chapterBook')?.value;
+    if (!bookId) {
+      setMessage('chapterMessage', 'Please choose a book first.');
+      return;
+    }
+
+    const chapterId = $c('chapterId')?.value || '';
+    const chapterNumber = Math.max(1, Number($c('chapterNumber')?.value) || 1);
+    const title = ($c('chapterTitle')?.value || '').trim();
+    const headingEmoji = ($c('chapterHeadingEmoji')?.value || '').trim() || null;
+    const publicationStatus = $c('chapterStatus')?.value || 'draft';
+    const displayOrder = Math.max(0, Number($c('chapterOrder')?.value) || 0);
+    const contentHtml = ($c('chapterContent')?.innerHTML || '').trim();
+
+    if (!title) {
+      setMessage('chapterMessage', 'Chapter title is required.');
+      return;
+    }
+
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+    }
+    setMessage('chapterMessage', 'Saving chapter...');
+
+    try {
+         const now = new Date().toISOString();
+      const payload = {
+        book_id: bookId,
+        chapter_number: chapterNumber,
+        title,
+        heading_emoji: headingEmoji,
+        publication_status: publicationStatus,
+        display_order: displayOrder,
+        content_html: contentHtml,
+        deleted_at: null,
+        updated_at: now
+      };
+
+      const res = chapterId
+        ? await db.from('chapters').update(payload).eq('id', chapterId).select()
+        : await db.from('chapters').insert({ ...payload, created_at: now }).select();
+
+      if (res.error) throw new Error(res.error.message);
+
+      $c('chapterEditor')?.classList.add('hidden');
+      setMessage('chapterMessage', chapterId ? 'Chapter updated.' : 'Chapter saved.');
+      await loadChapters(bookId);
+    } catch (err) {
+      setMessage('chapterMessage', 'Could not save chapter: ' + err.message);
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Chapter';
+      }
+    }
+  }
+
+  async function handleChapterAction(action, chapter) {
+    if (!chapter) return;
+    try {
+      if (action === 'edit') {
+        return openEditor(chapter);
+      }
+      if (action === 'trash') {
+        if (!confirm(`Move "${chapter.title || 'this chapter'}" to Trash?`)) return;
+        const { error } = await db
+          .from('chapters')
+          .update({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+          .eq('id', chapter.id);
+        if (error) throw error;
+        setMessage('chapterMessage', 'Chapter moved to Trash.');
+      } else if (action === 'restore') {
+        const { error } = await db
+          .from('chapters')
+          .update({ deleted_at: null, updated_at: new Date().toISOString() })
+          .eq('id', chapter.id);
+        if (error) throw error;
+        setMessage('chapterMessage', 'Chapter restored.');
+      } else if (action === 'purge') {
+        if (!confirm(`Permanently delete "${chapter.title || 'this chapter'}"? This cannot be undone.`)) return;
+        const { error } = await db
+          .from('chapters')
+          .delete()
+          .eq('id', chapter.id);
+        if (error) throw error;
+        setMessage('chapterMessage', 'Chapter permanently deleted.');
+      } else if (action === 'up' || action === 'down') {
+        const active = chapterState.chapters.filter(c => !c.deleted_at);
+        const idx = active.findIndex(c => String(c.id) === String(chapter.id));
+        const targetIdx = idx + (action === 'up' ? -1 : 1);
+        if (targetIdx < 0 || targetIdx >= active.length) return;
+        const other = active[targetIdx];
+        const aOrder = Number(chapter.display_order ?? idx);
+        const bOrder = Number(other.display_order ?? targetIdx);
+        const tempOrder = Math.max(0, ...active.map((x, i) => Number(x.display_order ?? i))) + 1000;
+
+        for (const [id, ord] of [[chapter.id, tempOrder], [other.id, aOrder], [chapter.id, bOrder]]) {
+          const { error } = await db.from('chapters').update({ display_order: ord }).eq('id', id);
+          if (error) throw error;
+        }
+  }
+        await loadChapters(chapterState.selectedBookId);
+    } catch (err) {
+      setMessage('chapterMessage', 'Chapter action failed: ' + err.message);
+    }
+  }
+
+  async function handleInsertChapterImage(file) {
+    if (!file) return;
+    try {
+      setMessage('chapterMessage', 'Uploading chapter image...');
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+      const path = `chapters/${chapterState.selectedBookId || 'story'}-${Date.now()}.${ext}`;
+      const { data, error } = await db.storage.from(BUCKET).upload(path, file, {
+        upsert: true,
+        contentType: file.type || 'image/png',
+        cacheControl: '31536000'
+      });
+      if (error) throw error;
+
+      const { data: urlData } = db.storage.from(BUCKET).getPublicUrl(data?.path || path);
+      if (!urlData?.publicUrl) throw new Error('Could not get image URL.');
+
+      restoreEditorSelection();
+      const img = document.createElement('img');
+      img.src = urlData.publicUrl;
+      img.alt = file.name || 'Chapter illustration';
+      img.style.maxWidth = '100%';
+      img.style.borderRadius = '8px';
+      img.style.margin = '12px 0';
+      img.style.display = 'block';
+
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) {
+        const range = sel.getRangeAt(0);
+        range.deleteContents();
+        range.insertNode(img);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        chapterState.savedRange = range.cloneRange();
+      }
+      setMessage('chapterMessage', 'Illustration inserted into chapter.');
+    } catch (err) {
+      setMessage('chapterMessage', 'Image upload failed: ' + err.message);
+    } finally {
+      if ($c('chapterImageFile')) $c('chapterImageFile').value = '';
+    }
+  }
+
+  function handleUploadChapterFont(file) {
+    if (!file) return;
+    const cleanName = 'Uploaded_' + (file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_') || 'Font');
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return;
+      const style = document.createElement('style');
+      style.textContent = `@font-face { font-family: "${cleanName}"; src: url("${reader.result}"); }`;
+      document.head.appendChild(style);
+
+      const select = $c('chapterFontFamily');
+      if (select) {
+        const opt = document.createElement('option');
+        opt.value = cleanName;
+        opt.textContent = `${cleanName} (Uploaded)`;
+        select.appendChild(opt);
+        select.value = cleanName;
+      }
+      applyFontFamily(cleanName);
+      setMessage('chapterMessage', `Loaded custom font "${cleanName}" for this session.`);
+    };
+    reader.readAsDataURL(file);
+    $c('chapterFontFile').value = '';
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('#addChapter')) return openEditor();
+    if (e.target.closest('#cancelChapter')) return $c('chapterEditor')?.classList.add('hidden');
+
+    const filterBtn = e.target.closest('#chapterStatusTabs [data-chapter-filter]');
+    if (filterBtn) {
+      chapterState.filter = filterBtn.dataset.chapterFilter;
+      loadChapters(chapterState.selectedBookId);
+      return;
+    }
+
+    if (e.target.closest('#insertChapterEmoji')) {
+      const picker = $c('chapterEmojiPicker');
+      if (picker) picker.classList.toggle('hidden');
+      return;
+    }
+
+    const emojiBtn = e.target.closest('#chapterEmojiPicker [data-emoji]');
+    if (emojiBtn) {
+      const emoji = emojiBtn.dataset.emoji || '';
+      insertPlainTextAtCursor(emoji);
+      setMessage('chapterMessage', `Inserted ${emoji}`);
+      return;
+    }
+
+    if (e.target.closest('#insertChapterImage')) {
+      $c('chapterImageFile')?.click();
+      return;
+    }
+
+    if (e.target.closest('#uploadChapterFont')) {
+      $c('chapterFontFile')?.click();
+      return;
+    }
+
+    const cmdBtn = e.target.closest('#chapterFloatingTools [data-command]');
+    if (cmdBtn) {
+      runCommand(cmdBtn.dataset.command, cmdBtn.dataset.value || null);
+    }
+  });
+
+  document.addEventListener('change', e => {
+    if (e.target.id === 'chapterBook') {
+      loadChapters(e.target.value);
+    } else if (e.target.id === 'chapterFontFamily') {
+      applyFontFamily(e.target.value);
+    } else if (e.target.id === 'chapterFontSize') {
+      applyFontSize(e.target.value);
+    } else if (e.target.id === 'chapterTextColor') {
+      runCommand('foreColor', e.target.value);
+    } else if (e.target.id === 'chapterImageFile') {
+      handleInsertChapterImage(e.target.files?.[0]);
+    } else if (e.target.id === 'chapterFontFile') {
+      handleUploadChapterFont(e.target.files?.[0]);
+    }
+  });
+
+  document.addEventListener('input', e => {
+    if (['chapterNumber', 'chapterTitle', 'chapterHeadingEmoji'].includes(e.target.id)) {
+      updateHeadingPreview();
+    }
+  });
+
+  document.addEventListener('submit', e => {
+    if (e.target.id === 'chapterForm') saveChapter(e);
+  });
+  document.addEventListener('selectionchange', () => {
+    positionFloatingToolbar();
+  });
+
+  document.addEventListener('paste', e => {
+    const editor = $c('chapterContent');
+    if (!editor || !editor.contains(e.target)) return;
+    const html = e.clipboardData?.getData('text/html');
+    const plain = e.clipboardData?.getData('text/plain');
+    if (plain && !html) {
+      e.preventDefault();
+      insertPlainTextAtCursor(plain);
+    }
+  });
+
+  async function load(preferredBookId = '') {
+    await populateBooks(preferredBookId);
+    await loadChapters(preferredBookId || chapterState.selectedBookId);
+  }
+
+  return { load, populateBooks, loadChapters, openEditor };
+})();
+</script>
+                    
 
       <!-- 06. FRONT MATTER HTML -->
       <section id="frontMatterPage" class="admin-page hidden">
