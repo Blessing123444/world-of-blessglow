@@ -681,7 +681,7 @@ window.AdminBooks = (() => {
     <div>
       <p class="eyebrow">STORY MANAGEMENT</p>
       <h2>Chapter Studio</h2>
-      <p class="muted">Write, format, illustrate and organise your chapters with full font and emoji support.</p>
+      <p class="muted">Write, format, illustrate and organise your chapters with custom fonts and emojis.</p>
     </div>
     <button type="button" id="addChapter" class="primary-button">＋ New Chapter</button>
   </div>
@@ -746,33 +746,43 @@ window.AdminBooks = (() => {
       </div>
 
       <div class="chapter-writing-shell">
+        <div class="chapter-font-bar" role="region" aria-label="Chapter font and emoji controls">
+          <label class="field">
+            <span>Font</span>
+            <select id="chapterFontFamily" aria-label="Font family" title="Font family">
+              <option value="Lora" selected>Lora (Story Body)</option>
+              <option value="Cormorant Garamond">Cormorant Garamond (Editorial)</option>
+              <option value="EB Garamond">EB Garamond (Classic Book)</option>
+              <option value="Libre Baskerville">Libre Baskerville (Crisp Serif)</option>
+              <option value="Crimson Pro">Crimson Pro (Literary)</option>
+              <option value="Playfair Display">Playfair Display (Luxury Title)</option>
+              <option value="Cinzel">Cinzel (Royal Display)</option>
+              <option value="Almendra">Almendra (Dark Fantasy)</option>
+              <option value="Pinyon Script">Pinyon Script (Letter / Script)</option>
+              <option value="Great Vibes">Great Vibes (Flourish Script)</option>
+              <option value="Inter">Inter (Clean Sans)</option>
+              <option value="DM Sans">DM Sans (Modern Sans)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Size</span>
+            <select id="chapterFontSize" aria-label="Font size" title="Font size">
+              <option value="14px">14px</option>
+              <option value="16px" selected>16px</option>
+              <option value="18px">18px</option>
+              <option value="20px">20px</option>
+              <option value="24px">24px</option>
+              <option value="28px">28px</option>
+            </select>
+          </label>
+
+          <button type="button" id="insertChapterEmoji">✨ Insert emoji</button>
+          <button type="button" id="insertChapterImage">＋ Insert image</button>
+          <button type="button" id="uploadChapterFont">＋ Upload font</button>
+        </div>
+
         <div id="chapterFloatingTools" class="chapter-floating-tools" role="toolbar" aria-label="Text formatting" hidden>
-          <select id="chapterFontFamily" aria-label="Font family" title="Font family">
-            <option value="Lora" selected>Lora (Story Body)</option>
-            <option value="Cormorant Garamond">Cormorant Garamond (Editorial)</option>
-            <option value="EB Garamond">EB Garamond (Classic Book)</option>
-            <option value="Libre Baskerville">Libre Baskerville (Crisp Serif)</option>
-            <option value="Crimson Pro">Crimson Pro (Literary)</option>
-            <option value="Playfair Display">Playfair Display (Luxury Title)</option>
-            <option value="Cinzel">Cinzel (Royal Display)</option>
-            <option value="Almendra">Almendra (Dark Fantasy)</option>
-            <option value="Pinyon Script">Pinyon Script (Letter / Script)</option>
-            <option value="Great Vibes">Great Vibes (Flourish Script)</option>
-            <option value="Inter">Inter (Clean Sans)</option>
-            <option value="DM Sans">DM Sans (Modern Sans)</option>
-          </select>
-
-          <select id="chapterFontSize" aria-label="Font size" title="Font size">
-            <option value="12px">12</option>
-            <option value="14px">14</option>
-            <option value="16px" selected>16</option>
-            <option value="18px">18</option>
-            <option value="20px">20</option>
-            <option value="24px">24</option>
-            <option value="28px">28</option>
-            <option value="32px">32</option>
-          </select>
-
           <button type="button" data-command="bold" title="Bold"><strong>B</strong></button>
           <button type="button" data-command="italic" title="Italic"><em>I</em></button>
           <button type="button" data-command="underline" title="Underline"><u>U</u></button>
@@ -786,13 +796,6 @@ window.AdminBooks = (() => {
           </label>
           <button type="button" data-command="undo" title="Undo">↶</button>
           <button type="button" data-command="redo" title="Redo">↷</button>
-        </div>
-
-        <div class="chapter-fixed-tools">
-          <button type="button" id="insertChapterEmoji">✨ Insert emoji</button>
-          <button type="button" id="insertChapterImage">＋ Insert image</button>
-          <button type="button" id="uploadChapterFont">＋ Upload font</button>
-          <span class="muted small">Select text to show the formatting toolbar beside it. Emojis stay intact across titles and paragraphs.</span>
         </div>
 
         <div id="chapterEmojiPicker" class="chapter-emoji-picker hidden" role="group" aria-label="Quick story emojis">
@@ -817,14 +820,14 @@ window.AdminBooks = (() => {
       <input id="chapterFontFile" type="file" accept=".woff,.woff2,.ttf,.otf,font/woff,font/woff2,font/ttf,font/otf" hidden>
 
       <div class="editor-note">
-        Paste formatted text or emojis directly from Canva, notes, or your keyboard. Enter starts a new paragraph; Shift + Enter inserts a line break.
+        Pick a font from the Font menu to style selected text or the whole chapter, and paste or insert emojis freely.
       </div>
 
       <div id="chapterContent" class="rich-writing-area" contenteditable="true"
            role="textbox" aria-multiline="true" data-placeholder="Start writing or paste your formatted story and emojis here..."></div>
 
       <div class="editor-footer">
-        <span class="muted small">Formatting, emojis, and inserted image links are saved with this chapter.</span>
+        <span class="muted small">Fonts, emojis, and inserted image links are saved with this chapter.</span>
         <button type="submit" id="saveChapter" class="primary-button">Save Chapter</button>
       </div>
     </form>
@@ -936,12 +939,8 @@ window.AdminChapters = (() => {
     const frag = document.createDocumentFragment();
     const parts = cleanText.split('\n');
     parts.forEach((line, idx) => {
-      if (idx > 0) {
-        frag.appendChild(document.createElement('br'));
-      }
-      if (line.length > 0) {
-        frag.appendChild(document.createTextNode(line));
-      }
+      if (idx > 0) frag.appendChild(document.createElement('br'));
+      if (line.length > 0) frag.appendChild(document.createTextNode(line));
     });
 
     range.insertNode(frag);
@@ -953,58 +952,59 @@ window.AdminChapters = (() => {
 
   function applyFontFamily(fontName) {
     if (!fontName) return;
-    restoreEditorSelection();
-    const sel = window.getSelection();
     const formattedFont = /\s/.test(fontName) && !fontName.startsWith('"')
       ? `"${fontName}"`
       : fontName;
-
-    if (sel && sel.rangeCount > 0 && !sel.getRangeAt(0).collapsed) {
-      const range = sel.getRangeAt(0);
-      const span = document.createElement('span');
-      span.style.fontFamily = `${formattedFont}, Georgia, serif`;
-      try {
-        range.surroundContents(span);
-        const nextRange = document.createRange();
-        nextRange.selectNodeContents(span);
-        nextRange.collapse(false);
-        sel.removeAllRanges();
-        sel.addRange(nextRange);
-        chapterState.savedRange = nextRange.cloneRange();
-        return;
-      } catch (_) {
-        document.execCommand('fontName', false, fontName);
-        return;
-      }
-    }
+    const stack = `${formattedFont}, "Lora", Georgia, serif`;
 
     const editor = $c('chapterContent');
     if (editor) {
-      editor.style.fontFamily = `${formattedFont}, Lora, Georgia, serif`;
+      editor.style.setProperty('font-family', stack, 'important');
+    }
+
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && !sel.getRangeAt(0).collapsed) {
+      const range = sel.getRangeAt(0);
+      if (isSelectionInsideEditor(range)) {
+        const span = document.createElement('span');
+        span.style.fontFamily = stack;
+        try {
+          range.surroundContents(span);
+          const nextRange = document.createRange();
+          nextRange.selectNodeContents(span);
+          nextRange.collapse(false);
+          sel.removeAllRanges();
+          sel.addRange(nextRange);
+          chapterState.savedRange = nextRange.cloneRange();
+        } catch (_) {}
+      }
     }
   }
 
   function applyFontSize(sizeValue) {
     if (!sizeValue) return;
-    restoreEditorSelection();
+    const editor = $c('chapterContent');
+    if (editor) {
+      editor.style.setProperty('font-size', sizeValue, 'important');
+    }
+
     const sel = window.getSelection();
     if (sel && sel.rangeCount > 0 && !sel.getRangeAt(0).collapsed) {
       const range = sel.getRangeAt(0);
-      const span = document.createElement('span');
-      span.style.fontSize = sizeValue;
-      try {
-        range.surroundContents(span);
-        const nextRange = document.createRange();
-        nextRange.selectNodeContents(span);
-        nextRange.collapse(false);
-        sel.removeAllRanges();
-        sel.addRange(nextRange);
-        chapterState.savedRange = nextRange.cloneRange();
-        return;
-      } catch (_) {}
+      if (isSelectionInsideEditor(range)) {
+        const span = document.createElement('span');
+        span.style.fontSize = sizeValue;
+        try {
+          range.surroundContents(span);
+          const nextRange = document.createRange();
+          nextRange.selectNodeContents(span);
+          nextRange.collapse(false);
+          sel.removeAllRanges();
+          sel.addRange(nextRange);
+          chapterState.savedRange = nextRange.cloneRange();
+        } catch (_) {}
+      }
     }
-    const editor = $c('chapterContent');
-    if (editor) editor.style.fontSize = sizeValue;
   }
 
   function runCommand(cmd, value = null) {
@@ -1196,8 +1196,8 @@ window.AdminChapters = (() => {
 
     const rawHtml = chapter?.content_html ?? chapter?.content ?? '';
     contentEl.innerHTML = rawHtml || '';
-    contentEl.style.fontFamily = '"Lora", Georgia, serif';
-    contentEl.style.fontSize = '16px';
+    contentEl.style.setProperty('font-family', '"Lora", Georgia, serif', 'important');
+    contentEl.style.setProperty('font-size', '16px', 'important');
     if ($c('chapterFontFamily')) $c('chapterFontFamily').value = 'Lora';
     if ($c('chapterFontSize')) $c('chapterFontSize').value = '16px';
 
@@ -1235,7 +1235,7 @@ window.AdminChapters = (() => {
     setMessage('chapterMessage', 'Saving chapter...');
 
     try {
-         const now = new Date().toISOString();
+      const now = new Date().toISOString();
       const payload = {
         book_id: bookId,
         chapter_number: chapterNumber,
@@ -1266,13 +1266,10 @@ window.AdminChapters = (() => {
       }
     }
   }
-
-  async function handleChapterAction(action, chapter) {
+    async function handleChapterAction(action, chapter) {
     if (!chapter) return;
     try {
-      if (action === 'edit') {
-        return openEditor(chapter);
-      }
+      if (action === 'edit') return openEditor(chapter);
       if (action === 'trash') {
         if (!confirm(`Move "${chapter.title || 'this chapter'}" to Trash?`)) return;
         const { error } = await db
@@ -1310,8 +1307,9 @@ window.AdminChapters = (() => {
           const { error } = await db.from('chapters').update({ display_order: ord }).eq('id', id);
           if (error) throw error;
         }
-  }
-        await loadChapters(chapterState.selectedBookId);
+      }
+
+      await loadChapters(chapterState.selectedBookId);
     } catch (err) {
       setMessage('chapterMessage', 'Chapter action failed: ' + err.message);
     }
@@ -1359,8 +1357,7 @@ window.AdminChapters = (() => {
       if ($c('chapterImageFile')) $c('chapterImageFile').value = '';
     }
   }
-
-  function handleUploadChapterFont(file) {
+   function handleUploadChapterFont(file) {
     if (!file) return;
     const cleanName = 'Uploaded_' + (file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_') || 'Font');
     const reader = new FileReader();
@@ -1384,6 +1381,7 @@ window.AdminChapters = (() => {
     reader.readAsDataURL(file);
     $c('chapterFontFile').value = '';
   }
+
   document.addEventListener('click', e => {
     if (e.target.closest('#addChapter')) return openEditor();
     if (e.target.closest('#cancelChapter')) return $c('chapterEditor')?.classList.add('hidden');
@@ -1424,7 +1422,6 @@ window.AdminChapters = (() => {
       runCommand(cmdBtn.dataset.command, cmdBtn.dataset.value || null);
     }
   });
-
   document.addEventListener('change', e => {
     if (e.target.id === 'chapterBook') {
       loadChapters(e.target.value);
@@ -1450,6 +1447,7 @@ window.AdminChapters = (() => {
   document.addEventListener('submit', e => {
     if (e.target.id === 'chapterForm') saveChapter(e);
   });
+
   document.addEventListener('selectionchange', () => {
     positionFloatingToolbar();
   });
@@ -1473,7 +1471,8 @@ window.AdminChapters = (() => {
   return { load, populateBooks, loadChapters, openEditor };
 })();
 </script>
-                    
+
+
 
       <!-- 06. FRONT MATTER HTML -->
       <section id="frontMatterPage" class="admin-page hidden">
