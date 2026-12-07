@@ -920,13 +920,39 @@ window.AdminBooks = (() => {
   }
 
   async function populateBooks(selectedId = '') {
-    if (!sb || !els.bookSelect) return;
-    const { data, error } = await sb.from('books').select('id, title').is('deleted_at', null).order('title');
-    if (error) return console.error(error);
+    const client = window.supabaseClient || window.sb || window.supabase;
+    if (!client || !els.bookSelect) return;
+
+    let res = await client
+      .from('books')
+      .select('id, title')
+      .is('deleted_at', null)
+      .order('title');
+
+    if (res.error && String(res.error.message || '').includes('deleted_at')) {
+      res = await client
+        .from('books')
+        .select('id, title')
+        .order('title');
+    }
+
+    if (res.error) {
+      console.error('Error loading books:', res.error);
+      els.bookSelect.innerHTML = '<option value="">Could not load books</option>';
+      return;
+    }
+
+    const books = res.data || [];
     const keep = selectedId || els.bookSelect.value;
-    els.bookSelect.innerHTML = '<option value="">Choose book…</option>' + (data || []).map(b => `<option value="${b.id}">${b.title}</option>`).join('');
-    if (keep) els.bookSelect.value = keep;
-    else if (data?.length === 1) els.bookSelect.value = data[0].id;
+    els.bookSelect.innerHTML =
+      '<option value="">Choose book…</option>' +
+      books.map(b => `<option value="${b.id}">${b.title}</option>`).join('');
+
+    if (keep && books.some(b => String(b.id) === String(keep))) {
+      els.bookSelect.value = keep;
+    } else if (books.length === 1) {
+      els.bookSelect.value = books[0].id;
+    }
   }
 
   function renderList() {
