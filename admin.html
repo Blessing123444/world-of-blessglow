@@ -676,7 +676,7 @@ window.AdminBooks = (() => {
 })();
       </script>
 
-<!-- ==================== 05. CHAPTERS (CHAPTER STUDIO) ==================== -->
+   <!-- ==================== 05. CHAPTERS (CHAPTER STUDIO) ==================== -->
 <style>
   .chapter-studio-card {
     position: relative;
@@ -1067,6 +1067,13 @@ window.AdminBooks = (() => {
     updateWordCount();
   }
 
+  function insertHtmlAtCursor(htmlSnippet) {
+    if (!els.contentEditor || !htmlSnippet) return;
+    els.contentEditor.focus({ preventScroll: true });
+    document.execCommand('insertHTML', false, htmlSnippet);
+    updateWordCount();
+  }
+
   async function populateBooks(selectedBookId = '') {
     if (!sb || !els.bookSelect) return;
     const { data, error } = await sb
@@ -1266,8 +1273,9 @@ window.AdminBooks = (() => {
     }
     if (activeChapterId === chapterId) closeEditor();
     await loadChapters();
-      }
-    // Event listeners
+  }
+
+  // Event listeners
   els.bookSelect?.addEventListener('change', () => loadChapters(els.bookSelect.value));
   els.addBtn?.addEventListener('click', () => openEditor(null));
   els.cancelBtn?.addEventListener('click', closeEditor);
@@ -1313,7 +1321,7 @@ window.AdminBooks = (() => {
     }
 
     if (e.target.closest('#chapterSceneBreakBtn, #chapterDockSceneBreakBtn')) {
-      insertTextAtCursor('\n\n✦ · ✦ · ✦\n\n');
+      insertHtmlAtCursor('<p style="text-align:center;">✦ · ✦ · ✦</p><p><br></p>');
       return;
     }
 
@@ -1352,11 +1360,12 @@ window.AdminBooks = (() => {
 
   syncDockVisibility();
 })();
-</script>
-      
+</script>   
 
-        
-      
+
+
+
+  
  <!-- 06. FRONT MATTER HTML -->
       <section id="frontMatterPage" class="admin-page hidden">
         <div class="page-head">
