@@ -919,21 +919,22 @@ window.AdminBooks = (() => {
     updateWordCount();
   }
 
-  
 async function populateBooks(selectedId = '') {
-  const client =
-    window.supabaseClient ||
-    window.sb ||
-    window.supabase;
+  const escapeText = (val) =>
+    String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const candidates = [window.supabaseClient, window.sb, window.client];
+  const client = candidates.find((c) => c && typeof c.from === 'function');
 
   if (!els.bookSelect) return;
 
   if (!client) {
-    console.warn(
-      'Chapter Studio: Supabase client not found yet.'
-    );
-    els.bookSelect.innerHTML =
-      '<option value="">Supabase not connected</option>';
+    console.warn('Chapter Studio: Supabase client not found yet.');
+    els.bookSelect.innerHTML = '<option value="">Supabase not connected</option>';
     return;
   }
 
@@ -945,8 +946,7 @@ async function populateBooks(selectedId = '') {
 
   if (error) {
     console.error('Chapter Studio books error:', error);
-    els.bookSelect.innerHTML =
-      '<option value="">Could not load books</option>';
+    els.bookSelect.innerHTML = '<option value="">Could not load books</option>';
     return;
   }
 
@@ -955,22 +955,19 @@ async function populateBooks(selectedId = '') {
 
   els.bookSelect.innerHTML =
     '<option value="">Choose book…</option>' +
-    books.map(book => `
-      <option value="${escapeHTML(String(book.id))}">
-        ${escapeHTML(book.title || 'Untitled')}
-      </option>
-    `).join('');
+    books
+      .map(
+        (book) =>
+          `<option value="${escapeText(book.id)}">${escapeText(book.title || 'Untitled')}</option>`
+      )
+      .join('');
 
-  if (
-    keep &&
-    books.some(book => String(book.id) === String(keep))
-  ) {
+  if (keep && books.some((book) => String(book.id) === String(keep))) {
     els.bookSelect.value = keep;
   } else if (books.length === 1) {
     els.bookSelect.value = String(books[0].id);
   }
-}
-
+}  
       
 
   function renderList() {
