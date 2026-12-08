@@ -677,68 +677,75 @@ window.AdminBooks = (() => {
       </script> 
       
       
-  <!-- ==================== 05. CHAPTERS (CHAPTER STUDIO) ==================== -->
+<!-- ==================== 05. CHAPTERS (CHAPTER STUDIO) ==================== -->
 <style>
   .chapter-studio-card { position: relative; padding-bottom: 90px; }
   .chapter-editor-surface {
     min-height: 320px; padding: 18px 20px; border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.14); background: rgba(14,12,19,0.72);
-    color: #f7f2ea; font-family: "Lora", Georgia, serif; font-size: 16px;
+    border: 1px solid var(--line, #303039); background: #0e0e13;
+    color: var(--text, #f5f3eb); font-family: "Lora", Georgia, serif; font-size: 16px;
     line-height: 1.75; outline: none; overflow-y: auto;
   }
-  .chapter-editor-surface:focus { border-color: rgba(212,175,55,0.65); }
-  .chapter-editor-surface:empty::before { content: attr(data-placeholder); color: rgba(247,242,234,0.42); pointer-events: none; }
+  .chapter-editor-surface:focus { border-color: var(--gold, #d4af37); }
+  .chapter-editor-surface:empty::before { content: attr(data-placeholder); color: var(--muted, #a7a5ad); pointer-events: none; }
   .chapter-emoji-bar {
     display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; margin-top: 8px;
-    border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; background: var(--panel, #15151b); border: 1px solid var(--line, #303039);
   }
-  .chapter-emoji-bar button, .chapter-top-toolbar button, .chapter-top-toolbar select {
-    padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.06); color: #f7f2ea; font-size: 13px; cursor: pointer;
+  .chapter-top-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px; align-items: center; }
+  .chapter-top-toolbar select { width: auto; min-width: 120px; padding: 7px 10px; }
+  .chapter-meta-strip { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--muted, #a7a5ad); }
+  .chapters-list { display: grid; gap: 10px; margin-top: 14px; }
+  .chapter-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--panel, #15151b); border: 1px solid var(--line, #303039); border-radius: 12px; padding: 14px;
   }
-  .chapter-top-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .chapter-meta-strip { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; opacity: 0.85; }
+  .chapter-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chapter-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
   .chapter-bottom-dock {
     position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 90;
     display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
     max-width: min(980px, calc(100vw - 24px)); padding: 9px 13px; border-radius: 14px;
-    background: rgba(18,15,24,0.96); border: 1px solid rgba(212,175,55,0.42);
+    background: rgba(18,15,24,0.96); border: 1px solid rgba(212,175,55,0.45);
     box-shadow: 0 14px 34px rgba(0,0,0,0.6); backdrop-filter: blur(12px);
   }
-  .chapter-bottom-dock select, .chapter-bottom-dock button {
-    min-height: 34px; padding: 6px 10px; border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
-    color: #f7f2ea; font-size: 13px; cursor: pointer;
-  }
-  .chapter-bottom-dock button.is-active { border-color: #d4af37; background: rgba(212,175,55,0.24); }
-  .chapter-bottom-dock .dock-divider { width: 1px; height: 22px; background: rgba(255,255,255,0.15); }
-  .hidden { display: none !important; }
+  .chapter-bottom-dock select { width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  .chapter-bottom-dock button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  .chapter-bottom-dock button.is-active { border-color: var(--gold, #d4af37); background: rgba(212,175,55,0.24); color: var(--gold2, #f0d878); }
+  .chapter-bottom-dock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
 </style>
 
-<section id="tab-chapters" class="admin-tab chapter-studio-card hidden">
-  <div class="section-header">
+<section id="tab-chapters" class="admin-page chapter-studio-card hidden">
+  <div class="page-head">
     <div>
       <h2>Chapter Studio</h2>
-      <p>Write, format, and organize chapters.</p>
+      <p class="muted">Write, format, and organize chapters.</p>
     </div>
-    <div class="header-actions">
+    <div class="toolbar">
       <select id="chapterBookSelect" aria-label="Choose book">
         <option value="">Choose book…</option>
       </select>
-      <button type="button" id="addChapter" class="btn-primary">＋ New Chapter</button>
+      <button type="button" id="addChapter" class="primary">＋ New Chapter</button>
     </div>
   </div>
 
   <div id="chaptersList" class="chapters-list"></div>
 
-  <div id="chapterEditor" class="chapter-editor hidden">
+  <div id="chapterEditor" class="panel hidden" style="margin-top: 18px;">
     <form id="chapterForm">
       <input type="hidden" id="chapterId">
 
-      <div class="form-row">
-        <label>Chapter Number <input type="number" id="chapterNumber" min="1" value="1" required></label>
-        <label>Display Order <input type="number" id="chapterDisplayOrder" value="0"></label>
-        <label>Status
+      <div class="chapter-form-grid">
+        <label>
+          Chapter Number
+          <input type="number" id="chapterNumber" min="1" value="1" required>
+        </label>
+        <label>
+          Display Order
+          <input type="number" id="chapterDisplayOrder" value="0">
+        </label>
+        <label>
+          Status
           <select id="chapterStatus">
             <option value="draft">Draft</option>
             <option value="published">Published</option>
@@ -746,45 +753,51 @@ window.AdminBooks = (() => {
         </label>
       </div>
 
-      <div class="form-row">
-        <label style="flex:1;">Chapter Title <input type="text" id="chapterTitle" required></label>
-        <label style="max-width:140px;">Heading Emoji <input type="text" id="chapterHeadingEmoji" placeholder="👑"></label>
+      <div class="chapter-form-grid">
+        <label style="grid-column: span 2;">
+          Chapter Title
+          <input type="text" id="chapterTitle" required>
+        </label>
+        <label>
+          Heading Emoji
+          <input type="text" id="chapterHeadingEmoji" placeholder="👑">
+        </label>
       </div>
 
       <div class="chapter-top-toolbar">
-        <select id="chapterFontFamily">
+        <select id="chapterFontFamily" aria-label="Font family">
           <option value="Lora" selected>Lora</option>
           <option value="Cormorant Garamond">Cormorant Garamond</option>
           <option value="Playfair Display">Playfair Display</option>
           <option value="Cinzel">Cinzel</option>
           <option value="Inter">Inter</option>
         </select>
-        <select id="chapterFontSize">
+        <select id="chapterFontSize" aria-label="Font size">
           <option value="14px">14px</option>
           <option value="16px" selected>16px</option>
           <option value="18px">18px</option>
           <option value="20px">20px</option>
         </select>
-        <button type="button" data-studio-cmd="bold"><strong>B</strong></button>
-        <button type="button" data-studio-cmd="italic"><em>I</em></button>
-        <button type="button" data-studio-cmd="underline"><u>U</u></button>
-        <button type="button" data-studio-cmd="justifyLeft">Left</button>
-        <button type="button" data-studio-cmd="justifyCenter">Center</button>
-        <button type="button" data-studio-cmd="justifyRight">Right</button>
-        <button type="button" data-studio-cmd="justifyFull">Justify</button>
-        <button type="button" id="chapterSceneBreakBtn">✦ Divider</button>
-        <button type="button" id="chapterToggleEmojiBtn">✨ Emoji</button>
+        <button type="button" class="small" data-studio-cmd="bold"><strong>B</strong></button>
+        <button type="button" class="small" data-studio-cmd="italic"><em>I</em></button>
+        <button type="button" class="small" data-studio-cmd="underline"><u>U</u></button>
+        <button type="button" class="small" data-studio-cmd="justifyLeft">Left</button>
+        <button type="button" class="small" data-studio-cmd="justifyCenter">Center</button>
+        <button type="button" class="small" data-studio-cmd="justifyRight">Right</button>
+        <button type="button" class="small" data-studio-cmd="justifyFull">Justify</button>
+        <button type="button" class="small" id="chapterSceneBreakBtn">✦ Divider</button>
+        <button type="button" class="small" id="chapterToggleEmojiBtn">✨ Emoji</button>
       </div>
 
       <div id="chapterEmojiPicker" class="chapter-emoji-bar hidden">
-        <button type="button" data-emoji="🌙">🌙</button>
-        <button type="button" data-emoji="🐺">🐺</button>
-        <button type="button" data-emoji="👑">👑</button>
-        <button type="button" data-emoji="🕯️">🕯️</button>
-        <button type="button" data-emoji="⚔️">⚔️</button>
-        <button type="button" data-emoji="🩸">🩸</button>
-        <button type="button" data-emoji="🖤">🖤</button>
-        <button type="button" data-emoji="🥀">🥀</button>
+        <button type="button" class="small" data-emoji="🌙">🌙</button>
+        <button type="button" class="small" data-emoji="🐺">🐺</button>
+        <button type="button" class="small" data-emoji="👑">👑</button>
+        <button type="button" class="small" data-emoji="🕯️">🕯️</button>
+        <button type="button" class="small" data-emoji="⚔️">⚔️</button>
+        <button type="button" class="small" data-emoji="🩸">🩸</button>
+        <button type="button" class="small" data-emoji="🖤">🖤</button>
+        <button type="button" class="small" data-emoji="🥀">🥀</button>
       </div>
 
       <div id="chapterContent" class="chapter-editor-surface" contenteditable="true" data-placeholder="Begin your chapter here..."></div>
@@ -794,22 +807,22 @@ window.AdminBooks = (() => {
         <span id="chapterDraftStatus">Ready</span>
       </div>
 
-      <div id="chapterSaveBar" class="form-actions" style="margin-top:16px;">
-        <button type="submit" id="saveChapterBtn" class="btn-primary">Save Chapter</button>
-        <button type="button" id="cancelChapter" class="btn-secondary">Cancel</button>
-        <button type="button" id="trashChapterBtn" class="btn-warning hidden">Move to Trash</button>
-        <button type="button" id="deleteChapterPermanentBtn" class="btn-danger hidden">Delete Permanently</button>
+      <div id="chapterSaveBar" class="toolbar" style="margin-top: 16px;">
+        <button type="submit" id="saveChapterBtn" class="primary">Save Chapter</button>
+        <button type="button" id="cancelChapter">Cancel</button>
+        <button type="button" id="trashChapterBtn" class="hidden">Move to Trash</button>
+        <button type="button" id="deleteChapterPermanentBtn" class="danger hidden">Delete Permanently</button>
       </div>
 
       <div id="chapterBottomDock" class="chapter-bottom-dock hidden" role="toolbar">
-        <select id="chapterDockFontFamily">
+        <select id="chapterDockFontFamily" aria-label="Dock font family">
           <option value="Lora" selected>Lora</option>
           <option value="Cormorant Garamond">Cormorant Garamond</option>
           <option value="Playfair Display">Playfair Display</option>
           <option value="Cinzel">Cinzel</option>
           <option value="Inter">Inter</option>
         </select>
-        <select id="chapterDockFontSize">
+        <select id="chapterDockFontSize" aria-label="Dock font size">
           <option value="14px">14px</option>
           <option value="16px" selected>16px</option>
           <option value="18px">18px</option>
@@ -835,7 +848,13 @@ window.AdminBooks = (() => {
 
 <script>
 (() => {
-  const sb = window.supabaseClient || window.sb;
+  'use strict';
+
+  const getDb = () => window.db || window.supabaseClient || window.sb;
+  const esc = v => (typeof window.escapeHTML === 'function'
+    ? window.escapeHTML(v)
+    : String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+
   let cachedChapters = [];
   let activeChapterId = null;
 
@@ -897,7 +916,7 @@ window.AdminBooks = (() => {
   }
 
   function refreshStates() {
-    ['bold','italic','underline','justifyLeft','justifyCenter','justifyRight','justifyFull'].forEach(cmd => {
+    ['bold', 'italic', 'underline', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(cmd => {
       let on = false;
       try { on = document.queryCommandState(cmd); } catch (_) {}
       document.querySelectorAll(`[data-studio-cmd="${cmd}"]`).forEach(b => b.classList.toggle('is-active', Boolean(on)));
@@ -919,86 +938,83 @@ window.AdminBooks = (() => {
     updateWordCount();
   }
 
-async function populateBooks(selectedId = '') {
-  const escapeText = (val) =>
-    String(val ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  async function populateBooks(selectedId = '') {
+    const db = getDb();
+    if (!els.bookSelect) return;
+    if (!db) {
+      els.bookSelect.innerHTML = '<option value="">Supabase not connected</option>';
+      return;
+    }
 
-  const candidates = [window.supabaseClient, window.sb, window.client];
-  const client = candidates.find((c) => c && typeof c.from === 'function');
+    const { data, error } = await db
+      .from('books')
+      .select('id, title, deleted_at')
+      .is('deleted_at', null)
+      .order('title', { ascending: true });
 
-  if (!els.bookSelect) return;
+    if (error) {
+      console.error('Chapter Studio books error:', error);
+      els.bookSelect.innerHTML = '<option value="">Could not load books</option>';
+      return;
+    }
 
-  if (!client) {
-    console.warn('Chapter Studio: Supabase client not found yet.');
-    els.bookSelect.innerHTML = '<option value="">Supabase not connected</option>';
-    return;
+    const books = data || [];
+    const keep = selectedId || els.bookSelect.value;
+    els.bookSelect.innerHTML =
+      '<option value="">Choose book…</option>' +
+      books.map(b => `<option value="${esc(String(b.id))}">${esc(b.title || 'Untitled')}</option>`).join('');
+
+    if (keep && books.some(b => String(b.id) === String(keep))) {
+      els.bookSelect.value = keep;
+    } else if (books.length === 1) {
+      els.bookSelect.value = String(books[0].id);
+    }
   }
-
-  const { data, error } = await client
-    .from('books')
-    .select('id, title, deleted_at')
-    .is('deleted_at', null)
-    .order('title', { ascending: true });
-
-  if (error) {
-    console.error('Chapter Studio books error:', error);
-    els.bookSelect.innerHTML = '<option value="">Could not load books</option>';
-    return;
-  }
-
-  const books = data || [];
-  const keep = selectedId || els.bookSelect.value;
-
-  els.bookSelect.innerHTML =
-    '<option value="">Choose book…</option>' +
-    books
-      .map(
-        (book) =>
-          `<option value="${escapeText(book.id)}">${escapeText(book.title || 'Untitled')}</option>`
-      )
-      .join('');
-
-  if (keep && books.some((book) => String(book.id) === String(keep))) {
-    els.bookSelect.value = keep;
-  } else if (books.length === 1) {
-    els.bookSelect.value = String(books[0].id);
-  }
-}  
-      
 
   function renderList() {
     if (!els.list) return;
     if (!els.bookSelect?.value) {
-      els.list.innerHTML = '<p class="muted">Select a book above to view or write chapters.</p>';
+      els.list.innerHTML = '<div class="empty">Select a book above to view or write chapters.</div>';
       return;
     }
     if (!cachedChapters.length) {
-      els.list.innerHTML = '<p class="muted">No chapters yet. Click “＋ New Chapter”.</p>';
+      els.list.innerHTML = '<div class="empty">No chapters yet. Click “＋ New Chapter”.</div>';
       return;
     }
     els.list.innerHTML = cachedChapters.map(ch => `
       <div class="chapter-row">
         <div>
-          <strong>Ch. ${ch.chapter_number}: ${ch.heading_emoji ? ch.heading_emoji + ' ' : ''}${ch.title}</strong>
-          <span class="status-pill">${ch.publication_status || 'draft'}</span>
+          <strong>Ch. ${esc(ch.chapter_number)}: ${ch.heading_emoji ? esc(ch.heading_emoji) + ' ' : ''}${esc(ch.title)}</strong>
+          <span class="status status-${esc(ch.publication_status || 'draft')}">${esc(ch.publication_status || 'draft')}</span>
         </div>
-        <div class="row-actions">
-          <button type="button" class="btn-secondary" data-edit-chapter="${ch.id}">Edit</button>
-          <button type="button" class="btn-warning" data-trash-chapter="${ch.id}">Trash</button>
+        <div class="chapter-row-actions">
+          <button type="button" class="small" data-edit-chapter="${esc(ch.id)}">Edit</button>
+          <button type="button" class="small danger" data-trash-chapter="${esc(ch.id)}">Trash</button>
         </div>
       </div>
     `).join('');
   }
 
   async function loadChapters(bookId = els.bookSelect?.value) {
-    if (!sb) return;
-    if (!bookId) { cachedChapters = []; renderList(); return; }
-    const { data, error } = await sb.from('chapters').select('*').eq('book_id', bookId).is('deleted_at', null).order('chapter_number');
-    if (error) return console.error(error);
+    const db = getDb();
+    if (!db) return;
+    if (!bookId) {
+      cachedChapters = [];
+      renderList();
+      return;
+    }
+
+    const { data, error } = await db
+      .from('chapters')
+      .select('*')
+      .eq('book_id', bookId)
+      .is('deleted_at', null)
+      .order('chapter_number', { ascending: true });
+
+    if (error) {
+      console.error('Error loading chapters:', error);
+      return;
+    }
     cachedChapters = data || [];
     renderList();
   }
@@ -1012,7 +1028,7 @@ async function populateBooks(selectedId = '') {
     els.statusInput.value = ch?.publication_status || 'draft';
     els.titleInput.value = ch?.title || '';
     els.emojiInput.value = ch?.heading_emoji || '';
-    els.contentEditor.innerHTML = ch?.content_html || '';
+    els.contentEditor.innerHTML = ch?.content_html || ch?.content || '';
     setFontFamily(els.topFont?.value || 'Lora');
     setFontSize(els.topSize?.value || '16px');
     updateWordCount();
@@ -1036,7 +1052,8 @@ async function populateBooks(selectedId = '') {
 
   async function saveChapter(e) {
     e.preventDefault();
-    if (!sb || !els.bookSelect?.value) return alert('Choose a book before saving.');
+    const db = getDb();
+    if (!db || !els.bookSelect?.value) return alert('Choose a book before saving.');
     const title = els.titleInput.value.trim();
     if (!title) return alert('Please enter a chapter title.');
 
@@ -1053,13 +1070,14 @@ async function populateBooks(selectedId = '') {
 
     els.draftStatus.textContent = 'Saving…';
     const res = activeChapterId
-      ? await sb.from('chapters').update(payload).eq('id', activeChapterId).select().single()
-      : await sb.from('chapters').insert(payload).select().single();
+      ? await db.from('chapters').update(payload).eq('id', activeChapterId).select().single()
+      : await db.from('chapters').insert(payload).select().single();
 
     if (res.error) {
       els.draftStatus.textContent = 'Save failed';
       return alert(res.error.message);
     }
+
     activeChapterId = res.data.id;
     els.idInput.value = activeChapterId;
     els.trashBtn?.classList.remove('hidden');
@@ -1074,29 +1092,32 @@ async function populateBooks(selectedId = '') {
   els.form?.addEventListener('submit', saveChapter);
 
   els.trashBtn?.addEventListener('click', async () => {
-    if (!sb || !activeChapterId) return;
-    await sb.from('chapters').update({ deleted_at: new Date().toISOString() }).eq('id', activeChapterId);
+    const db = getDb();
+    if (!db || !activeChapterId) return;
+    await db.from('chapters').update({ deleted_at: new Date().toISOString() }).eq('id', activeChapterId);
     closeEditor();
     await loadChapters();
   });
 
   els.deletePermBtn?.addEventListener('click', async () => {
-    if (!sb || !activeChapterId || !confirm('Delete permanently?')) return;
-    await sb.from('chapters').delete().eq('id', activeChapterId);
+    const db = getDb();
+    if (!db || !activeChapterId || !confirm('Delete permanently?')) return;
+    await db.from('chapters').delete().eq('id', activeChapterId);
     closeEditor();
     await loadChapters();
   });
 
   els.list?.addEventListener('click', async e => {
+    const db = getDb();
     const editBtn = e.target.closest('[data-edit-chapter]');
     if (editBtn) {
-      const ch = cachedChapters.find(x => x.id === editBtn.dataset.editChapter);
+      const ch = cachedChapters.find(x => String(x.id) === String(editBtn.dataset.editChapter));
       if (ch) openEditor(ch);
       return;
     }
     const trashBtn = e.target.closest('[data-trash-chapter]');
-    if (trashBtn && sb) {
-      await sb.from('chapters').update({ deleted_at: new Date().toISOString() }).eq('id', trashBtn.dataset.trashChapter);
+    if (trashBtn && db) {
+      await db.from('chapters').update({ deleted_at: new Date().toISOString() }).eq('id', trashBtn.dataset.trashChapter);
       await loadChapters();
     }
   });
@@ -1140,14 +1161,16 @@ document.addEventListener('click', e => {
   if (!btn) return;
 
   document.querySelectorAll('.admin-tab, .admin-page').forEach(sec => sec.classList.add('hidden'));
-  const sec = document.getElementById('tab-chapters') || document.getElementById('page-chapters');
+  const sec = document.getElementById('tab-chapters');
   if (sec) sec.classList.remove('hidden');
+
+  const pageTitle = document.getElementById('pageTitle');
+  if (pageTitle) pageTitle.textContent = 'Chapters';
 
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
   if (window.AdminChapters?.load) window.AdminChapters.load();
-});
-</script>
-
+}, true);
+</script>  
 
 
 
