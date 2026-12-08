@@ -921,29 +921,30 @@ window.AdminBooks = (() => {
 
   async function populateBooks(selectedId = '') {
     const client = window.supabaseClient || window.sb || window.supabase;
-    if (!client || !els.bookSelect) return;
 
-    let res = await client
+    if (!els.bookSelect) return;
+
+    if (!client) {
+      console.warn('Chapter Studio: Supabase client not found yet.');
+      els.bookSelect.innerHTML = '<option value="">Supabase not connected</option>';
+      return;
+    }
+
+    const { data, error } = await client
       .from('books')
-      .select('id, title')
+      .select('id, title, deleted_at')
       .is('deleted_at', null)
       .order('title');
 
-    if (res.error && String(res.error.message || '').includes('deleted_at')) {
-      res = await client
-        .from('books')
-        .select('id, title')
-        .order('title');
-    }
-
-    if (res.error) {
-      console.error('Error loading books:', res.error);
+    if (error) {
+      console.error('Chapter Studio books error:', error);
       els.bookSelect.innerHTML = '<option value="">Could not load books</option>';
       return;
     }
 
-    const books = res.data || [];
+    const books = data || [];
     const keep = selectedId || els.bookSelect.value;
+
     els.bookSelect.innerHTML =
       '<option value="">Choose book…</option>' +
       books.map(b => `<option value="${b.id}">${b.title}</option>`).join('');
@@ -954,6 +955,8 @@ window.AdminBooks = (() => {
       els.bookSelect.value = books[0].id;
     }
   }
+
+      
 
   function renderList() {
     if (!els.list) return;
