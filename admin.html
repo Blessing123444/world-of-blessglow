@@ -1170,19 +1170,19 @@ document.addEventListener('click', e => {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
   if (window.AdminChapters?.load) window.AdminChapters.load();
 }, true);
-</script>  
+</script> 
+      
 
 
-
-    <!-- 06. FRONT MATTER HTML (WITH FLOATING DOCK & FOCUS-SAFE FORMATTING) -->
+<!-- 06. FRONT MATTER HTML (FLOATING DOCK + CLEAN TYPING FORMAT + TRASH & PERMANENT DELETE) -->
 <style>
-  .fm-studio-card { position: relative; padding-bottom: 90px; }
+  .fm-studio-card { position: relative; padding-bottom: 96px; }
   .fm-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; align-items: center; }
   .fm-toolbar select { width: auto; min-width: 115px; padding: 6px 9px; }
   .fm-toolbar button.is-active,
   .fm-bottom-dock button.is-active {
     border-color: var(--gold, #d4af37);
-    background: rgba(212, 175, 55, 0.24);
+    background: rgba(212, 175, 55, 0.26);
     color: var(--gold2, #f0d878);
   }
   .fm-emoji-bar {
@@ -1199,11 +1199,12 @@ document.addEventListener('click', e => {
   .fm-writing-surface:empty::before { content: attr(data-placeholder); color: var(--muted, #a7a5ad); pointer-events: none; }
   .fm-word-count { margin-top: 8px; font-size: 12px; color: var(--muted, #a7a5ad); }
   .fm-bottom-dock {
-    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 90;
+    position: fixed !important; left: 50% !important; bottom: 16px !important;
+    transform: translateX(-50%) !important; z-index: 9999 !important;
     display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
     max-width: min(980px, calc(100vw - 24px)); padding: 9px 13px; border-radius: 14px;
-    background: rgba(18, 15, 24, 0.96); border: 1px solid rgba(212, 175, 55, 0.45);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6); backdrop-filter: blur(12px);
+    background: rgba(18, 15, 24, 0.97); border: 1px solid rgba(212, 175, 55, 0.5);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65); backdrop-filter: blur(12px);
   }
   .fm-bottom-dock select { width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px; }
   .fm-bottom-dock button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
@@ -1216,7 +1217,10 @@ document.addEventListener('click', e => {
       <h2>Front Matter</h2>
       <p class="muted">Manage opening and closing pages for each book.</p>
     </div>
-    <button type="button" id="addFrontMatter" class="primary">+ Add Section</button>
+    <div class="toolbar">
+      <button type="button" id="toggleFmTrash">Show Trash</button>
+      <button type="button" id="addFrontMatter" class="primary">+ Add Section</button>
+    </div>
   </div>
   <div class="toolbar">
     <select id="frontMatterBook"><option value="">Choose a book</option></select>
@@ -1252,13 +1256,13 @@ document.addEventListener('click', e => {
             <option value="18px">18px</option>
             <option value="20px">20px</option>
           </select>
-          <button type="button" class="small" data-fm-cmd="bold"><strong>B</strong></button>
-          <button type="button" class="small" data-fm-cmd="italic"><em>I</em></button>
-          <button type="button" class="small" data-fm-cmd="underline"><u>U</u></button>
-          <button type="button" class="small" data-fm-cmd="justifyLeft">Left</button>
-          <button type="button" class="small" data-fm-cmd="justifyCenter">Center</button>
-          <button type="button" class="small" data-fm-cmd="justifyRight">Right</button>
-          <button type="button" class="small" data-fm-cmd="justifyFull">Justify</button>
+          <button type="button" class="small" data-fm-mark="bold"><strong>B</strong></button>
+          <button type="button" class="small" data-fm-mark="italic"><em>I</em></button>
+          <button type="button" class="small" data-fm-mark="underline"><u>U</u></button>
+          <button type="button" class="small" data-fm-align="justifyLeft">Left</button>
+          <button type="button" class="small" data-fm-align="justifyCenter">Center</button>
+          <button type="button" class="small" data-fm-align="justifyRight">Right</button>
+          <button type="button" class="small" data-fm-align="justifyFull">Justify</button>
           <button type="button" class="small" id="fmDividerBtn">✦ Divider</button>
           <button type="button" class="small" id="fmEmojiToggleBtn">✨ Emoji</button>
         </div>
@@ -1286,44 +1290,47 @@ document.addEventListener('click', e => {
     <div id="fmSaveBar" class="toolbar">
       <button class="primary" type="submit">Save Section</button>
       <button type="button" id="cancelFrontMatter">Cancel</button>
-    </div>
-
-    <div id="fmBottomDock" class="fm-bottom-dock hidden" role="toolbar">
-      <select id="fmDockFontFamily" aria-label="Dock font family">
-        <option value="Lora" selected>Lora</option>
-        <option value="Cormorant Garamond">Cormorant Garamond</option>
-        <option value="Playfair Display">Playfair Display</option>
-        <option value="Cinzel">Cinzel</option>
-        <option value="Inter">Inter</option>
-      </select>
-      <select id="fmDockFontSize" aria-label="Dock font size">
-        <option value="14px">14px</option>
-        <option value="16px" selected>16px</option>
-        <option value="18px">18px</option>
-        <option value="20px">20px</option>
-      </select>
-      <span class="dock-divider"></span>
-      <button type="button" data-fm-cmd="bold"><strong>B</strong></button>
-      <button type="button" data-fm-cmd="italic"><em>I</em></button>
-      <button type="button" data-fm-cmd="underline"><u>U</u></button>
-      <span class="dock-divider"></span>
-      <button type="button" data-fm-cmd="justifyLeft">Left</button>
-      <button type="button" data-fm-cmd="justifyCenter">Center</button>
-      <button type="button" data-fm-cmd="justifyRight">Right</button>
-      <button type="button" data-fm-cmd="justifyFull">Justify</button>
-      <span class="dock-divider"></span>
-      <button type="button" id="fmDockDividerBtn">✦</button>
-      <button type="button" id="fmDockEmojiBtn">✨ Emoji</button>
-      <button type="button" id="fmDockSaveBtn">⬇ Save</button>
+      <button type="button" id="fmEditorTrashBtn" class="hidden">Move to Trash</button>
+      <button type="button" id="fmEditorDeletePermBtn" class="danger hidden">Delete Permanently</button>
     </div>
   </form>
+
+  <div id="fmBottomDock" class="fm-bottom-dock hidden" role="toolbar">
+    <select id="fmDockFontFamily" aria-label="Dock font family">
+      <option value="Lora" selected>Lora</option>
+      <option value="Cormorant Garamond">Cormorant Garamond</option>
+      <option value="Playfair Display">Playfair Display</option>
+      <option value="Cinzel">Cinzel</option>
+      <option value="Inter">Inter</option>
+    </select>
+    <select id="fmDockFontSize" aria-label="Dock font size">
+      <option value="14px">14px</option>
+      <option value="16px" selected>16px</option>
+      <option value="18px">18px</option>
+      <option value="20px">20px</option>
+    </select>
+    <span class="dock-divider"></span>
+    <button type="button" data-fm-mark="bold"><strong>B</strong></button>
+    <button type="button" data-fm-mark="italic"><em>I</em></button>
+    <button type="button" data-fm-mark="underline"><u>U</u></button>
+    <span class="dock-divider"></span>
+    <button type="button" data-fm-align="justifyLeft">Left</button>
+    <button type="button" data-fm-align="justifyCenter">Center</button>
+    <button type="button" data-fm-align="justifyRight">Right</button>
+    <button type="button" data-fm-align="justifyFull">Justify</button>
+    <span class="dock-divider"></span>
+    <button type="button" id="fmDockDividerBtn">✦</button>
+    <button type="button" id="fmDockEmojiBtn">✨ Emoji</button>
+    <button type="button" id="fmDockSaveBtn">⬇ Save</button>
+  </div>
 
   <div id="frontMatterList" class="card-grid"></div>
 </section>
 
 <script>
 window.AdminFrontMatter = (() => {
-  let sections = [], activeBook = '', savedRange = null;
+  let sections = [], activeBook = '', showTrash = false, savedRange = null;
+  const marks = { bold: false, italic: false, underline: false };
   const types = [
     'Title Page', 'Introduction', 'Copyright Notice', 'Disclaimer', 'Dedication',
     'Acknowledgements', 'Author’s Note', 'Prologue', 'Author Tips', 'Table of Contents',
@@ -1337,8 +1344,16 @@ window.AdminFrontMatter = (() => {
     const page = $('frontMatterPage');
     const form = $('frontMatterEditor');
     if (!dock || !page || !form) return;
-    const open = !page.classList.contains('hidden') && !form.classList.contains('hidden');
-    dock.classList.toggle('hidden', !open);
+    const isOpen = !page.classList.contains('hidden') && !form.classList.contains('hidden');
+    dock.classList.toggle('hidden', !isOpen);
+  }
+
+  function syncMarkButtons() {
+    ['bold', 'italic', 'underline'].forEach(m => {
+      document.querySelectorAll(`[data-fm-mark="${m}"]`).forEach(btn => {
+        btn.classList.toggle('is-active', Boolean(marks[m]));
+      });
+    });
   }
 
   function saveFmSelection() {
@@ -1351,6 +1366,16 @@ window.AdminFrontMatter = (() => {
     }
   }
 
+  function placeCursorAtEnd(el) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    savedRange = range.cloneRange();
+  }
+
   function restoreFmSelection() {
     const el = surface();
     if (!el) return;
@@ -1360,22 +1385,64 @@ window.AdminFrontMatter = (() => {
     if (savedRange && el.contains(savedRange.commonAncestorContainer)) {
       sel.removeAllRanges();
       sel.addRange(savedRange);
-    } else if (sel.rangeCount === 0) {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      range.collapse(false);
-      sel.addRange(range);
+    } else if (!sel.rangeCount || !el.contains(sel.anchorNode)) {
+      placeCursorAtEnd(el);
     }
   }
 
-  function refreshFmStates() {
-    ['bold', 'italic', 'underline', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(cmd => {
-      let active = false;
-      try { active = document.queryCommandState(cmd); } catch (_) {}
-      document.querySelectorAll(`[data-fm-cmd="${cmd}"]`).forEach(btn => {
-        btn.classList.toggle('is-active', Boolean(active));
-      });
-    });
+  function wrapSelectionWithMarks(range) {
+    const tagMap = [
+      ['bold', 'strong'],
+      ['italic', 'em'],
+      ['underline', 'u']
+    ];
+    const activeTags = tagMap.filter(([key]) => marks[key]).map(([, tag]) => tag);
+    if (!activeTags.length || range.collapsed) return false;
+
+    const extracted = range.extractContents();
+    let wrapper = document.createElement(activeTags[0]);
+    let inner = wrapper;
+    for (let i = 1; i < activeTags.length; i++) {
+      const next = document.createElement(activeTags[i]);
+      inner.appendChild(next);
+      inner = next;
+    }
+    inner.appendChild(extracted);
+    range.insertNode(wrapper);
+
+    const after = document.createRange();
+    after.setStartAfter(wrapper);
+    after.collapse(true);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(after);
+    savedRange = after.cloneRange();
+    return true;
+  }
+
+  function toggleMark(markName) {
+    marks[markName] = !marks[markName];
+    syncMarkButtons();
+    restoreFmSelection();
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount && !sel.getRangeAt(0).collapsed) {
+      wrapSelectionWithMarks(sel.getRangeAt(0));
+    }
+    updateFmWordCount();
+  }
+
+  function runAlign(cmd) {
+    restoreFmSelection();
+    document.execCommand(cmd, false, null);
+    saveFmSelection();
+    updateFmWordCount();
+  }
+
+  function insertFmHtml(html) {
+    restoreFmSelection();
+    document.execCommand('insertHTML', false, html);
+    saveFmSelection();
+    updateFmWordCount();
   }
 
   function updateFmWordCount() {
@@ -1384,22 +1451,6 @@ window.AdminFrontMatter = (() => {
     if (!el || !countEl) return;
     const words = (el.innerText || '').trim().split(/\s+/).filter(Boolean).length;
     countEl.textContent = `${words.toLocaleString()} words`;
-  }
-
-  function execFmCmd(cmd) {
-    restoreFmSelection();
-    document.execCommand(cmd, false, null);
-    saveFmSelection();
-    refreshFmStates();
-    updateFmWordCount();
-  }
-
-  function insertFmHtml(html) {
-    restoreFmSelection();
-    document.execCommand('insertHTML', false, html);
-    saveFmSelection();
-    refreshFmStates();
-    updateFmWordCount();
   }
 
   function setFmFont(font) {
@@ -1446,16 +1497,24 @@ window.AdminFrontMatter = (() => {
   }
 
   function render() {
-    $('frontMatterList').innerHTML = sections.length
-      ? sections.map(s => `
+    const visible = sections.filter(s => showTrash ? !!s.deleted_at : !s.deleted_at);
+    $('frontMatterList').innerHTML = visible.length
+      ? visible.map(s => `
           <article class="item-card" data-id="${s.id}">
             <h3>${escapeHTML(s.title || s.type)}</h3>
             <p>${escapeHTML(s.type || '')}</p>
-            ${statusBadge(s.status || 'draft')}
-            <div class="item-actions">${makeButton('Edit', 'edit')}${makeButton('↑', 'up')}${makeButton('↓', 'down')}${makeButton('Delete', 'delete', 'danger')}</div>
+            ${s.deleted_at ? statusBadge('trash') : statusBadge(s.status || 'draft')}
+            <div class="item-actions">${s.deleted_at
+              ? makeButton('Restore', 'restore') + makeButton('Delete Permanently', 'purge', 'danger')
+              : makeButton('Edit', 'edit') +
+                makeButton('↑', 'up') +
+                makeButton('↓', 'down') +
+                makeButton('Trash', 'trash') +
+                makeButton('Delete Permanently', 'purge', 'danger')
+            }</div>
           </article>
         `).join('')
-      : '<div class="empty">No front matter sections have been added.</div>';
+      : `<div class="empty">${showTrash ? 'Trash is empty.' : 'No front matter sections have been added.'}</div>`;
 
     $('frontMatterList').querySelectorAll('.item-card').forEach(card =>
       card.querySelectorAll('[data-action]').forEach(btn =>
@@ -1474,11 +1533,19 @@ window.AdminFrontMatter = (() => {
     if (surface()) surface().innerHTML = s?.content || '';
     setFmFont('Lora');
     setFmSize('16px');
+    marks.bold = false;
+    marks.italic = false;
+    marks.underline = false;
+    syncMarkButtons();
     $('fmEmojiBar')?.classList.add('hidden');
+    $('fmEditorTrashBtn')?.classList.toggle('hidden', !s?.id);
+    $('fmEditorDeletePermBtn')?.classList.toggle('hidden', !s?.id);
     savedRange = null;
     updateFmWordCount();
-    refreshFmStates();
     syncFmDock();
+    setTimeout(() => {
+      if (surface()) placeCursorAtEnd(surface());
+    }, 0);
   }
 
   function closeEditor() {
@@ -1499,13 +1566,15 @@ window.AdminFrontMatter = (() => {
   async function save(e) {
     e.preventDefault();
     const id = $('frontMatterId').value;
+    const existing = id ? sections.find(x => x.id === id) : null;
     const item = {
       id: id || crypto.randomUUID(),
       type: $('frontMatterType').value,
       title: $('frontMatterTitle').value.trim() || $('frontMatterType').value,
       content: surface()?.innerHTML || '',
       status: $('frontMatterStatus').value,
-      display_order: id ? (sections.find(x => x.id === id)?.display_order ?? sections.length) : sections.length
+      deleted_at: existing?.deleted_at || null,
+      display_order: id ? (existing?.display_order ?? sections.length) : sections.length
     };
     if (!activeBook) return setMessage('frontMatterMessage', 'Choose a book first.');
     if (id) sections = sections.map(s => s.id === id ? item : s);
@@ -1521,19 +1590,29 @@ window.AdminFrontMatter = (() => {
   }
 
   async function act(action, s) {
+    if (!s) return;
     try {
       if (action === 'edit') return editor(s);
-      if (action === 'delete') {
-        if (!confirm('Delete this section?')) return;
+      if (action === 'trash') {
+        if (!confirm(`Move "${s.title || s.type}" to trash?`)) return;
+        sections = sections.map(x => x.id === s.id ? { ...x, deleted_at: new Date().toISOString() } : x);
+      } else if (action === 'restore') {
+        sections = sections.map(x => x.id === s.id ? { ...x, deleted_at: null } : x);
+      } else if (action === 'purge') {
+        if (!confirm(`Permanently delete "${s.title || s.type}"? This cannot be undone.`)) return;
         sections = sections.filter(x => x.id !== s.id);
       } else {
-        const i = sections.findIndex(x => x.id === s.id);
+        const active = sections.filter(x => !x.deleted_at);
+        const i = active.findIndex(x => x.id === s.id);
         const j = i + (action === 'up' ? -1 : 1);
-        if (j < 0 || j >= sections.length) return;
-        [sections[i], sections[j]] = [sections[j], sections[i]];
-        sections.forEach((x, n) => { x.display_order = n; });
+        if (j < 0 || j >= active.length) return;
+        [active[i], active[j]] = [active[j], active[i]];
+        active.forEach((x, n) => { x.display_order = n; });
       }
       await persist();
+      if ($('frontMatterId')?.value === s.id && (action === 'trash' || action === 'purge')) {
+        closeEditor();
+      }
       render();
     } catch (err) {
       setMessage('frontMatterMessage', err.message);
@@ -1542,17 +1621,32 @@ window.AdminFrontMatter = (() => {
 
   $('frontMatterBook').addEventListener('change', load);
   $('addFrontMatter').addEventListener('click', () => activeBook ? editor() : setMessage('frontMatterMessage', 'Choose a book first.'));
+  $('toggleFmTrash').addEventListener('click', () => {
+    showTrash = !showTrash;
+    $('toggleFmTrash').textContent = showTrash ? 'Show Active' : 'Show Trash';
+    render();
+  });
   $('frontMatterEditor').addEventListener('submit', save);
   $('cancelFrontMatter').addEventListener('click', closeEditor);
+  $('fmEditorTrashBtn').addEventListener('click', () => {
+    const s = sections.find(x => x.id === $('frontMatterId')?.value);
+    if (s) act('trash', s);
+  });
+  $('fmEditorDeletePermBtn').addEventListener('click', () => {
+    const s = sections.find(x => x.id === $('frontMatterId')?.value);
+    if (s) act('purge', s);
+  });
 
   document.addEventListener('mousedown', e => {
-    const btn = e.target.closest('[data-fm-cmd], [data-fm-emoji], #fmEmojiToggleBtn, #fmDockEmojiBtn, #fmDividerBtn, #fmDockDividerBtn');
+    const btn = e.target.closest('[data-fm-mark], [data-fm-align], [data-fm-emoji], #fmEmojiToggleBtn, #fmDockEmojiBtn, #fmDividerBtn, #fmDockDividerBtn');
     if (btn) e.preventDefault();
   });
 
   document.addEventListener('click', e => {
-    const cmdBtn = e.target.closest('[data-fm-cmd]');
-    if (cmdBtn) return execFmCmd(cmdBtn.dataset.fmCmd);
+    const markBtn = e.target.closest('[data-fm-mark]');
+    if (markBtn) return toggleMark(markBtn.dataset.fmMark);
+    const alignBtn = e.target.closest('[data-fm-align]');
+    if (alignBtn) return runAlign(alignBtn.dataset.fmAlign);
     const emojiBtn = e.target.closest('[data-fm-emoji]');
     if (emojiBtn) return insertFmHtml(emojiBtn.dataset.fmEmoji);
     if (e.target.closest('#fmEmojiToggleBtn, #fmDockEmojiBtn')) $('fmEmojiBar')?.classList.toggle('hidden');
@@ -1565,19 +1659,50 @@ window.AdminFrontMatter = (() => {
   $('fmFontSize')?.addEventListener('change', e => setFmSize(e.target.value));
   $('fmDockFontSize')?.addEventListener('change', e => setFmSize(e.target.value));
 
+  surface()?.addEventListener('beforeinput', e => {
+    if (!marks.bold && !marks.italic && !marks.underline) return;
+    if (e.inputType === 'insertText' && e.data) {
+      e.preventDefault();
+      restoreFmSelection();
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+
+      let node = document.createTextNode(e.data);
+      if (marks.underline) {
+        const u = document.createElement('u');
+        u.appendChild(node);
+        node = u;
+      }
+      if (marks.italic) {
+        const em = document.createElement('em');
+        em.appendChild(node);
+        node = em;
+      }
+      if (marks.bold) {
+        const strong = document.createElement('strong');
+        strong.appendChild(node);
+        node = strong;
+      }
+
+      range.insertNode(node);
+      const after = document.createRange();
+      after.setStartAfter(node);
+      after.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(after);
+      savedRange = after.cloneRange();
+      updateFmWordCount();
+    }
+  });
+
   surface()?.addEventListener('input', () => {
     saveFmSelection();
-    refreshFmStates();
     updateFmWordCount();
   });
-  surface()?.addEventListener('keyup', () => {
-    saveFmSelection();
-    refreshFmStates();
-  });
-  surface()?.addEventListener('mouseup', () => {
-    saveFmSelection();
-    refreshFmStates();
-  });
+  surface()?.addEventListener('keyup', saveFmSelection);
+  surface()?.addEventListener('mouseup', saveFmSelection);
 
   if (typeof MutationObserver !== 'undefined') {
     const obs = new MutationObserver(syncFmDock);
@@ -1588,7 +1713,7 @@ window.AdminFrontMatter = (() => {
   return { load };
 })();
 </script>
-
+    
       
 
       
