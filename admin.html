@@ -1174,42 +1174,280 @@ document.addEventListener('click', e => {
 
 
 
-  
- <!-- 06. FRONT MATTER HTML -->
-      <section id="frontMatterPage" class="admin-page hidden">
-        <div class="page-head">
-          <div>
-            <h2>Front Matter</h2>
-            <p class="muted">Manage opening and closing pages for each book.</p>
-          </div>
-          <button type="button" id="addFrontMatter" class="primary">+ Add Section</button>
+    <!-- 06. FRONT MATTER HTML (WITH WRITING SETUP) -->
+<style>
+  .fm-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; align-items: center; }
+  .fm-toolbar select { width: auto; min-width: 115px; padding: 6px 9px; }
+  .fm-emoji-bar {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; margin-bottom: 8px;
+    border-radius: 9px; background: var(--panel2, #1c1c24); border: 1px solid var(--line, #303039);
+  }
+  .fm-writing-surface {
+    min-height: 240px; padding: 16px 18px; border-radius: 10px;
+    border: 1px solid var(--line, #303039); background: #0e0e13;
+    color: var(--text, #f5f3eb); font-family: "Lora", Georgia, serif; font-size: 16px;
+    line-height: 1.75; outline: none; overflow-y: auto;
+  }
+  .fm-writing-surface:focus { border-color: var(--gold, #d4af37); }
+  .fm-writing-surface:empty::before { content: attr(data-placeholder); color: var(--muted, #a7a5ad); pointer-events: none; }
+  .fm-word-count { margin-top: 8px; font-size: 12px; color: var(--muted, #a7a5ad); }
+</style>
+
+<section id="frontMatterPage" class="admin-page hidden">
+  <div class="page-head">
+    <div>
+      <h2>Front Matter</h2>
+      <p class="muted">Manage opening and closing pages for each book.</p>
+    </div>
+    <button type="button" id="addFrontMatter" class="primary">+ Add Section</button>
+  </div>
+  <div class="toolbar">
+    <select id="frontMatterBook"><option value="">Choose a book</option></select>
+  </div>
+  <div id="frontMatterMessage" class="message"></div>
+
+  <form id="frontMatterEditor" class="panel hidden">
+    <h3 id="frontMatterEditorTitle">Add Front Matter</h3>
+    <input id="frontMatterId" type="hidden">
+    <div class="field-grid">
+      <div><label>Section type</label><select id="frontMatterType"></select></div>
+      <div><label>Display title</label><input id="frontMatterTitle"></div>
+      <div>
+        <label>Status</label>
+        <select id="frontMatterStatus">
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+        </select>
+      </div>
+      <div class="wide">
+        <label>Content</label>
+        <div class="fm-toolbar">
+          <select id="fmFontFamily" aria-label="Font family">
+            <option value="Lora" selected>Lora</option>
+            <option value="Cormorant Garamond">Cormorant Garamond</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Cinzel">Cinzel</option>
+            <option value="Inter">Inter</option>
+          </select>
+          <select id="fmFontSize" aria-label="Font size">
+            <option value="14px">14px</option>
+            <option value="16px" selected>16px</option>
+            <option value="18px">18px</option>
+            <option value="20px">20px</option>
+          </select>
+          <button type="button" class="small" data-fm-cmd="bold"><strong>B</strong></button>
+          <button type="button" class="small" data-fm-cmd="italic"><em>I</em></button>
+          <button type="button" class="small" data-fm-cmd="underline"><u>U</u></button>
+          <button type="button" class="small" data-fm-cmd="justifyLeft">Left</button>
+          <button type="button" class="small" data-fm-cmd="justifyCenter">Center</button>
+          <button type="button" class="small" data-fm-cmd="justifyRight">Right</button>
+          <button type="button" class="small" data-fm-cmd="justifyFull">Justify</button>
+          <button type="button" class="small" id="fmDividerBtn">✦ Divider</button>
+          <button type="button" class="small" id="fmEmojiToggleBtn">✨ Emoji</button>
         </div>
-        <div class="toolbar">
-          <select id="frontMatterBook"><option value="">Choose a book</option></select>
+
+        <div id="fmEmojiBar" class="fm-emoji-bar hidden">
+          <button type="button" class="small" data-fm-emoji="🌙">🌙</button>
+          <button type="button" class="small" data-fm-emoji="🐺">🐺</button>
+          <button type="button" class="small" data-fm-emoji="👑">👑</button>
+          <button type="button" class="small" data-fm-emoji="🕯️">🕯️</button>
+          <button type="button" class="small" data-fm-emoji="🖤">🖤</button>
+          <button type="button" class="small" data-fm-emoji="🥀">🥀</button>
+          <button type="button" class="small" data-fm-emoji="✨">✨</button>
         </div>
-        <div id="frontMatterMessage" class="message"></div>
-        <form id="frontMatterEditor" class="panel hidden">
-          <h3 id="frontMatterEditorTitle">Add Front Matter</h3>
-          <input id="frontMatterId" type="hidden">
-          <div class="field-grid">
-            <div><label>Section type</label><select id="frontMatterType"></select></div>
-            <div><label>Display title</label><input id="frontMatterTitle"></div>
-            <div>
-              <label>Status</label>
-              <select id="frontMatterStatus">
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-              </select>
-            </div>
-            <div class="wide"><label>Content</label><textarea id="frontMatterContent" rows="10"></textarea></div>
-          </div>
-          <div class="toolbar">
-            <button class="primary" type="submit">Save Section</button>
-            <button type="button" id="cancelFrontMatter">Cancel</button>
-          </div>
-        </form>
-        <div id="frontMatterList" class="card-grid"></div>
-      </section>
+
+        <div
+          id="frontMatterContent"
+          class="fm-writing-surface"
+          contenteditable="true"
+          data-placeholder="Write your dedication, note, prologue, or epilogue here..."
+        ></div>
+        <div id="fmWordCount" class="fm-word-count">0 words</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="primary" type="submit">Save Section</button>
+      <button type="button" id="cancelFrontMatter">Cancel</button>
+    </div>
+  </form>
+
+  <div id="frontMatterList" class="card-grid"></div>
+</section>
+
+<script>
+window.AdminFrontMatter = (() => {
+  let sections = [], activeBook = '';
+  const types = [
+    'Title Page', 'Introduction', 'Copyright Notice', 'Disclaimer', 'Dedication',
+    'Acknowledgements', 'Author’s Note', 'Prologue', 'Author Tips', 'Table of Contents',
+    'Foreword', 'Preface', 'About the Author', 'Epilogue', 'Afterword', 'Reading Guide'
+  ];
+
+  const surface = () => $('frontMatterContent');
+
+  function updateFmWordCount() {
+    const el = surface();
+    const countEl = $('fmWordCount');
+    if (!el || !countEl) return;
+    const words = (el.innerText || '').trim().split(/\s+/).filter(Boolean).length;
+    countEl.textContent = `${words.toLocaleString()} words`;
+  }
+
+  function execFmCmd(cmd) {
+    const el = surface();
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    document.execCommand(cmd, false, null);
+    updateFmWordCount();
+  }
+
+  function insertFmHtml(html) {
+    const el = surface();
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    document.execCommand('insertHTML', false, html);
+    updateFmWordCount();
+  }
+
+  function fillBooks() {
+    const old = $('frontMatterBook').value;
+    $('frontMatterBook').innerHTML = '<option value="">Choose a book</option>' +
+      adminBooks.filter(b => !b.deleted_at).map(b => `<option value="${b.id}">${escapeHTML(b.title)}</option>`).join('');
+    if (old) $('frontMatterBook').value = old;
+  }
+
+  async function load() {
+    if (!adminBooks.length) {
+      const { data, error } = await db.from('books').select('*').is('deleted_at', null).order('display_order');
+      if (error) throw error;
+      adminBooks = data || [];
+    }
+    fillBooks();
+    activeBook = $('frontMatterBook').value;
+    if (!activeBook && adminBooks[0]) {
+      $('frontMatterBook').value = adminBooks[0].id;
+      activeBook = adminBooks[0].id;
+    }
+    if (!activeBook) { sections = []; render(); return; }
+    const { data, error } = await db.from('book_front_matter').select('sections').eq('book_id', activeBook).maybeSingle();
+    if (error) throw error;
+    sections = Array.isArray(data?.sections) ? data.sections : [];
+    sections.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+    $('frontMatterType').innerHTML = types.map(t => `<option>${escapeHTML(t)}</option>`).join('');
+    render();
+  }
+
+  function render() {
+    $('frontMatterList').innerHTML = sections.length
+      ? sections.map(s => `
+          <article class="item-card" data-id="${s.id}">
+            <h3>${escapeHTML(s.title || s.type)}</h3>
+            <p>${escapeHTML(s.type || '')}</p>
+            ${statusBadge(s.status || 'draft')}
+            <div class="item-actions">${makeButton('Edit', 'edit')}${makeButton('↑', 'up')}${makeButton('↓', 'down')}${makeButton('Delete', 'delete', 'danger')}</div>
+          </article>
+        `).join('')
+      : '<div class="empty">No front matter sections have been added.</div>';
+
+    $('frontMatterList').querySelectorAll('.item-card').forEach(card =>
+      card.querySelectorAll('[data-action]').forEach(btn =>
+        btn.addEventListener('click', () => act(btn.dataset.action, sections.find(x => x.id === card.dataset.id)))
+      )
+    );
+  }
+
+  function editor(s = null) {
+    $('frontMatterEditor').classList.remove('hidden');
+    $('frontMatterEditor').reset();
+    $('frontMatterId').value = s?.id || '';
+    $('frontMatterType').value = s?.type || types[0];
+    $('frontMatterTitle').value = s?.title || s?.type || '';
+    $('frontMatterStatus').value = s?.status || 'published';
+    if (surface()) surface().innerHTML = s?.content || '';
+    $('fmEmojiBar')?.classList.add('hidden');
+    updateFmWordCount();
+  }
+
+  async function persist() {
+    const { error } = await db.from('book_front_matter').upsert(
+      { book_id: activeBook, sections, updated_at: new Date().toISOString() },
+      { onConflict: 'book_id' }
+    );
+    if (error) throw error;
+  }
+
+  async function save(e) {
+    e.preventDefault();
+    const id = $('frontMatterId').value;
+    const item = {
+      id: id || crypto.randomUUID(),
+      type: $('frontMatterType').value,
+      title: $('frontMatterTitle').value.trim() || $('frontMatterType').value,
+      content: surface()?.innerHTML || '',
+      status: $('frontMatterStatus').value,
+      display_order: id ? (sections.find(x => x.id === id)?.display_order ?? sections.length) : sections.length
+    };
+    if (!activeBook) return setMessage('frontMatterMessage', 'Choose a book first.');
+    if (id) sections = sections.map(s => s.id === id ? item : s);
+    else sections.push(item);
+    try {
+      await persist();
+      $('frontMatterEditor').classList.add('hidden');
+      setMessage('frontMatterMessage', 'Front matter saved.');
+      render();
+    } catch (err) {
+      setMessage('frontMatterMessage', err.message);
+    }
+  }
+
+  async function act(action, s) {
+    try {
+      if (action === 'edit') return editor(s);
+      if (action === 'delete') {
+        if (!confirm('Delete this section?')) return;
+        sections = sections.filter(x => x.id !== s.id);
+      } else {
+        const i = sections.findIndex(x => x.id === s.id);
+        const j = i + (action === 'up' ? -1 : 1);
+        if (j < 0 || j >= sections.length) return;
+        [sections[i], sections[j]] = [sections[j], sections[i]];
+        sections.forEach((x, n) => { x.display_order = n; });
+      }
+      await persist();
+      render();
+    } catch (err) {
+      setMessage('frontMatterMessage', err.message);
+    }
+  }
+
+  $('frontMatterBook').addEventListener('change', load);
+  $('addFrontMatter').addEventListener('click', () => activeBook ? editor() : setMessage('frontMatterMessage', 'Choose a book first.'));
+  $('frontMatterEditor').addEventListener('submit', save);
+  $('cancelFrontMatter').addEventListener('click', () => $('frontMatterEditor').classList.add('hidden'));
+
+  document.addEventListener('click', e => {
+    const cmdBtn = e.target.closest('[data-fm-cmd]');
+    if (cmdBtn) return execFmCmd(cmdBtn.dataset.fmCmd);
+    const emojiBtn = e.target.closest('[data-fm-emoji]');
+    if (emojiBtn) return insertFmHtml(emojiBtn.dataset.fmEmoji);
+    if (e.target.closest('#fmEmojiToggleBtn')) $('fmEmojiBar')?.classList.toggle('hidden');
+    if (e.target.closest('#fmDividerBtn')) insertFmHtml('<p style="text-align:center;">✦ · ✦ · ✦</p><p><br></p>');
+  });
+
+  $('fmFontFamily')?.addEventListener('change', e => {
+    if (surface()) surface().style.fontFamily = `"${e.target.value}", "Lora", Georgia, serif`;
+  });
+  $('fmFontSize')?.addEventListener('change', e => {
+    if (surface()) surface().style.fontSize = e.target.value;
+  });
+  surface()?.addEventListener('input', updateFmWordCount);
+
+  return { load };
+})();
+</script>
+      
+
+      
          <!-- 07. MEDIA HTML -->
       <section id="mediaPage" class="admin-page hidden">
         <h2>Media Library</h2>
@@ -1232,6 +1470,8 @@ document.addEventListener('click', e => {
         <div id="mediaList" class="card-grid"></div>
       </section>
 
+
+      
       <!-- 08. REVIEWS HTML -->
       <section id="reviewsPage" class="admin-page hidden">
         <h2>Reader Reviews</h2>
@@ -1240,6 +1480,8 @@ document.addEventListener('click', e => {
         <div id="reviewMessage" class="message"></div>
         <div id="reviewsList" class="card-grid"></div>
       </section>
+
+      
 
       <!-- 09. HOMEPAGE HTML -->
       <section id="homepagePage" class="admin-page hidden">
@@ -1253,6 +1495,9 @@ document.addEventListener('click', e => {
         <div id="homepageMessage" class="message"></div>
         <div id="homepageContent"></div>
            </section>
+
+
+      
                <!-- 16. GENRES MANAGER HTML -->
       <section id="genresPage" class="admin-page hidden">
         <div class="gm-header">
@@ -1314,6 +1559,9 @@ document.addEventListener('click', e => {
           </div>
         </div>
       </section>
+
+
+      
           <!-- 11. NOTIFICATIONS HTML -->
       <section id="notificationsPage" class="admin-page hidden">
         <h2>Notification & Interest Settings</h2>
@@ -1322,6 +1570,8 @@ document.addEventListener('click', e => {
         <div id="notificationsMessage" class="message"></div>
         <div id="notificationsContent" class="card-grid"></div>
       </section>
+
+      
 
       <!-- 12. SETTINGS HTML -->
       <section id="settingsPage" class="admin-page hidden">
@@ -1332,6 +1582,8 @@ document.addEventListener('click', e => {
         <div id="settingsContent"></div>
       </section>
 
+
+      
       <!-- 13. SECURITY HTML -->
       <section id="securityPage" class="admin-page hidden">
         <h2>Account & Security</h2>
@@ -1348,6 +1600,8 @@ document.addEventListener('click', e => {
       </section>
     </main>
   </div>
+
+  
     <!-- =========================================================
        14 & 15. SHARED ADMIN CORE + LOGIN JAVASCRIPT
        ========================================================= -->
@@ -1395,9 +1649,9 @@ document.addEventListener('click', e => {
 
     window.adminBooks = [];
 
-    window.adminPages = {
+   window.adminPages = {
       books: 'booksPage',
-      chapters: 'chaptersPage',
+      chapters: 'tab-chapters',
       frontmatter: 'frontMatterPage',
       media: 'mediaPage',
       reviews: 'reviewsPage',
@@ -1425,6 +1679,7 @@ document.addEventListener('click', e => {
       Object.values(window.adminPages).forEach(id => {
         $(id)?.classList.add('hidden');
       });
+      document.getElementById('tab-chapters')?.classList.add('hidden');
       $(pageId).classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(button => {
@@ -1437,9 +1692,8 @@ document.addEventListener('click', e => {
 
       const loaders = {
         books: () => window.AdminBooks?.load?.(),
-        chapters: async () => {
-          await window.refreshChapterBookSelect?.();
-          await window.loadChapters?.();
+       chapters: async () => {
+          await window.AdminChapters?.load?.();
         },
         frontmatter: () => window.AdminFrontMatter?.load?.(),
         media: () => window.AdminMedia?.load?.(),
