@@ -1399,9 +1399,9 @@ window.AdminBooks = (() => {
 <style>
   .fm-studio-card { position: relative; padding-bottom: 96px; }
   .fm-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; align-items: center; }
-  .fm-toolbar select { width: auto; min-width: 125px; padding: 6px 9px; }
+  .fm-toolbar select { width: auto; min-width: 130px; padding: 6px 9px; }
   .fm-toolbar button.is-active,
-  #fmBottomDock button.is-active {
+  .fm-floating-dock button.is-active {
     border-color: var(--gold, #d4af37);
     background: rgba(212, 175, 55, 0.26);
     color: var(--gold2, #f0d878);
@@ -1419,35 +1419,38 @@ window.AdminBooks = (() => {
   .fm-writing-surface:focus { border-color: var(--gold, #d4af37); }
   .fm-writing-surface:empty::before { content: attr(data-placeholder); color: var(--muted, #a7a5ad); pointer-events: none; }
   .fm-word-count { margin-top: 8px; font-size: 12px; color: var(--muted, #a7a5ad); }
-  #fmBottomDock {
+
+  .fm-floating-dock {
     position: fixed;
     left: 50%;
-    bottom: 16px;
+    bottom: 18px;
     transform: translateX(-50%);
-    z-index: 9999;
+    z-index: 10000;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 7px;
-    max-width: min(1020px, calc(100vw - 24px));
+    max-width: min(1040px, calc(100vw - 24px));
     padding: 9px 13px;
     border-radius: 14px;
-    background: rgba(18, 15, 24, 0.97);
-    border: 1px solid rgba(212, 175, 55, 0.5);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(12px);
+    background: #14111c;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
     color: var(--text, #f5f3eb);
   }
-  #fmBottomDock.hidden { display: none !important; }
-  #fmBottomDock select {
+  .fm-floating-dock.is-hidden { display: none; }
+  .fm-floating-dock select {
     width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px;
-    background: #0e0e13; color: var(--text, #f5f3eb); border: 1px solid var(--line, #303039); border-radius: 8px;
+    background: #0e0e13; color: var(--text, #f5f3eb);
+    border: 1px solid var(--line, #303039); border-radius: 8px;
   }
-  #fmBottomDock button {
+  .fm-floating-dock button {
     min-height: 34px; padding: 6px 10px; font-size: 13px;
-    background: #24242d; color: var(--text, #f5f3eb); border: 1px solid var(--line, #303039); border-radius: 8px; cursor: pointer;
+    background: #24242d; color: var(--text, #f5f3eb);
+    border: 1px solid var(--line, #303039); border-radius: 8px; cursor: pointer;
   }
-  #fmBottomDock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
+  .fm-floating-dock button:hover { border-color: var(--gold, #d4af37); color: var(--gold2, #f0d878); }
+  .fm-floating-dock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
   .fm-drag-handle {
     cursor: grab;
     user-select: none;
@@ -1556,68 +1559,61 @@ window.AdminBooks = (() => {
     </div>
   </form>
 
-  <div id="fmBottomDock" class="hidden" role="toolbar">
-    <span class="fm-drag-handle" id="fmDockDragHandle" title="Drag toolbar">⋮⋮</span>
-    <select id="fmDockFontFamily" aria-label="Dock font family">
-      <option value="Cormorant Garamond">Cormorant Garamond</option>
-      <option value="EB Garamond">EB Garamond</option>
-      <option value="Lora" selected>Lora</option>
-      <option value="Libre Baskerville">Libre Baskerville</option>
-      <option value="Crimson Pro">Crimson Pro</option>
-      <option value="Cinzel">Cinzel</option>
-      <option value="Playfair Display">Playfair Display</option>
-      <option value="Almendra">Almendra</option>
-      <option value="Pinyon Script">Pinyon Script</option>
-      <option value="Great Vibes">Great Vibes</option>
-      <option value="Inter">Inter</option>
-      <option value="DM Sans">DM Sans</option>
-    </select>
-    <select id="fmDockFontSize" aria-label="Dock font size">
-      <option value="12px">12px</option>
-      <option value="14px">14px</option>
-      <option value="16px" selected>16px</option>
-      <option value="18px">18px</option>
-      <option value="20px">20px</option>
-      <option value="24px">24px</option>
-      <option value="28px">28px</option>
-      <option value="32px">32px</option>
-    </select>
-    <span class="dock-divider"></span>
-    <button type="button" data-fm-cmd="bold"><strong>B</strong></button>
-    <button type="button" data-fm-cmd="italic"><em>I</em></button>
-    <button type="button" data-fm-cmd="underline"><u>U</u></button>
-    <span class="dock-divider"></span>
-    <button type="button" data-fm-cmd="justifyLeft">Left</button>
-    <button type="button" data-fm-cmd="justifyCenter">Center</button>
-    <button type="button" data-fm-cmd="justifyRight">Right</button>
-    <button type="button" data-fm-cmd="justifyFull">Justify</button>
-    <span class="dock-divider"></span>
-    <button type="button" id="fmDockDividerBtn">✦</button>
-    <button type="button" id="fmDockEmojiBtn">✨ Emoji</button>
-    <button type="button" id="fmDockSaveBtn">⬇ Save</button>
-  </div>
-
   <div id="frontMatterList" class="card-grid"></div>
 </section>
+
+<div id="fmBottomDock" class="fm-floating-dock is-hidden" role="toolbar" aria-label="Front matter formatting dock">
+  <span class="fm-drag-handle" id="fmDockDragHandle" title="Drag toolbar">⋮⋮</span>
+  <select id="fmDockFontFamily" aria-label="Dock font family">
+    <option value="Cormorant Garamond">Cormorant Garamond</option>
+    <option value="EB Garamond">EB Garamond</option>
+    <option value="Lora" selected>Lora</option>
+    <option value="Libre Baskerville">Libre Baskerville</option>
+    <option value="Crimson Pro">Crimson Pro</option>
+    <option value="Cinzel">Cinzel</option>
+    <option value="Playfair Display">Playfair Display</option>
+    <option value="Almendra">Almendra</option>
+    <option value="Pinyon Script">Pinyon Script</option>
+    <option value="Great Vibes">Great Vibes</option>
+    <option value="Inter">Inter</option>
+    <option value="DM Sans">DM Sans</option>
+  </select>
+  <select id="fmDockFontSize" aria-label="Dock font size">
+    <option value="12px">12px</option>
+    <option value="14px">14px</option>
+    <option value="16px" selected>16px</option>
+    <option value="18px">18px</option>
+    <option value="20px">20px</option>
+    <option value="24px">24px</option>
+    <option value="28px">28px</option>
+    <option value="32px">32px</option>
+  </select>
+  <span class="dock-divider"></span>
+  <button type="button" data-fm-cmd="bold"><strong>B</strong></button>
+  <button type="button" data-fm-cmd="italic"><em>I</em></button>
+  <button type="button" data-fm-cmd="underline"><u>U</u></button>
+  <span class="dock-divider"></span>
+  <button type="button" data-fm-cmd="justifyLeft">Left</button>
+  <button type="button" data-fm-cmd="justifyCenter">Center</button>
+  <button type="button" data-fm-cmd="justifyRight">Right</button>
+  <button type="button" data-fm-cmd="justifyFull">Justify</button>
+  <span class="dock-divider"></span>
+  <button type="button" id="fmDockDividerBtn">✦</button>
+  <button type="button" id="fmDockEmojiBtn">✨ Emoji</button>
+  <button type="button" id="fmDockSaveBtn">⬇ Save</button>
+</div>
 
 <script>
 window.AdminFrontMatter = (() => {
   let sections = [], activeBook = '', showTrash = false, savedRange = null;
+  let pendingFont = '', pendingSize = '';
   const types = [
     'Title Page', 'Introduction', 'Copyright Notice', 'Disclaimer', 'Dedication',
     'Acknowledgements', 'Author’s Note', 'Prologue', 'Author Tips', 'Table of Contents',
     'Foreword', 'Preface', 'About the Author', 'Epilogue', 'Afterword', 'Reading Guide'
   ];
 
-  const surface = () => $('frontMatterContent');
-
-  function ensureDockOnBody() {
-    const dock = $('fmBottomDock');
-    if (dock && dock.parentElement !== document.body) {
-      document.body.appendChild(dock);
-    }
-    return dock;
-  }
+  const surface = () => document.getElementById('frontMatterContent');
 
   function makeDockDraggable(dock, handle) {
     if (!dock || !handle) return;
@@ -1646,16 +1642,12 @@ window.AdminFrontMatter = (() => {
       dock.style.top = `${nextTop}px`;
     };
 
-    handle.addEventListener('mousedown', e => {
-      e.preventDefault();
-      onDown(e.clientX, e.clientY);
-    });
+    handle.addEventListener('mousedown', e => { e.preventDefault(); onDown(e.clientX, e.clientY); });
     document.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
     document.addEventListener('mouseup', () => { dragging = false; });
 
     handle.addEventListener('touchstart', e => {
-      if (!e.touches[0]) return;
-      onDown(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
     document.addEventListener('touchmove', e => {
       if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
@@ -1664,12 +1656,12 @@ window.AdminFrontMatter = (() => {
   }
 
   function syncFmDock() {
-    const dock = ensureDockOnBody();
-    const page = $('frontMatterPage');
-    const form = $('frontMatterEditor');
+    const dock = document.getElementById('fmBottomDock');
+    const page = document.getElementById('frontMatterPage');
+    const form = document.getElementById('frontMatterEditor');
     if (!dock || !page || !form) return;
     const isOpen = !page.classList.contains('hidden') && !form.classList.contains('hidden');
-    dock.classList.toggle('hidden', !isOpen);
+    dock.classList.toggle('is-hidden', !isOpen);
   }
 
   function saveFmSelection() {
@@ -1700,39 +1692,81 @@ window.AdminFrontMatter = (() => {
     }
   }
 
-  function applyFmInlineStyle(prop, value) {
+  function applyFontToSelection(font) {
     const el = surface();
-    if (!el) return;
+    if (!el || !font) return;
     restoreFmSelection();
     const sel = window.getSelection();
     if (!sel || !sel.rangeCount) return;
     const range = sel.getRangeAt(0);
-    const cssVal = prop === 'fontFamily' ? `"${value}", serif` : value;
 
     if (!range.collapsed) {
-      const fragment = range.extractContents();
       const span = document.createElement('span');
-      span.style[prop] = cssVal;
-      span.appendChild(fragment);
+      span.style.fontFamily = `"${font}", serif`;
+      span.appendChild(range.extractContents());
       range.insertNode(span);
       const next = document.createRange();
       next.selectNodeContents(span);
       sel.removeAllRanges();
       sel.addRange(next);
       savedRange = next.cloneRange();
+      pendingFont = '';
     } else {
-      const span = document.createElement('span');
-      span.style[prop] = cssVal;
-      const zwsp = document.createTextNode('\u200B');
-      span.appendChild(zwsp);
-      range.insertNode(span);
-      const caret = document.createRange();
-      caret.setStart(zwsp, 1);
-      caret.collapse(true);
-      sel.removeAllRanges();
-      sel.addRange(caret);
-      savedRange = caret.cloneRange();
+      // Remember font for the next character(s) typed without touching prior text
+      pendingFont = font;
     }
+    updateFmWordCount();
+  }
+
+  function applySizeToSelection(size) {
+    const el = surface();
+    if (!el || !size) return;
+    restoreFmSelection();
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+
+    if (!range.collapsed) {
+      const span = document.createElement('span');
+      span.style.fontSize = size;
+      span.appendChild(range.extractContents());
+      range.insertNode(span);
+      const next = document.createRange();
+      next.selectNodeContents(span);
+      sel.removeAllRanges();
+      sel.addRange(next);
+      savedRange = next.cloneRange();
+      pendingSize = '';
+    } else {
+      pendingSize = size;
+    }
+    updateFmWordCount();
+  }
+
+  function wrapTypedTextIfNeeded(e) {
+    if ((!pendingFont && !pendingSize) || e.inputType !== 'insertText' || !e.data) return;
+    const el = surface();
+    if (!el) return;
+    e.preventDefault();
+    restoreFmSelection();
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+
+    const span = document.createElement('span');
+    if (pendingFont) span.style.fontFamily = `"${pendingFont}", serif`;
+    if (pendingSize) span.style.fontSize = pendingSize;
+    const textNode = document.createTextNode(e.data);
+    span.appendChild(textNode);
+    range.insertNode(span);
+
+    const caret = document.createRange();
+    caret.setStart(textNode, textNode.length);
+    caret.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(caret);
+    savedRange = caret.cloneRange();
     updateFmWordCount();
   }
 
@@ -1750,8 +1784,7 @@ window.AdminFrontMatter = (() => {
     const el = surface();
     const countEl = $('fmWordCount');
     if (!el || !countEl) return;
-    const cleanText = (el.innerText || '').replace(/\u200B/g, '').trim();
-    const words = cleanText ? cleanText.split(/\s+/).filter(Boolean).length : 0;
+    const words = (el.innerText || '').trim().split(/\s+/).filter(Boolean).length;
     countEl.textContent = `${words.toLocaleString()} words`;
   }
 
@@ -1775,14 +1808,14 @@ window.AdminFrontMatter = (() => {
     if (!font) return;
     if ($('fmFontFamily')) $('fmFontFamily').value = font;
     if ($('fmDockFontFamily')) $('fmDockFontFamily').value = font;
-    applyFmInlineStyle('fontFamily', font);
+    applyFontToSelection(font);
   }
 
   function setFmSize(size) {
     if (!size) return;
     if ($('fmFontSize')) $('fmFontSize').value = size;
     if ($('fmDockFontSize')) $('fmDockFontSize').value = size;
-    applyFmInlineStyle('fontSize', size);
+    applySizeToSelection(size);
   }
 
   function updateFmTrashLabel() {
@@ -1856,6 +1889,8 @@ window.AdminFrontMatter = (() => {
     if ($('fmFontSize')) $('fmFontSize').value = '16px';
     if ($('fmDockFontSize')) $('fmDockFontSize').value = '16px';
     savedRange = null;
+    pendingFont = '';
+    pendingSize = '';
     $('fmEmojiBar')?.classList.add('hidden');
     $('fmEditorTrashBtn')?.classList.toggle('hidden', !s?.id);
     $('fmEditorDeletePermBtn')?.classList.toggle('hidden', !s?.id);
@@ -1867,6 +1902,8 @@ window.AdminFrontMatter = (() => {
 
   function closeEditor() {
     savedRange = null;
+    pendingFont = '';
+    pendingSize = '';
     $('frontMatterEditor').classList.add('hidden');
     $('fmEmojiBar')?.classList.add('hidden');
     syncFmDock();
@@ -1884,12 +1921,11 @@ window.AdminFrontMatter = (() => {
     e.preventDefault();
     const id = $('frontMatterId').value;
     const existing = id ? sections.find(x => String(x.id) === String(id)) : null;
-    const cleanHtml = (surface()?.innerHTML || '').replace(/\u200B/g, '');
     const item = {
       id: id || crypto.randomUUID(),
       type: $('frontMatterType').value,
       title: $('frontMatterTitle').value.trim() || $('frontMatterType').value,
-      content: cleanHtml,
+      content: surface()?.innerHTML || '',
       status: $('frontMatterStatus').value,
       deleted_at: existing?.deleted_at || null,
       display_order: id ? (existing?.display_order ?? sections.length) : sections.length
@@ -1991,6 +2027,7 @@ window.AdminFrontMatter = (() => {
   $('fmFontSize')?.addEventListener('change', e => setFmSize(e.target.value));
   $('fmDockFontSize')?.addEventListener('change', e => setFmSize(e.target.value));
 
+  surface()?.addEventListener('beforeinput', wrapTypedTextIfNeeded);
   surface()?.addEventListener('input', () => {
     saveFmSelection();
     refreshFmStates();
@@ -2005,21 +2042,22 @@ window.AdminFrontMatter = (() => {
     refreshFmStates();
   });
 
-  makeDockDraggable(ensureDockOnBody(), $('fmDockDragHandle'));
+  makeDockDraggable(document.getElementById('fmBottomDock'), document.getElementById('fmDockDragHandle'));
 
   if (typeof MutationObserver !== 'undefined') {
     const obs = new MutationObserver(syncFmDock);
-    if ($('frontMatterPage')) obs.observe($('frontMatterPage'), { attributes: true, attributeFilter: ['class'] });
-    if ($('frontMatterEditor')) obs.observe($('frontMatterEditor'), { attributes: true, attributeFilter: ['class'] });
+    if (document.getElementById('frontMatterPage')) {
+      obs.observe(document.getElementById('frontMatterPage'), { attributes: true, attributeFilter: ['class'] });
+    }
+    if (document.getElementById('frontMatterEditor')) {
+      obs.observe(document.getElementById('frontMatterEditor'), { attributes: true, attributeFilter: ['class'] });
+    }
   }
 
   return { load, syncDock: syncFmDock };
 })();
 </script>
 
-
-
-  
 
       
          <!-- 07. MEDIA HTML -->
@@ -2256,6 +2294,8 @@ window.AdminFrontMatter = (() => {
 document.getElementById('tab-chapters')?.classList.add('hidden');
 window.AdminFrontMatter?.syncDock?.();
 $(pageId).classList.remove('hidden');
+      window.AdminFrontMatter?.syncDock?.();
+
 
       document.querySelectorAll('.nav-btn').forEach(button => {
         button.classList.toggle('active', button.dataset.page === page);
