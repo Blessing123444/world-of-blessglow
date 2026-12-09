@@ -677,9 +677,9 @@ window.AdminBooks = (() => {
       </script> 
       
       
-<!-- ==================== 05. CHAPTERS (CHAPTER STUDIO) ==================== -->
+ <!-- ==================== 05. CHAPTERS (CHAPTER STUDIO) ==================== -->
 <style>
-  .chapter-studio-card { position: relative; padding-bottom: 90px; }
+  .chapter-studio-card { position: relative; padding-bottom: 96px; }
   .chapter-editor-surface {
     min-height: 320px; padding: 18px 20px; border-radius: 12px;
     border: 1px solid var(--line, #303039); background: #0e0e13;
@@ -693,7 +693,13 @@ window.AdminBooks = (() => {
     border-radius: 10px; background: var(--panel, #15151b); border: 1px solid var(--line, #303039);
   }
   .chapter-top-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px; align-items: center; }
-  .chapter-top-toolbar select { width: auto; min-width: 120px; padding: 7px 10px; }
+  .chapter-top-toolbar select { width: auto; min-width: 125px; padding: 7px 10px; }
+  .chapter-top-toolbar button.is-active,
+  #chapterBottomDock button.is-active {
+    border-color: var(--gold, #d4af37);
+    background: rgba(212, 175, 55, 0.24);
+    color: var(--gold2, #f0d878);
+  }
   .chapter-meta-strip { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--muted, #a7a5ad); }
   .chapters-list { display: grid; gap: 10px; margin-top: 14px; }
   .chapter-row {
@@ -702,17 +708,39 @@ window.AdminBooks = (() => {
   }
   .chapter-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .chapter-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-  .chapter-bottom-dock {
-    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 90;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
-    max-width: min(980px, calc(100vw - 24px)); padding: 9px 13px; border-radius: 14px;
-    background: rgba(18,15,24,0.96); border: 1px solid rgba(212,175,55,0.45);
-    box-shadow: 0 14px 34px rgba(0,0,0,0.6); backdrop-filter: blur(12px);
+  #chapterBottomDock {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    max-width: min(1020px, calc(100vw - 24px));
+    padding: 9px 13px;
+    border-radius: 14px;
+    background: rgba(18, 15, 24, 0.97);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(12px);
   }
-  .chapter-bottom-dock select { width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px; }
-  .chapter-bottom-dock button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
-  .chapter-bottom-dock button.is-active { border-color: var(--gold, #d4af37); background: rgba(212,175,55,0.24); color: var(--gold2, #f0d878); }
-  .chapter-bottom-dock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
+  #chapterBottomDock.hidden { display: none !important; }
+  #chapterBottomDock select { width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  #chapterBottomDock button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  #chapterBottomDock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
+  .dock-drag-handle {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    padding: 4px 7px;
+    border-radius: 6px;
+    color: var(--gold2, #f0d878);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .dock-drag-handle:active { cursor: grabbing; }
 </style>
 
 <section id="tab-chapters" class="admin-page chapter-studio-card hidden">
@@ -725,10 +753,12 @@ window.AdminBooks = (() => {
       <select id="chapterBookSelect" aria-label="Choose book">
         <option value="">Choose book…</option>
       </select>
+      <button type="button" id="toggleChapterTrash">Show Trash (0)</button>
       <button type="button" id="addChapter" class="primary">＋ New Chapter</button>
     </div>
   </div>
 
+  <div id="chapterMessage" class="message"></div>
   <div id="chaptersList" class="chapters-list"></div>
 
   <div id="chapterEditor" class="panel hidden" style="margin-top: 18px;">
@@ -747,8 +777,8 @@ window.AdminBooks = (() => {
         <label>
           Status
           <select id="chapterStatus">
+            <option value="published">Published (Visible on Website)</option>
             <option value="draft">Draft</option>
-            <option value="published">Published</option>
           </select>
         </label>
       </div>
@@ -766,17 +796,28 @@ window.AdminBooks = (() => {
 
       <div class="chapter-top-toolbar">
         <select id="chapterFontFamily" aria-label="Font family">
-          <option value="Lora" selected>Lora</option>
           <option value="Cormorant Garamond">Cormorant Garamond</option>
-          <option value="Playfair Display">Playfair Display</option>
+          <option value="EB Garamond">EB Garamond</option>
+          <option value="Lora" selected>Lora</option>
+          <option value="Libre Baskerville">Libre Baskerville</option>
+          <option value="Crimson Pro">Crimson Pro</option>
           <option value="Cinzel">Cinzel</option>
+          <option value="Playfair Display">Playfair Display</option>
+          <option value="Almendra">Almendra</option>
+          <option value="Pinyon Script">Pinyon Script</option>
+          <option value="Great Vibes">Great Vibes</option>
           <option value="Inter">Inter</option>
+          <option value="DM Sans">DM Sans</option>
         </select>
         <select id="chapterFontSize" aria-label="Font size">
+          <option value="12px">12px</option>
           <option value="14px">14px</option>
           <option value="16px" selected>16px</option>
           <option value="18px">18px</option>
           <option value="20px">20px</option>
+          <option value="24px">24px</option>
+          <option value="28px">28px</option>
+          <option value="32px">32px</option>
         </select>
         <button type="button" class="small" data-studio-cmd="bold"><strong>B</strong></button>
         <button type="button" class="small" data-studio-cmd="italic"><em>I</em></button>
@@ -813,36 +854,48 @@ window.AdminBooks = (() => {
         <button type="button" id="trashChapterBtn" class="hidden">Move to Trash</button>
         <button type="button" id="deleteChapterPermanentBtn" class="danger hidden">Delete Permanently</button>
       </div>
-
-      <div id="chapterBottomDock" class="chapter-bottom-dock hidden" role="toolbar">
-        <select id="chapterDockFontFamily" aria-label="Dock font family">
-          <option value="Lora" selected>Lora</option>
-          <option value="Cormorant Garamond">Cormorant Garamond</option>
-          <option value="Playfair Display">Playfair Display</option>
-          <option value="Cinzel">Cinzel</option>
-          <option value="Inter">Inter</option>
-        </select>
-        <select id="chapterDockFontSize" aria-label="Dock font size">
-          <option value="14px">14px</option>
-          <option value="16px" selected>16px</option>
-          <option value="18px">18px</option>
-          <option value="20px">20px</option>
-        </select>
-        <span class="dock-divider"></span>
-        <button type="button" data-studio-cmd="bold"><strong>B</strong></button>
-        <button type="button" data-studio-cmd="italic"><em>I</em></button>
-        <button type="button" data-studio-cmd="underline"><u>U</u></button>
-        <span class="dock-divider"></span>
-        <button type="button" data-studio-cmd="justifyLeft">Left</button>
-        <button type="button" data-studio-cmd="justifyCenter">Center</button>
-        <button type="button" data-studio-cmd="justifyRight">Right</button>
-        <button type="button" data-studio-cmd="justifyFull">Justify</button>
-        <span class="dock-divider"></span>
-        <button type="button" id="chapterDockSceneBreakBtn">✦</button>
-        <button type="button" id="chapterDockEmojiBtn">✨ Emoji</button>
-        <button type="button" id="chapterDockJumpSaveBtn">⬇ Save</button>
-      </div>
     </form>
+  </div>
+
+  <div id="chapterBottomDock" class="chapter-bottom-dock hidden" role="toolbar">
+    <span class="dock-drag-handle" id="chapterDockDragHandle" title="Drag toolbar">⋮⋮</span>
+    <select id="chapterDockFontFamily" aria-label="Dock font family">
+      <option value="Cormorant Garamond">Cormorant Garamond</option>
+      <option value="EB Garamond">EB Garamond</option>
+      <option value="Lora" selected>Lora</option>
+      <option value="Libre Baskerville">Libre Baskerville</option>
+      <option value="Crimson Pro">Crimson Pro</option>
+      <option value="Cinzel">Cinzel</option>
+      <option value="Playfair Display">Playfair Display</option>
+      <option value="Almendra">Almendra</option>
+      <option value="Pinyon Script">Pinyon Script</option>
+      <option value="Great Vibes">Great Vibes</option>
+      <option value="Inter">Inter</option>
+      <option value="DM Sans">DM Sans</option>
+    </select>
+    <select id="chapterDockFontSize" aria-label="Dock font size">
+      <option value="12px">12px</option>
+      <option value="14px">14px</option>
+      <option value="16px" selected>16px</option>
+      <option value="18px">18px</option>
+      <option value="20px">20px</option>
+      <option value="24px">24px</option>
+      <option value="28px">28px</option>
+      <option value="32px">32px</option>
+    </select>
+    <span class="dock-divider"></span>
+    <button type="button" data-studio-cmd="bold"><strong>B</strong></button>
+    <button type="button" data-studio-cmd="italic"><em>I</em></button>
+    <button type="button" data-studio-cmd="underline"><u>U</u></button>
+    <span class="dock-divider"></span>
+    <button type="button" data-studio-cmd="justifyLeft">Left</button>
+    <button type="button" data-studio-cmd="justifyCenter">Center</button>
+    <button type="button" data-studio-cmd="justifyRight">Right</button>
+    <button type="button" data-studio-cmd="justifyFull">Justify</button>
+    <span class="dock-divider"></span>
+    <button type="button" id="chapterDockSceneBreakBtn">✦</button>
+    <button type="button" id="chapterDockEmojiBtn">✨ Emoji</button>
+    <button type="button" id="chapterDockJumpSaveBtn">⬇ Save</button>
   </div>
 </section>
 
@@ -857,10 +910,13 @@ window.AdminBooks = (() => {
 
   let cachedChapters = [];
   let activeChapterId = null;
+  let showTrash = false;
+  let savedRange = null;
 
   const els = {
     tab: document.getElementById('tab-chapters'),
     bookSelect: document.getElementById('chapterBookSelect'),
+    toggleTrashBtn: document.getElementById('toggleChapterTrash'),
     addBtn: document.getElementById('addChapter'),
     list: document.getElementById('chaptersList'),
     editorPanel: document.getElementById('chapterEditor'),
@@ -883,8 +939,53 @@ window.AdminBooks = (() => {
     trashBtn: document.getElementById('trashChapterBtn'),
     deletePermBtn: document.getElementById('deleteChapterPermanentBtn'),
     saveBar: document.getElementById('chapterSaveBar'),
-    bottomDock: document.getElementById('chapterBottomDock')
+    bottomDock: document.getElementById('chapterBottomDock'),
+    dockDragHandle: document.getElementById('chapterDockDragHandle')
   };
+
+  function makeDockDraggable(dock, handle) {
+    if (!dock || !handle) return;
+    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    const onDown = (clientX, clientY) => {
+      const rect = dock.getBoundingClientRect();
+      dragging = true;
+      startX = clientX;
+      startY = clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      dock.style.left = `${origLeft}px`;
+      dock.style.top = `${origTop}px`;
+      dock.style.bottom = 'auto';
+      dock.style.transform = 'none';
+    };
+
+    const onMove = (clientX, clientY) => {
+      if (!dragging) return;
+      const maxLeft = Math.max(8, window.innerWidth - dock.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - dock.offsetHeight - 8);
+      const nextLeft = Math.min(maxLeft, Math.max(8, origLeft + (clientX - startX)));
+      const nextTop = Math.min(maxTop, Math.max(8, origTop + (clientY - startY)));
+      dock.style.left = `${nextLeft}px`;
+      dock.style.top = `${nextTop}px`;
+    };
+
+    handle.addEventListener('mousedown', e => {
+      e.preventDefault();
+      onDown(e.clientX, e.clientY);
+    });
+    document.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+    document.addEventListener('mouseup', () => { dragging = false; });
+
+    handle.addEventListener('touchstart', e => {
+      if (!e.touches[0]) return;
+      onDown(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('touchend', () => { dragging = false; });
+  }
 
   function syncDockVisibility() {
     if (!els.bottomDock || !els.editorPanel) return;
@@ -893,26 +994,87 @@ window.AdminBooks = (() => {
     els.bottomDock.classList.toggle('hidden', !(tabOpen && editorOpen));
   }
 
-  function updateWordCount() {
-    if (!els.contentEditor || !els.wordCount) return;
-    const words = (els.contentEditor.innerText || '').trim().split(/\s+/).filter(Boolean).length;
-    const mins = Math.max(1, Math.round(words / 225));
-    els.wordCount.textContent = `${words.toLocaleString()} words · ~${mins} min read`;
+  function saveSelection() {
+    const sel = window.getSelection();
+    if (!els.contentEditor || !sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    if (els.contentEditor.contains(range.commonAncestorContainer)) {
+      savedRange = range.cloneRange();
+    }
+  }
+
+  function restoreSelection() {
+    if (!els.contentEditor) return;
+    els.contentEditor.focus({ preventScroll: true });
+    const sel = window.getSelection();
+    if (!sel) return;
+    if (savedRange && els.contentEditor.contains(savedRange.commonAncestorContainer)) {
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    } else if (!sel.rangeCount || !els.contentEditor.contains(sel.anchorNode)) {
+      const range = document.createRange();
+      range.selectNodeContents(els.contentEditor);
+      range.collapse(false);
+      sel.addRange(range);
+      savedRange = range.cloneRange();
+    }
+  }
+
+  function applyInlineStyle(prop, value) {
+    if (!els.contentEditor) return;
+    restoreSelection();
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    const cssVal = prop === 'fontFamily' ? `"${value}", serif` : value;
+
+    if (!range.collapsed) {
+      const fragment = range.extractContents();
+      const span = document.createElement('span');
+      span.style[prop] = cssVal;
+      span.appendChild(fragment);
+      range.insertNode(span);
+      const next = document.createRange();
+      next.selectNodeContents(span);
+      sel.removeAllRanges();
+      sel.addRange(next);
+      savedRange = next.cloneRange();
+    } else {
+      const span = document.createElement('span');
+      span.style[prop] = cssVal;
+      const zwsp = document.createTextNode('\u200B');
+      span.appendChild(zwsp);
+      range.insertNode(span);
+      const caret = document.createRange();
+      caret.setStart(zwsp, 1);
+      caret.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(caret);
+      savedRange = caret.cloneRange();
+    }
+    updateWordCount();
   }
 
   function setFontFamily(font) {
-    if (!font || !els.contentEditor) return;
-    const cssFont = /\s/.test(font) ? `"${font}"` : font;
-    els.contentEditor.style.setProperty('font-family', `${cssFont}, "Lora", Georgia, serif`, 'important');
+    if (!font) return;
     if (els.topFont) els.topFont.value = font;
     if (els.dockFont) els.dockFont.value = font;
+    applyInlineStyle('fontFamily', font);
   }
 
   function setFontSize(size) {
-    if (!size || !els.contentEditor) return;
-    els.contentEditor.style.setProperty('font-size', size, 'important');
+    if (!size) return;
     if (els.topSize) els.topSize.value = size;
     if (els.dockSize) els.dockSize.value = size;
+    applyInlineStyle('fontSize', size);
+  }
+
+  function updateWordCount() {
+    if (!els.contentEditor || !els.wordCount) return;
+    const cleanText = (els.contentEditor.innerText || '').replace(/\u200B/g, '').trim();
+    const words = cleanText ? cleanText.split(/\s+/).filter(Boolean).length : 0;
+    const mins = Math.max(1, Math.round(words / 225));
+    els.wordCount.textContent = `${words.toLocaleString()} words · ~${mins} min read`;
   }
 
   function refreshStates() {
@@ -924,18 +1086,24 @@ window.AdminBooks = (() => {
   }
 
   function execCmd(cmd) {
-    if (!els.contentEditor) return;
-    els.contentEditor.focus({ preventScroll: true });
+    restoreSelection();
     document.execCommand(cmd, false, null);
+    saveSelection();
     refreshStates();
     updateWordCount();
   }
 
   function insertHtml(html) {
-    if (!els.contentEditor) return;
-    els.contentEditor.focus({ preventScroll: true });
+    restoreSelection();
     document.execCommand('insertHTML', false, html);
+    saveSelection();
     updateWordCount();
+  }
+
+  function updateTrashButtonLabel() {
+    if (!els.toggleTrashBtn) return;
+    const trashCount = cachedChapters.filter(ch => !!ch.deleted_at).length;
+    els.toggleTrashBtn.textContent = showTrash ? 'Show Active' : `Show Trash (${trashCount})`;
   }
 
   async function populateBooks(selectedId = '') {
@@ -972,24 +1140,31 @@ window.AdminBooks = (() => {
   }
 
   function renderList() {
+    updateTrashButtonLabel();
     if (!els.list) return;
     if (!els.bookSelect?.value) {
       els.list.innerHTML = '<div class="empty">Select a book above to view or write chapters.</div>';
       return;
     }
-    if (!cachedChapters.length) {
-      els.list.innerHTML = '<div class="empty">No chapters yet. Click “＋ New Chapter”.</div>';
+    const visible = cachedChapters.filter(ch => showTrash ? !!ch.deleted_at : !ch.deleted_at);
+    if (!visible.length) {
+      els.list.innerHTML = `<div class="empty">${showTrash ? 'Chapter trash is empty.' : 'No chapters yet. Click “＋ New Chapter”.'}</div>`;
       return;
     }
-    els.list.innerHTML = cachedChapters.map(ch => `
+    els.list.innerHTML = visible.map(ch => `
       <div class="chapter-row">
         <div>
           <strong>Ch. ${esc(ch.chapter_number)}: ${ch.heading_emoji ? esc(ch.heading_emoji) + ' ' : ''}${esc(ch.title)}</strong>
-          <span class="status status-${esc(ch.publication_status || 'draft')}">${esc(ch.publication_status || 'draft')}</span>
+          <span class="status status-${esc(ch.deleted_at ? 'trash' : (ch.publication_status || 'draft'))}">${esc(ch.deleted_at ? 'trash' : (ch.publication_status || 'draft'))}</span>
         </div>
         <div class="chapter-row-actions">
-          <button type="button" class="small" data-edit-chapter="${esc(ch.id)}">Edit</button>
-          <button type="button" class="small danger" data-trash-chapter="${esc(ch.id)}">Trash</button>
+          ${ch.deleted_at
+            ? `<button type="button" class="small" data-restore-chapter="${esc(ch.id)}">Restore</button>
+               <button type="button" class="small danger" data-delete-chapter="${esc(ch.id)}">Delete Permanently</button>`
+            : `<button type="button" class="small" data-edit-chapter="${esc(ch.id)}">Edit</button>
+               <button type="button" class="small" data-trash-chapter="${esc(ch.id)}">Trash</button>
+               <button type="button" class="small danger" data-delete-chapter="${esc(ch.id)}">Delete Permanently</button>`
+          }
         </div>
       </div>
     `).join('');
@@ -1008,7 +1183,6 @@ window.AdminBooks = (() => {
       .from('chapters')
       .select('*')
       .eq('book_id', bookId)
-      .is('deleted_at', null)
       .order('chapter_number', { ascending: true });
 
     if (error) {
@@ -1023,14 +1197,17 @@ window.AdminBooks = (() => {
     if (!els.bookSelect?.value) return alert('Please choose a book first.');
     activeChapterId = ch?.id || null;
     els.idInput.value = activeChapterId || '';
-    els.numberInput.value = ch?.chapter_number ?? (cachedChapters.length + 1);
+    els.numberInput.value = ch?.chapter_number ?? (cachedChapters.filter(x => !x.deleted_at).length + 1);
     els.orderInput.value = ch?.display_order ?? cachedChapters.length;
-    els.statusInput.value = ch?.publication_status || 'draft';
+    els.statusInput.value = ch?.publication_status || 'published';
     els.titleInput.value = ch?.title || '';
     els.emojiInput.value = ch?.heading_emoji || '';
     els.contentEditor.innerHTML = ch?.content_html || ch?.content || '';
-    setFontFamily(els.topFont?.value || 'Lora');
-    setFontSize(els.topSize?.value || '16px');
+    if (els.topFont) els.topFont.value = 'Lora';
+    if (els.dockFont) els.dockFont.value = 'Lora';
+    if (els.topSize) els.topSize.value = '16px';
+    if (els.dockSize) els.dockSize.value = '16px';
+    savedRange = null;
     updateWordCount();
     refreshStates();
     els.trashBtn?.classList.toggle('hidden', !activeChapterId);
@@ -1043,6 +1220,7 @@ window.AdminBooks = (() => {
 
   function closeEditor() {
     activeChapterId = null;
+    savedRange = null;
     els.form?.reset();
     if (els.contentEditor) els.contentEditor.innerHTML = '';
     els.emojiPicker?.classList.add('hidden');
@@ -1057,21 +1235,46 @@ window.AdminBooks = (() => {
     const title = els.titleInput.value.trim();
     if (!title) return alert('Please enter a chapter title.');
 
+    const cleanHtml = els.contentEditor.innerHTML.replace(/\u200B/g, '');
+    const status = els.statusInput.value || 'published';
+    const existing = activeChapterId ? cachedChapters.find(x => String(x.id) === String(activeChapterId)) : null;
+    const now = new Date().toISOString();
+
     const payload = {
       book_id: els.bookSelect.value,
       chapter_number: Number(els.numberInput.value) || 1,
       display_order: Number(els.orderInput.value) || 0,
-      publication_status: els.statusInput.value || 'draft',
+      publication_status: status,
       title,
       heading_emoji: els.emojiInput.value.trim() || null,
-      content_html: els.contentEditor.innerHTML,
-      updated_at: new Date().toISOString()
+      content: cleanHtml,
+      content_html: cleanHtml,
+      published_at: status === 'published' ? (existing?.published_at || now) : null,
+      deleted_at: null,
+      updated_at: now
     };
 
     els.draftStatus.textContent = 'Saving…';
-    const res = activeChapterId
+    let res = activeChapterId
       ? await db.from('chapters').update(payload).eq('id', activeChapterId).select().single()
       : await db.from('chapters').insert(payload).select().single();
+
+    if (res.error && /content_html|published_at/i.test(res.error.message || '')) {
+      const fallbackPayload = {
+        book_id: payload.book_id,
+        chapter_number: payload.chapter_number,
+        display_order: payload.display_order,
+        publication_status: payload.publication_status,
+        title: payload.title,
+        heading_emoji: payload.heading_emoji,
+        content: cleanHtml,
+        deleted_at: null,
+        updated_at: now
+      };
+      res = activeChapterId
+        ? await db.from('chapters').update(fallbackPayload).eq('id', activeChapterId).select().single()
+        : await db.from('chapters').insert(fallbackPayload).select().single();
+    }
 
     if (res.error) {
       els.draftStatus.textContent = 'Save failed';
@@ -1082,33 +1285,45 @@ window.AdminBooks = (() => {
     els.idInput.value = activeChapterId;
     els.trashBtn?.classList.remove('hidden');
     els.deletePermBtn?.classList.remove('hidden');
-    els.draftStatus.textContent = 'Saved ✓';
+    els.draftStatus.textContent = status === 'published' ? 'Published to website ✓' : 'Draft saved ✓';
     await loadChapters(els.bookSelect.value);
   }
 
+  async function moveToTrash(id) {
+    const db = getDb();
+    if (!db || !id) return;
+    await db.from('chapters').update({ deleted_at: new Date().toISOString() }).eq('id', id);
+    if (String(activeChapterId) === String(id)) closeEditor();
+    await loadChapters();
+  }
+
+  async function restoreChapter(id) {
+    const db = getDb();
+    if (!db || !id) return;
+    await db.from('chapters').update({ deleted_at: null }).eq('id', id);
+    await loadChapters();
+  }
+
+  async function deletePermanent(id) {
+    const db = getDb();
+    if (!db || !id || !confirm('Delete this chapter permanently? This cannot be undone.')) return;
+    await db.from('chapters').delete().eq('id', id);
+    if (String(activeChapterId) === String(id)) closeEditor();
+    await loadChapters();
+  }
+
   els.bookSelect?.addEventListener('change', () => loadChapters(els.bookSelect.value));
+  els.toggleTrashBtn?.addEventListener('click', () => {
+    showTrash = !showTrash;
+    renderList();
+  });
   els.addBtn?.addEventListener('click', () => openEditor(null));
   els.cancelBtn?.addEventListener('click', closeEditor);
   els.form?.addEventListener('submit', saveChapter);
-
-  els.trashBtn?.addEventListener('click', async () => {
-    const db = getDb();
-    if (!db || !activeChapterId) return;
-    await db.from('chapters').update({ deleted_at: new Date().toISOString() }).eq('id', activeChapterId);
-    closeEditor();
-    await loadChapters();
-  });
-
-  els.deletePermBtn?.addEventListener('click', async () => {
-    const db = getDb();
-    if (!db || !activeChapterId || !confirm('Delete permanently?')) return;
-    await db.from('chapters').delete().eq('id', activeChapterId);
-    closeEditor();
-    await loadChapters();
-  });
+  els.trashBtn?.addEventListener('click', () => activeChapterId && moveToTrash(activeChapterId));
+  els.deletePermBtn?.addEventListener('click', () => activeChapterId && deletePermanent(activeChapterId));
 
   els.list?.addEventListener('click', async e => {
-    const db = getDb();
     const editBtn = e.target.closest('[data-edit-chapter]');
     if (editBtn) {
       const ch = cachedChapters.find(x => String(x.id) === String(editBtn.dataset.editChapter));
@@ -1116,9 +1331,18 @@ window.AdminBooks = (() => {
       return;
     }
     const trashBtn = e.target.closest('[data-trash-chapter]');
-    if (trashBtn && db) {
-      await db.from('chapters').update({ deleted_at: new Date().toISOString() }).eq('id', trashBtn.dataset.trashChapter);
-      await loadChapters();
+    if (trashBtn) return moveToTrash(trashBtn.dataset.trashChapter);
+    const restoreBtn = e.target.closest('[data-restore-chapter]');
+    if (restoreBtn) return restoreChapter(restoreBtn.dataset.restoreChapter);
+    const delBtn = e.target.closest('[data-delete-chapter]');
+    if (delBtn) return deletePermanent(delBtn.dataset.deleteChapter);
+  });
+
+  document.addEventListener('mousedown', e => {
+    const btn = e.target.closest('[data-studio-cmd], [data-emoji], #chapterToggleEmojiBtn, #chapterDockEmojiBtn, #chapterSceneBreakBtn, #chapterDockSceneBreakBtn');
+    if (btn) {
+      saveSelection();
+      e.preventDefault();
     }
   });
 
@@ -1136,9 +1360,21 @@ window.AdminBooks = (() => {
   els.dockFont?.addEventListener('change', () => setFontFamily(els.dockFont.value));
   els.topSize?.addEventListener('change', () => setFontSize(els.topSize.value));
   els.dockSize?.addEventListener('change', () => setFontSize(els.dockSize.value));
-  els.contentEditor?.addEventListener('input', updateWordCount);
-  els.contentEditor?.addEventListener('keyup', refreshStates);
-  els.contentEditor?.addEventListener('mouseup', refreshStates);
+  els.contentEditor?.addEventListener('input', () => {
+    saveSelection();
+    updateWordCount();
+    refreshStates();
+  });
+  els.contentEditor?.addEventListener('keyup', () => {
+    saveSelection();
+    refreshStates();
+  });
+  els.contentEditor?.addEventListener('mouseup', () => {
+    saveSelection();
+    refreshStates();
+  });
+
+  makeDockDraggable(els.bottomDock, els.dockDragHandle);
 
   if (typeof MutationObserver !== 'undefined') {
     const obs = new MutationObserver(syncDockVisibility);
@@ -1152,35 +1388,20 @@ window.AdminBooks = (() => {
     syncDockVisibility();
   }
 
-  window.AdminChapters = { load, populateBooks, loadChapters, openEditor };
+  window.AdminChapters = { load, populateBooks, loadChapters, openEditor, syncDock: syncDockVisibility };
   syncDockVisibility();
 })();
+</script>
 
-document.addEventListener('click', e => {
-  const btn = e.target.closest('.nav-btn[data-page="chapters"]');
-  if (!btn) return;
-
-  document.querySelectorAll('.admin-tab, .admin-page').forEach(sec => sec.classList.add('hidden'));
-  const sec = document.getElementById('tab-chapters');
-  if (sec) sec.classList.remove('hidden');
-
-  const pageTitle = document.getElementById('pageTitle');
-  if (pageTitle) pageTitle.textContent = 'Chapters';
-
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
-  if (window.AdminChapters?.load) window.AdminChapters.load();
-}, true);
-</script> 
       
 
-
-<!-- 06. FRONT MATTER HTML (FLOATING DOCK + CLEAN TYPING FORMAT + TRASH & PERMANENT DELETE) -->
+<!-- 06. FRONT MATTER HTML -->
 <style>
   .fm-studio-card { position: relative; padding-bottom: 96px; }
   .fm-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; align-items: center; }
-  .fm-toolbar select { width: auto; min-width: 115px; padding: 6px 9px; }
+  .fm-toolbar select { width: auto; min-width: 125px; padding: 6px 9px; }
   .fm-toolbar button.is-active,
-  .fm-bottom-dock button.is-active {
+  #fmBottomDock button.is-active {
     border-color: var(--gold, #d4af37);
     background: rgba(212, 175, 55, 0.26);
     color: var(--gold2, #f0d878);
@@ -1198,17 +1419,39 @@ document.addEventListener('click', e => {
   .fm-writing-surface:focus { border-color: var(--gold, #d4af37); }
   .fm-writing-surface:empty::before { content: attr(data-placeholder); color: var(--muted, #a7a5ad); pointer-events: none; }
   .fm-word-count { margin-top: 8px; font-size: 12px; color: var(--muted, #a7a5ad); }
-  .fm-bottom-dock {
-    position: fixed !important; left: 50% !important; bottom: 16px !important;
-    transform: translateX(-50%) !important; z-index: 9999 !important;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
-    max-width: min(980px, calc(100vw - 24px)); padding: 9px 13px; border-radius: 14px;
-    background: rgba(18, 15, 24, 0.97); border: 1px solid rgba(212, 175, 55, 0.5);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65); backdrop-filter: blur(12px);
+  #fmBottomDock {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    max-width: min(1020px, calc(100vw - 24px));
+    padding: 9px 13px;
+    border-radius: 14px;
+    background: rgba(18, 15, 24, 0.97);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(12px);
   }
-  .fm-bottom-dock select { width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px; }
-  .fm-bottom-dock button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
-  .fm-bottom-dock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
+  #fmBottomDock.hidden { display: none !important; }
+  #fmBottomDock select { width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  #fmBottomDock button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  #fmBottomDock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
+  .fm-drag-handle {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    padding: 4px 7px;
+    border-radius: 6px;
+    color: var(--gold2, #f0d878);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .fm-drag-handle:active { cursor: grabbing; }
 </style>
 
 <section id="frontMatterPage" class="admin-page fm-studio-card hidden">
@@ -1218,7 +1461,7 @@ document.addEventListener('click', e => {
       <p class="muted">Manage opening and closing pages for each book.</p>
     </div>
     <div class="toolbar">
-      <button type="button" id="toggleFmTrash">Show Trash</button>
+      <button type="button" id="toggleFmTrash">Show Trash (0)</button>
       <button type="button" id="addFrontMatter" class="primary">+ Add Section</button>
     </div>
   </div>
@@ -1244,25 +1487,36 @@ document.addEventListener('click', e => {
         <label>Content</label>
         <div class="fm-toolbar" id="fmTopToolbar">
           <select id="fmFontFamily" aria-label="Font family">
-            <option value="Lora" selected>Lora</option>
             <option value="Cormorant Garamond">Cormorant Garamond</option>
-            <option value="Playfair Display">Playfair Display</option>
+            <option value="EB Garamond">EB Garamond</option>
+            <option value="Lora" selected>Lora</option>
+            <option value="Libre Baskerville">Libre Baskerville</option>
+            <option value="Crimson Pro">Crimson Pro</option>
             <option value="Cinzel">Cinzel</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Almendra">Almendra</option>
+            <option value="Pinyon Script">Pinyon Script</option>
+            <option value="Great Vibes">Great Vibes</option>
             <option value="Inter">Inter</option>
+            <option value="DM Sans">DM Sans</option>
           </select>
           <select id="fmFontSize" aria-label="Font size">
+            <option value="12px">12px</option>
             <option value="14px">14px</option>
             <option value="16px" selected>16px</option>
             <option value="18px">18px</option>
             <option value="20px">20px</option>
+            <option value="24px">24px</option>
+            <option value="28px">28px</option>
+            <option value="32px">32px</option>
           </select>
-          <button type="button" class="small" data-fm-mark="bold"><strong>B</strong></button>
-          <button type="button" class="small" data-fm-mark="italic"><em>I</em></button>
-          <button type="button" class="small" data-fm-mark="underline"><u>U</u></button>
-          <button type="button" class="small" data-fm-align="justifyLeft">Left</button>
-          <button type="button" class="small" data-fm-align="justifyCenter">Center</button>
-          <button type="button" class="small" data-fm-align="justifyRight">Right</button>
-          <button type="button" class="small" data-fm-align="justifyFull">Justify</button>
+          <button type="button" class="small" data-fm-cmd="bold"><strong>B</strong></button>
+          <button type="button" class="small" data-fm-cmd="italic"><em>I</em></button>
+          <button type="button" class="small" data-fm-cmd="underline"><u>U</u></button>
+          <button type="button" class="small" data-fm-cmd="justifyLeft">Left</button>
+          <button type="button" class="small" data-fm-cmd="justifyCenter">Center</button>
+          <button type="button" class="small" data-fm-cmd="justifyRight">Right</button>
+          <button type="button" class="small" data-fm-cmd="justifyFull">Justify</button>
           <button type="button" class="small" id="fmDividerBtn">✦ Divider</button>
           <button type="button" class="small" id="fmEmojiToggleBtn">✨ Emoji</button>
         </div>
@@ -1296,28 +1550,40 @@ document.addEventListener('click', e => {
   </form>
 
   <div id="fmBottomDock" class="fm-bottom-dock hidden" role="toolbar">
+    <span class="fm-drag-handle" id="fmDockDragHandle" title="Drag toolbar">⋮⋮</span>
     <select id="fmDockFontFamily" aria-label="Dock font family">
-      <option value="Lora" selected>Lora</option>
       <option value="Cormorant Garamond">Cormorant Garamond</option>
-      <option value="Playfair Display">Playfair Display</option>
+      <option value="EB Garamond">EB Garamond</option>
+      <option value="Lora" selected>Lora</option>
+      <option value="Libre Baskerville">Libre Baskerville</option>
+      <option value="Crimson Pro">Crimson Pro</option>
       <option value="Cinzel">Cinzel</option>
+      <option value="Playfair Display">Playfair Display</option>
+      <option value="Almendra">Almendra</option>
+      <option value="Pinyon Script">Pinyon Script</option>
+      <option value="Great Vibes">Great Vibes</option>
       <option value="Inter">Inter</option>
+      <option value="DM Sans">DM Sans</option>
     </select>
     <select id="fmDockFontSize" aria-label="Dock font size">
+      <option value="12px">12px</option>
       <option value="14px">14px</option>
       <option value="16px" selected>16px</option>
       <option value="18px">18px</option>
       <option value="20px">20px</option>
+      <option value="24px">24px</option>
+      <option value="28px">28px</option>
+      <option value="32px">32px</option>
     </select>
     <span class="dock-divider"></span>
-    <button type="button" data-fm-mark="bold"><strong>B</strong></button>
-    <button type="button" data-fm-mark="italic"><em>I</em></button>
-    <button type="button" data-fm-mark="underline"><u>U</u></button>
+    <button type="button" data-fm-cmd="bold"><strong>B</strong></button>
+    <button type="button" data-fm-cmd="italic"><em>I</em></button>
+    <button type="button" data-fm-cmd="underline"><u>U</u></button>
     <span class="dock-divider"></span>
-    <button type="button" data-fm-align="justifyLeft">Left</button>
-    <button type="button" data-fm-align="justifyCenter">Center</button>
-    <button type="button" data-fm-align="justifyRight">Right</button>
-    <button type="button" data-fm-align="justifyFull">Justify</button>
+    <button type="button" data-fm-cmd="justifyLeft">Left</button>
+    <button type="button" data-fm-cmd="justifyCenter">Center</button>
+    <button type="button" data-fm-cmd="justifyRight">Right</button>
+    <button type="button" data-fm-cmd="justifyFull">Justify</button>
     <span class="dock-divider"></span>
     <button type="button" id="fmDockDividerBtn">✦</button>
     <button type="button" id="fmDockEmojiBtn">✨ Emoji</button>
@@ -1330,7 +1596,6 @@ document.addEventListener('click', e => {
 <script>
 window.AdminFrontMatter = (() => {
   let sections = [], activeBook = '', showTrash = false, savedRange = null;
-  const marks = { bold: false, italic: false, underline: false };
   const types = [
     'Title Page', 'Introduction', 'Copyright Notice', 'Disclaimer', 'Dedication',
     'Acknowledgements', 'Author’s Note', 'Prologue', 'Author Tips', 'Table of Contents',
@@ -1339,6 +1604,50 @@ window.AdminFrontMatter = (() => {
 
   const surface = () => $('frontMatterContent');
 
+  function makeDockDraggable(dock, handle) {
+    if (!dock || !handle) return;
+    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    const onDown = (clientX, clientY) => {
+      const rect = dock.getBoundingClientRect();
+      dragging = true;
+      startX = clientX;
+      startY = clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      dock.style.left = `${origLeft}px`;
+      dock.style.top = `${origTop}px`;
+      dock.style.bottom = 'auto';
+      dock.style.transform = 'none';
+    };
+
+    const onMove = (clientX, clientY) => {
+      if (!dragging) return;
+      const maxLeft = Math.max(8, window.innerWidth - dock.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - dock.offsetHeight - 8);
+      const nextLeft = Math.min(maxLeft, Math.max(8, origLeft + (clientX - startX)));
+      const nextTop = Math.min(maxTop, Math.max(8, origTop + (clientY - startY)));
+      dock.style.left = `${nextLeft}px`;
+      dock.style.top = `${nextTop}px`;
+    };
+
+    handle.addEventListener('mousedown', e => {
+      e.preventDefault();
+      onDown(e.clientX, e.clientY);
+    });
+    document.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+    document.addEventListener('mouseup', () => { dragging = false; });
+
+    handle.addEventListener('touchstart', e => {
+      if (!e.touches[0]) return;
+      onDown(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener('touchend', () => { dragging = false; });
+  }
+
   function syncFmDock() {
     const dock = $('fmBottomDock');
     const page = $('frontMatterPage');
@@ -1346,14 +1655,6 @@ window.AdminFrontMatter = (() => {
     if (!dock || !page || !form) return;
     const isOpen = !page.classList.contains('hidden') && !form.classList.contains('hidden');
     dock.classList.toggle('hidden', !isOpen);
-  }
-
-  function syncMarkButtons() {
-    ['bold', 'italic', 'underline'].forEach(m => {
-      document.querySelectorAll(`[data-fm-mark="${m}"]`).forEach(btn => {
-        btn.classList.toggle('is-active', Boolean(marks[m]));
-      });
-    });
   }
 
   function saveFmSelection() {
@@ -1366,16 +1667,6 @@ window.AdminFrontMatter = (() => {
     }
   }
 
-  function placeCursorAtEnd(el) {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    range.collapse(false);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-    savedRange = range.cloneRange();
-  }
-
   function restoreFmSelection() {
     const el = surface();
     if (!el) return;
@@ -1386,55 +1677,74 @@ window.AdminFrontMatter = (() => {
       sel.removeAllRanges();
       sel.addRange(savedRange);
     } else if (!sel.rangeCount || !el.contains(sel.anchorNode)) {
-      placeCursorAtEnd(el);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      sel.addRange(range);
+      savedRange = range.cloneRange();
     }
   }
 
-  function wrapSelectionWithMarks(range) {
-    const tagMap = [
-      ['bold', 'strong'],
-      ['italic', 'em'],
-      ['underline', 'u']
-    ];
-    const activeTags = tagMap.filter(([key]) => marks[key]).map(([, tag]) => tag);
-    if (!activeTags.length || range.collapsed) return false;
-
-    const extracted = range.extractContents();
-    let wrapper = document.createElement(activeTags[0]);
-    let inner = wrapper;
-    for (let i = 1; i < activeTags.length; i++) {
-      const next = document.createElement(activeTags[i]);
-      inner.appendChild(next);
-      inner = next;
-    }
-    inner.appendChild(extracted);
-    range.insertNode(wrapper);
-
-    const after = document.createRange();
-    after.setStartAfter(wrapper);
-    after.collapse(true);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(after);
-    savedRange = after.cloneRange();
-    return true;
-  }
-
-  function toggleMark(markName) {
-    marks[markName] = !marks[markName];
-    syncMarkButtons();
+  function applyFmInlineStyle(prop, value) {
+    const el = surface();
+    if (!el) return;
     restoreFmSelection();
     const sel = window.getSelection();
-    if (sel && sel.rangeCount && !sel.getRangeAt(0).collapsed) {
-      wrapSelectionWithMarks(sel.getRangeAt(0));
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    const cssVal = prop === 'fontFamily' ? `"${value}", serif` : value;
+
+    if (!range.collapsed) {
+      const fragment = range.extractContents();
+      const span = document.createElement('span');
+      span.style[prop] = cssVal;
+      span.appendChild(fragment);
+      range.insertNode(span);
+      const next = document.createRange();
+      next.selectNodeContents(span);
+      sel.removeAllRanges();
+      sel.addRange(next);
+      savedRange = next.cloneRange();
+    } else {
+      const span = document.createElement('span');
+      span.style[prop] = cssVal;
+      const zwsp = document.createTextNode('\u200B');
+      span.appendChild(zwsp);
+      range.insertNode(span);
+      const caret = document.createRange();
+      caret.setStart(zwsp, 1);
+      caret.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(caret);
+      savedRange = caret.cloneRange();
     }
     updateFmWordCount();
   }
 
-  function runAlign(cmd) {
+  function refreshFmStates() {
+    ['bold', 'italic', 'underline', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(cmd => {
+      let active = false;
+      try { active = document.queryCommandState(cmd); } catch (_) {}
+      document.querySelectorAll(`[data-fm-cmd="${cmd}"]`).forEach(btn => {
+        btn.classList.toggle('is-active', Boolean(active));
+      });
+    });
+  }
+
+  function updateFmWordCount() {
+    const el = surface();
+    const countEl = $('fmWordCount');
+    if (!el || !countEl) return;
+    const cleanText = (el.innerText || '').replace(/\u200B/g, '').trim();
+    const words = cleanText ? cleanText.split(/\s+/).filter(Boolean).length : 0;
+    countEl.textContent = `${words.toLocaleString()} words`;
+  }
+
+  function execFmCmd(cmd) {
     restoreFmSelection();
     document.execCommand(cmd, false, null);
     saveFmSelection();
+    refreshFmStates();
     updateFmWordCount();
   }
 
@@ -1442,29 +1752,29 @@ window.AdminFrontMatter = (() => {
     restoreFmSelection();
     document.execCommand('insertHTML', false, html);
     saveFmSelection();
+    refreshFmStates();
     updateFmWordCount();
   }
 
-  function updateFmWordCount() {
-    const el = surface();
-    const countEl = $('fmWordCount');
-    if (!el || !countEl) return;
-    const words = (el.innerText || '').trim().split(/\s+/).filter(Boolean).length;
-    countEl.textContent = `${words.toLocaleString()} words`;
-  }
-
   function setFmFont(font) {
-    if (!font || !surface()) return;
-    surface().style.fontFamily = `"${font}", "Lora", Georgia, serif`;
+    if (!font) return;
     if ($('fmFontFamily')) $('fmFontFamily').value = font;
     if ($('fmDockFontFamily')) $('fmDockFontFamily').value = font;
+    applyFmInlineStyle('fontFamily', font);
   }
 
   function setFmSize(size) {
-    if (!size || !surface()) return;
-    surface().style.fontSize = size;
+    if (!size) return;
     if ($('fmFontSize')) $('fmFontSize').value = size;
     if ($('fmDockFontSize')) $('fmDockFontSize').value = size;
+    applyFmInlineStyle('fontSize', size);
+  }
+
+  function updateFmTrashLabel() {
+    const btn = $('toggleFmTrash');
+    if (!btn) return;
+    const count = sections.filter(s => !!s.deleted_at).length;
+    btn.textContent = showTrash ? 'Show Active' : `Show Trash (${count})`;
   }
 
   function fillBooks() {
@@ -1497,10 +1807,11 @@ window.AdminFrontMatter = (() => {
   }
 
   function render() {
+    updateFmTrashLabel();
     const visible = sections.filter(s => showTrash ? !!s.deleted_at : !s.deleted_at);
     $('frontMatterList').innerHTML = visible.length
       ? visible.map(s => `
-          <article class="item-card" data-id="${s.id}">
+          <article class="item-card" data-id="${escapeHTML(String(s.id))}">
             <h3>${escapeHTML(s.title || s.type)}</h3>
             <p>${escapeHTML(s.type || '')}</p>
             ${s.deleted_at ? statusBadge('trash') : statusBadge(s.status || 'draft')}
@@ -1515,12 +1826,6 @@ window.AdminFrontMatter = (() => {
           </article>
         `).join('')
       : `<div class="empty">${showTrash ? 'Trash is empty.' : 'No front matter sections have been added.'}</div>`;
-
-    $('frontMatterList').querySelectorAll('.item-card').forEach(card =>
-      card.querySelectorAll('[data-action]').forEach(btn =>
-        btn.addEventListener('click', () => act(btn.dataset.action, sections.find(x => x.id === card.dataset.id)))
-      )
-    );
   }
 
   function editor(s = null) {
@@ -1531,27 +1836,24 @@ window.AdminFrontMatter = (() => {
     $('frontMatterTitle').value = s?.title || s?.type || '';
     $('frontMatterStatus').value = s?.status || 'published';
     if (surface()) surface().innerHTML = s?.content || '';
-    setFmFont('Lora');
-    setFmSize('16px');
-    marks.bold = false;
-    marks.italic = false;
-    marks.underline = false;
-    syncMarkButtons();
+    if ($('fmFontFamily')) $('fmFontFamily').value = 'Lora';
+    if ($('fmDockFontFamily')) $('fmDockFontFamily').value = 'Lora';
+    if ($('fmFontSize')) $('fmFontSize').value = '16px';
+    if ($('fmDockFontSize')) $('fmDockFontSize').value = '16px';
+    savedRange = null;
     $('fmEmojiBar')?.classList.add('hidden');
     $('fmEditorTrashBtn')?.classList.toggle('hidden', !s?.id);
     $('fmEditorDeletePermBtn')?.classList.toggle('hidden', !s?.id);
-    savedRange = null;
     updateFmWordCount();
+    refreshFmStates();
     syncFmDock();
-    setTimeout(() => {
-      if (surface()) placeCursorAtEnd(surface());
-    }, 0);
+    setTimeout(() => surface()?.focus({ preventScroll: true }), 0);
   }
 
   function closeEditor() {
+    savedRange = null;
     $('frontMatterEditor').classList.add('hidden');
     $('fmEmojiBar')?.classList.add('hidden');
-    savedRange = null;
     syncFmDock();
   }
 
@@ -1566,18 +1868,19 @@ window.AdminFrontMatter = (() => {
   async function save(e) {
     e.preventDefault();
     const id = $('frontMatterId').value;
-    const existing = id ? sections.find(x => x.id === id) : null;
+    const existing = id ? sections.find(x => String(x.id) === String(id)) : null;
+    const cleanHtml = (surface()?.innerHTML || '').replace(/\u200B/g, '');
     const item = {
       id: id || crypto.randomUUID(),
       type: $('frontMatterType').value,
       title: $('frontMatterTitle').value.trim() || $('frontMatterType').value,
-      content: surface()?.innerHTML || '',
+      content: cleanHtml,
       status: $('frontMatterStatus').value,
       deleted_at: existing?.deleted_at || null,
       display_order: id ? (existing?.display_order ?? sections.length) : sections.length
     };
     if (!activeBook) return setMessage('frontMatterMessage', 'Choose a book first.');
-    if (id) sections = sections.map(s => s.id === id ? item : s);
+    if (id) sections = sections.map(s => String(s.id) === String(id) ? item : s);
     else sections.push(item);
     try {
       await persist();
@@ -1595,22 +1898,22 @@ window.AdminFrontMatter = (() => {
       if (action === 'edit') return editor(s);
       if (action === 'trash') {
         if (!confirm(`Move "${s.title || s.type}" to trash?`)) return;
-        sections = sections.map(x => x.id === s.id ? { ...x, deleted_at: new Date().toISOString() } : x);
+        sections = sections.map(x => String(x.id) === String(s.id) ? { ...x, deleted_at: new Date().toISOString() } : x);
       } else if (action === 'restore') {
-        sections = sections.map(x => x.id === s.id ? { ...x, deleted_at: null } : x);
+        sections = sections.map(x => String(x.id) === String(s.id) ? { ...x, deleted_at: null } : x);
       } else if (action === 'purge') {
         if (!confirm(`Permanently delete "${s.title || s.type}"? This cannot be undone.`)) return;
-        sections = sections.filter(x => x.id !== s.id);
+        sections = sections.filter(x => String(x.id) !== String(s.id));
       } else {
         const active = sections.filter(x => !x.deleted_at);
-        const i = active.findIndex(x => x.id === s.id);
+        const i = active.findIndex(x => String(x.id) === String(s.id));
         const j = i + (action === 'up' ? -1 : 1);
         if (j < 0 || j >= active.length) return;
         [active[i], active[j]] = [active[j], active[i]];
         active.forEach((x, n) => { x.display_order = n; });
       }
       await persist();
-      if ($('frontMatterId')?.value === s.id && (action === 'trash' || action === 'purge')) {
+      if (String($('frontMatterId')?.value) === String(s.id) && (action === 'trash' || action === 'purge')) {
         closeEditor();
       }
       render();
@@ -1619,34 +1922,48 @@ window.AdminFrontMatter = (() => {
     }
   }
 
-  $('frontMatterBook').addEventListener('change', load);
-  $('addFrontMatter').addEventListener('click', () => activeBook ? editor() : setMessage('frontMatterMessage', 'Choose a book first.'));
-  $('toggleFmTrash').addEventListener('click', () => {
-    showTrash = !showTrash;
-    $('toggleFmTrash').textContent = showTrash ? 'Show Active' : 'Show Trash';
-    render();
-  });
-  $('frontMatterEditor').addEventListener('submit', save);
-  $('cancelFrontMatter').addEventListener('click', closeEditor);
-  $('fmEditorTrashBtn').addEventListener('click', () => {
-    const s = sections.find(x => x.id === $('frontMatterId')?.value);
-    if (s) act('trash', s);
-  });
-  $('fmEditorDeletePermBtn').addEventListener('click', () => {
-    const s = sections.find(x => x.id === $('frontMatterId')?.value);
-    if (s) act('purge', s);
-  });
+  $('frontMatterBook')?.addEventListener('change', load);
+  $('addFrontMatter')?.addEventListener('click', () => activeBook ? editor() : setMessage('frontMatterMessage', 'Choose a book first.'));
+  $('frontMatterEditor')?.addEventListener('submit', save);
+  $('cancelFrontMatter')?.addEventListener('click', closeEditor);
 
   document.addEventListener('mousedown', e => {
-    const btn = e.target.closest('[data-fm-mark], [data-fm-align], [data-fm-emoji], #fmEmojiToggleBtn, #fmDockEmojiBtn, #fmDividerBtn, #fmDockDividerBtn');
-    if (btn) e.preventDefault();
+    const btn = e.target.closest('[data-fm-cmd], [data-fm-emoji], #fmEmojiToggleBtn, #fmDockEmojiBtn, #fmDividerBtn, #fmDockDividerBtn');
+    if (btn) {
+      saveFmSelection();
+      e.preventDefault();
+    }
   });
 
   document.addEventListener('click', e => {
-    const markBtn = e.target.closest('[data-fm-mark]');
-    if (markBtn) return toggleMark(markBtn.dataset.fmMark);
-    const alignBtn = e.target.closest('[data-fm-align]');
-    if (alignBtn) return runAlign(alignBtn.dataset.fmAlign);
+    if (e.target.closest('#toggleFmTrash')) {
+      showTrash = !showTrash;
+      render();
+      return;
+    }
+
+    const actionBtn = e.target.closest('#frontMatterList [data-action]');
+    if (actionBtn) {
+      const card = actionBtn.closest('.item-card');
+      const sec = sections.find(x => String(x.id) === String(card?.dataset.id));
+      if (sec) act(actionBtn.dataset.action, sec);
+      return;
+    }
+
+    if (e.target.closest('#fmEditorTrashBtn')) {
+      const sec = sections.find(x => String(x.id) === String($('frontMatterId')?.value));
+      if (sec) act('trash', sec);
+      return;
+    }
+
+    if (e.target.closest('#fmEditorDeletePermBtn')) {
+      const sec = sections.find(x => String(x.id) === String($('frontMatterId')?.value));
+      if (sec) act('purge', sec);
+      return;
+    }
+
+    const cmdBtn = e.target.closest('[data-fm-cmd]');
+    if (cmdBtn) return execFmCmd(cmdBtn.dataset.fmCmd);
     const emojiBtn = e.target.closest('[data-fm-emoji]');
     if (emojiBtn) return insertFmHtml(emojiBtn.dataset.fmEmoji);
     if (e.target.closest('#fmEmojiToggleBtn, #fmDockEmojiBtn')) $('fmEmojiBar')?.classList.toggle('hidden');
@@ -1659,50 +1976,21 @@ window.AdminFrontMatter = (() => {
   $('fmFontSize')?.addEventListener('change', e => setFmSize(e.target.value));
   $('fmDockFontSize')?.addEventListener('change', e => setFmSize(e.target.value));
 
-  surface()?.addEventListener('beforeinput', e => {
-    if (!marks.bold && !marks.italic && !marks.underline) return;
-    if (e.inputType === 'insertText' && e.data) {
-      e.preventDefault();
-      restoreFmSelection();
-      const sel = window.getSelection();
-      if (!sel || !sel.rangeCount) return;
-      const range = sel.getRangeAt(0);
-      range.deleteContents();
-
-      let node = document.createTextNode(e.data);
-      if (marks.underline) {
-        const u = document.createElement('u');
-        u.appendChild(node);
-        node = u;
-      }
-      if (marks.italic) {
-        const em = document.createElement('em');
-        em.appendChild(node);
-        node = em;
-      }
-      if (marks.bold) {
-        const strong = document.createElement('strong');
-        strong.appendChild(node);
-        node = strong;
-      }
-
-      range.insertNode(node);
-      const after = document.createRange();
-      after.setStartAfter(node);
-      after.collapse(true);
-      sel.removeAllRanges();
-      sel.addRange(after);
-      savedRange = after.cloneRange();
-      updateFmWordCount();
-    }
-  });
-
   surface()?.addEventListener('input', () => {
     saveFmSelection();
+    refreshFmStates();
     updateFmWordCount();
   });
-  surface()?.addEventListener('keyup', saveFmSelection);
-  surface()?.addEventListener('mouseup', saveFmSelection);
+  surface()?.addEventListener('keyup', () => {
+    saveFmSelection();
+    refreshFmStates();
+  });
+  surface()?.addEventListener('mouseup', () => {
+    saveFmSelection();
+    refreshFmStates();
+  });
+
+  makeDockDraggable($('fmBottomDock'), $('fmDockDragHandle'));
 
   if (typeof MutationObserver !== 'undefined') {
     const obs = new MutationObserver(syncFmDock);
@@ -1710,11 +1998,10 @@ window.AdminFrontMatter = (() => {
     if ($('frontMatterEditor')) obs.observe($('frontMatterEditor'), { attributes: true, attributeFilter: ['class'] });
   }
 
-  return { load };
+  return { load, syncDock: syncFmDock };
 })();
 </script>
-    
-      
+
 
       
          <!-- 07. MEDIA HTML -->
