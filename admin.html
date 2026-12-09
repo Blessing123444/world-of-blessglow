@@ -2233,10 +2233,11 @@ window.AdminFrontMatter = (() => {
       }
 
       Object.values(window.adminPages).forEach(id => {
-        $(id)?.classList.add('hidden');
-      });
-      document.getElementById('tab-chapters')?.classList.add('hidden');
-      $(pageId).classList.remove('hidden');
+  $(id)?.classList.add('hidden');
+});
+document.getElementById('tab-chapters')?.classList.add('hidden');
+window.AdminFrontMatter?.syncDock?.();
+$(pageId).classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(button => {
         button.classList.toggle('active', button.dataset.page === page);
