@@ -1436,10 +1436,17 @@ window.AdminBooks = (() => {
     border: 1px solid rgba(212, 175, 55, 0.5);
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
     backdrop-filter: blur(12px);
+    color: var(--text, #f5f3eb);
   }
   #fmBottomDock.hidden { display: none !important; }
-  #fmBottomDock select { width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px; }
-  #fmBottomDock button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+  #fmBottomDock select {
+    width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px;
+    background: #0e0e13; color: var(--text, #f5f3eb); border: 1px solid var(--line, #303039); border-radius: 8px;
+  }
+  #fmBottomDock button {
+    min-height: 34px; padding: 6px 10px; font-size: 13px;
+    background: #24242d; color: var(--text, #f5f3eb); border: 1px solid var(--line, #303039); border-radius: 8px; cursor: pointer;
+  }
   #fmBottomDock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
   .fm-drag-handle {
     cursor: grab;
@@ -1549,7 +1556,7 @@ window.AdminBooks = (() => {
     </div>
   </form>
 
-  <div id="fmBottomDock" class="fm-bottom-dock hidden" role="toolbar">
+  <div id="fmBottomDock" class="hidden" role="toolbar">
     <span class="fm-drag-handle" id="fmDockDragHandle" title="Drag toolbar">⋮⋮</span>
     <select id="fmDockFontFamily" aria-label="Dock font family">
       <option value="Cormorant Garamond">Cormorant Garamond</option>
@@ -1604,6 +1611,14 @@ window.AdminFrontMatter = (() => {
 
   const surface = () => $('frontMatterContent');
 
+  function ensureDockOnBody() {
+    const dock = $('fmBottomDock');
+    if (dock && dock.parentElement !== document.body) {
+      document.body.appendChild(dock);
+    }
+    return dock;
+  }
+
   function makeDockDraggable(dock, handle) {
     if (!dock || !handle) return;
     let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
@@ -1649,7 +1664,7 @@ window.AdminFrontMatter = (() => {
   }
 
   function syncFmDock() {
-    const dock = $('fmBottomDock');
+    const dock = ensureDockOnBody();
     const page = $('frontMatterPage');
     const form = $('frontMatterEditor');
     if (!dock || !page || !form) return;
@@ -1990,7 +2005,7 @@ window.AdminFrontMatter = (() => {
     refreshFmStates();
   });
 
-  makeDockDraggable($('fmBottomDock'), $('fmDockDragHandle'));
+  makeDockDraggable(ensureDockOnBody(), $('fmDockDragHandle'));
 
   if (typeof MutationObserver !== 'undefined') {
     const obs = new MutationObserver(syncFmDock);
@@ -2002,6 +2017,9 @@ window.AdminFrontMatter = (() => {
 })();
 </script>
 
+
+
+  
 
       
          <!-- 07. MEDIA HTML -->
