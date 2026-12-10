@@ -1616,16 +1616,43 @@ window.AdminFrontMatter = (() => {
     dock.classList.toggle('hidden', !shouldShow);
     dock.style.display = shouldShow ? 'flex' : 'none';
   }
+    const markState = { bold: false, italic: false, underline: false };
 
+  function syncMarkButtons() {
+    ['bold', 'italic', 'underline'].forEach(cmd => {
+      document.querySelectorAll(`[data-fm-cmd="${cmd}"]`).forEach(btn => {
+        btn.classList.toggle('is-active', Boolean(markState[cmd]));
+      });
+    });
+  }
 
   function refreshMarks() {
-    ['bold', 'italic', 'underline', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(cmd => {
+    const el = surface();
+    const sel = window.getSelection();
+    if (!el || !sel || !sel.rangeCount) {
+      syncMarkButtons();
+      return;
+    }
+
+    const node = sel.anchorNode?.nodeType === Node.ELEMENT_NODE
+      ? sel.anchorNode
+      : sel.anchorNode?.parentElement;
+
+    if (node && el.contains(node)) {
+      markState.bold = Boolean(node.closest('b, strong'));
+      markState.italic = Boolean(node.closest('i, em'));
+      markState.underline = Boolean(node.closest('u'));
+    }
+
+    ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(cmd => {
       let active = false;
       try { active = document.queryCommandState(cmd); } catch (_) {}
       document.querySelectorAll(`[data-fm-cmd="${cmd}"]`).forEach(btn => {
         btn.classList.toggle('is-active', Boolean(active));
       });
     });
+
+    syncMarkButtons();
   }
 
   function updateWordCount() {
@@ -1640,12 +1667,22 @@ window.AdminFrontMatter = (() => {
     const el = surface();
     if (!el) return;
     el.focus({ preventScroll: true });
+
+    if (cmd === 'bold' || cmd === 'italic' || cmd === 'underline') {
+      document.execCommand(cmd, false, null);
+      markState[cmd] = !markState[cmd];
+      syncMarkButtons();
+      updateWordCount();
+      return;
+    }
+
     document.execCommand(cmd, false, null);
     refreshMarks();
     updateWordCount();
   }
 
-  function insertHtml(html) {
+
+   function insertHtml(html) {
     const el = surface();
     if (!el) return;
     el.focus({ preventScroll: true });
@@ -1844,10 +1881,13 @@ window.AdminFrontMatter = (() => {
   byId('frontMatterEditor')?.addEventListener('submit', save);
   byId('cancelFrontMatter')?.addEventListener('click', closeEditor);
 
-  document.addEventListener('mousedown', e => {
-    const btn = e.target.closest('[data-fm-cmd], [data-fm-emoji], #fmEmojiToggleBtn, #fmDockEmojiBtn, #fmDividerBtn, #fmDockDividerBtn');
+    document.addEventListener('mousedown', e => {
+    const btn = e.target.closest(
+      '[data-fm-cmd], [data-fm-emoji], #fmEmojiToggleBtn, #fmDockEmojiBtn, #fmDividerBtn, #fmDockDividerBtn'
+    );
     if (btn) e.preventDefault();
   });
+
 
   document.addEventListener('click', e => {
     if (e.target.closest('#toggleFmTrash')) {
