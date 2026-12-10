@@ -1401,9 +1401,9 @@ window.AdminBooks = (() => {
   .fm-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; align-items: center; }
   .fm-toolbar select { width: auto; min-width: 130px; padding: 6px 9px; }
   .fm-toolbar button.is-active,
-  #fmBottomDock button.is-active {
+  #fmFloatingDock button.is-active {
     border-color: var(--gold, #d4af37);
-    background: rgba(212, 175, 55, 0.26);
+    background: rgba(212, 175, 55, 0.28);
     color: var(--gold2, #f0d878);
   }
   .fm-emoji-bar {
@@ -1419,12 +1419,13 @@ window.AdminBooks = (() => {
   .fm-writing-surface:focus { border-color: var(--gold, #d4af37); }
   .fm-writing-surface:empty::before { content: attr(data-placeholder); color: var(--muted, #a7a5ad); pointer-events: none; }
   .fm-word-count { margin-top: 8px; font-size: 12px; color: var(--muted, #a7a5ad); }
-  #fmBottomDock {
+
+  #fmFloatingDock {
     position: fixed;
     left: 50%;
-    bottom: 16px;
+    bottom: 18px;
     transform: translateX(-50%);
-    z-index: 9999;
+    z-index: 99999;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1432,22 +1433,23 @@ window.AdminBooks = (() => {
     max-width: min(1020px, calc(100vw - 24px));
     padding: 9px 13px;
     border-radius: 14px;
-    background: rgba(18, 15, 24, 0.97);
-    border: 1px solid rgba(212, 175, 55, 0.5);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(12px);
+    background: #14111c;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
     color: var(--text, #f5f3eb);
   }
-  #fmBottomDock.hidden { display: none !important; }
-  #fmBottomDock select {
+  #fmFloatingDock.hidden { display: none !important; }
+  #fmFloatingDock select {
     width: auto; min-height: 34px; padding: 6px 10px; font-size: 13px;
-    background: #0e0e13; color: var(--text, #f5f3eb); border: 1px solid var(--line, #303039); border-radius: 8px;
+    background: #0e0e13; color: var(--text, #f5f3eb);
+    border: 1px solid var(--line, #303039); border-radius: 8px;
   }
-  #fmBottomDock button {
+  #fmFloatingDock button {
     min-height: 34px; padding: 6px 10px; font-size: 13px;
-    background: #24242d; color: var(--text, #f5f3eb); border: 1px solid var(--line, #303039); border-radius: 8px; cursor: pointer;
+    background: #24242d; color: var(--text, #f5f3eb);
+    border: 1px solid var(--line, #303039); border-radius: 8px; cursor: pointer;
   }
-  #fmBottomDock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
+  #fmFloatingDock .dock-divider { width: 1px; height: 22px; background: var(--line, #303039); }
 </style>
 
 <section id="frontMatterPage" class="admin-page fm-studio-card hidden">
@@ -1545,48 +1547,48 @@ window.AdminBooks = (() => {
     </div>
   </form>
 
-  <div id="fmBottomDock" class="hidden" role="toolbar" aria-label="Front matter formatting dock">
-    <select id="fmDockFontFamily" aria-label="Dock font family">
-      <option value="Cormorant Garamond">Cormorant Garamond</option>
-      <option value="EB Garamond">EB Garamond</option>
-      <option value="Lora" selected>Lora</option>
-      <option value="Libre Baskerville">Libre Baskerville</option>
-      <option value="Crimson Pro">Crimson Pro</option>
-      <option value="Cinzel">Cinzel</option>
-      <option value="Playfair Display">Playfair Display</option>
-      <option value="Almendra">Almendra</option>
-      <option value="Pinyon Script">Pinyon Script</option>
-      <option value="Great Vibes">Great Vibes</option>
-      <option value="Inter">Inter</option>
-      <option value="DM Sans">DM Sans</option>
-    </select>
-    <select id="fmDockFontSize" aria-label="Dock font size">
-      <option value="12px">12px</option>
-      <option value="14px">14px</option>
-      <option value="16px" selected>16px</option>
-      <option value="18px">18px</option>
-      <option value="20px">20px</option>
-      <option value="24px">24px</option>
-      <option value="28px">28px</option>
-      <option value="32px">32px</option>
-    </select>
-    <span class="dock-divider"></span>
-    <button type="button" data-fm-cmd="bold"><strong>B</strong></button>
-    <button type="button" data-fm-cmd="italic"><em>I</em></button>
-    <button type="button" data-fm-cmd="underline"><u>U</u></button>
-    <span class="dock-divider"></span>
-    <button type="button" data-fm-cmd="justifyLeft">Left</button>
-    <button type="button" data-fm-cmd="justifyCenter">Center</button>
-    <button type="button" data-fm-cmd="justifyRight">Right</button>
-    <button type="button" data-fm-cmd="justifyFull">Justify</button>
-    <span class="dock-divider"></span>
-    <button type="button" id="fmDockDividerBtn">✦</button>
-    <button type="button" id="fmDockEmojiBtn">✨ Emoji</button>
-    <button type="button" id="fmDockSaveBtn">⬇ Save</button>
-  </div>
-
   <div id="frontMatterList" class="card-grid"></div>
 </section>
+
+<div id="fmFloatingDock" class="hidden" role="toolbar" aria-label="Front matter dock">
+  <select id="fmDockFontFamily" aria-label="Dock font family">
+    <option value="Cormorant Garamond">Cormorant Garamond</option>
+    <option value="EB Garamond">EB Garamond</option>
+    <option value="Lora" selected>Lora</option>
+    <option value="Libre Baskerville">Libre Baskerville</option>
+    <option value="Crimson Pro">Crimson Pro</option>
+    <option value="Cinzel">Cinzel</option>
+    <option value="Playfair Display">Playfair Display</option>
+    <option value="Almendra">Almendra</option>
+    <option value="Pinyon Script">Pinyon Script</option>
+    <option value="Great Vibes">Great Vibes</option>
+    <option value="Inter">Inter</option>
+    <option value="DM Sans">DM Sans</option>
+  </select>
+  <select id="fmDockFontSize" aria-label="Dock font size">
+    <option value="12px">12px</option>
+    <option value="14px">14px</option>
+    <option value="16px" selected>16px</option>
+    <option value="18px">18px</option>
+    <option value="20px">20px</option>
+    <option value="24px">24px</option>
+    <option value="28px">28px</option>
+    <option value="32px">32px</option>
+  </select>
+  <span class="dock-divider"></span>
+  <button type="button" data-fm-cmd="bold"><strong>B</strong></button>
+  <button type="button" data-fm-cmd="italic"><em>I</em></button>
+  <button type="button" data-fm-cmd="underline"><u>U</u></button>
+  <span class="dock-divider"></span>
+  <button type="button" data-fm-cmd="justifyLeft">Left</button>
+  <button type="button" data-fm-cmd="justifyCenter">Center</button>
+  <button type="button" data-fm-cmd="justifyRight">Right</button>
+  <button type="button" data-fm-cmd="justifyFull">Justify</button>
+  <span class="dock-divider"></span>
+  <button type="button" id="fmDockDividerBtn">✦</button>
+  <button type="button" id="fmDockEmojiBtn">✨ Emoji</button>
+  <button type="button" id="fmDockSaveBtn">⬇ Save</button>
+</div>
 
 <script>
 window.AdminFrontMatter = (() => {
@@ -1597,18 +1599,20 @@ window.AdminFrontMatter = (() => {
     'Foreword', 'Preface', 'About the Author', 'Epilogue', 'Afterword', 'Reading Guide'
   ];
 
-  const surface = () => $('frontMatterContent');
+  const byId = id => document.getElementById(id);
+  const surface = () => byId('frontMatterContent');
 
-  function syncFmDock() {
-    const dock = $('fmBottomDock');
-    const page = $('frontMatterPage');
-    const form = $('frontMatterEditor');
+  function syncDock() {
+    const dock = byId('fmFloatingDock');
+    const page = byId('frontMatterPage');
+    const form = byId('frontMatterEditor');
     if (!dock || !page || !form) return;
-    const isOpen = !page.classList.contains('hidden') && !form.classList.contains('hidden');
-    dock.classList.toggle('hidden', !isOpen);
+    if (dock.parentElement !== document.body) document.body.appendChild(dock);
+    const shouldShow = !page.classList.contains('hidden') && !form.classList.contains('hidden');
+    dock.classList.toggle('hidden', !shouldShow);
   }
 
-  function refreshFmStates() {
+  function refreshMarks() {
     ['bold', 'italic', 'underline', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(cmd => {
       let active = false;
       try { active = document.queryCommandState(cmd); } catch (_) {}
@@ -1618,86 +1622,95 @@ window.AdminFrontMatter = (() => {
     });
   }
 
-  function updateFmWordCount() {
+  function updateWordCount() {
     const el = surface();
-    const countEl = $('fmWordCount');
-    if (!el || !countEl) return;
+    const out = byId('fmWordCount');
+    if (!el || !out) return;
     const words = (el.innerText || '').trim().split(/\s+/).filter(Boolean).length;
-    countEl.textContent = `${words.toLocaleString()} words`;
+    out.textContent = `${words.toLocaleString()} words`;
   }
 
-  function execFmCmd(cmd) {
+  function execCmd(cmd) {
     const el = surface();
     if (!el) return;
     el.focus({ preventScroll: true });
     document.execCommand(cmd, false, null);
-    refreshFmStates();
-    updateFmWordCount();
+    refreshMarks();
+    updateWordCount();
   }
 
-  function insertFmHtml(html) {
+  function insertHtml(html) {
     const el = surface();
     if (!el) return;
     el.focus({ preventScroll: true });
     document.execCommand('insertHTML', false, html);
-    refreshFmStates();
-    updateFmWordCount();
+    refreshMarks();
+    updateWordCount();
   }
 
-  function setFmFont(font) {
-    if (!font || !surface()) return;
-    surface().style.fontFamily = `"${font}", "Lora", Georgia, serif`;
-    if ($('fmFontFamily')) $('fmFontFamily').value = font;
-    if ($('fmDockFontFamily')) $('fmDockFontFamily').value = font;
+  function setFont(font) {
+    const el = surface();
+    if (!font || !el) return;
+    if (byId('fmFontFamily')) byId('fmFontFamily').value = font;
+    if (byId('fmDockFontFamily')) byId('fmDockFontFamily').value = font;
+    el.style.fontFamily = `"${font}", "Lora", Georgia, serif`;
   }
 
-  function setFmSize(size) {
-    if (!size || !surface()) return;
-    surface().style.fontSize = size;
-    if ($('fmFontSize')) $('fmFontSize').value = size;
-    if ($('fmDockFontSize')) $('fmDockFontSize').value = size;
+  function setSize(size) {
+    const el = surface();
+    if (!size || !el) return;
+    if (byId('fmFontSize')) byId('fmFontSize').value = size;
+    if (byId('fmDockFontSize')) byId('fmDockFontSize').value = size;
+    el.style.fontSize = size;
   }
 
-  function updateFmTrashLabel() {
-    const btn = $('toggleFmTrash');
+  function updateTrashLabel() {
+    const btn = byId('toggleFmTrash');
     if (!btn) return;
     const count = sections.filter(s => !!s.deleted_at).length;
     btn.textContent = showTrash ? 'Show Active' : `Show Trash (${count})`;
   }
 
   function fillBooks() {
-    const old = $('frontMatterBook').value;
-    $('frontMatterBook').innerHTML = '<option value="">Choose a book</option>' +
-      adminBooks.filter(b => !b.deleted_at).map(b => `<option value="${b.id}">${escapeHTML(b.title)}</option>`).join('');
-    if (old) $('frontMatterBook').value = old;
+    const sel = byId('frontMatterBook');
+    if (!sel) return;
+    const old = sel.value;
+    sel.innerHTML = '<option value="">Choose a book</option>' +
+      (window.adminBooks || []).filter(b => !b.deleted_at).map(b => `<option value="${b.id}">${escapeHTML(b.title)}</option>`).join('');
+    if (old) sel.value = old;
   }
 
   async function load() {
-    if (!adminBooks.length) {
+    const db = window.db;
+    if (!db) return;
+    if (!Array.isArray(window.adminBooks) || !window.adminBooks.length) {
       const { data, error } = await db.from('books').select('*').is('deleted_at', null).order('display_order');
       if (error) throw error;
-      adminBooks = data || [];
+      window.adminBooks = data || [];
     }
     fillBooks();
-    activeBook = $('frontMatterBook').value;
-    if (!activeBook && adminBooks[0]) {
-      $('frontMatterBook').value = adminBooks[0].id;
-      activeBook = adminBooks[0].id;
+    const sel = byId('frontMatterBook');
+    activeBook = sel?.value || '';
+    if (!activeBook && window.adminBooks[0]) {
+      sel.value = window.adminBooks[0].id;
+      activeBook = window.adminBooks[0].id;
     }
-    if (!activeBook) { sections = []; render(); syncFmDock(); return; }
+    if (!activeBook) { sections = []; render(); syncDock(); return; }
     const { data, error } = await db.from('book_front_matter').select('sections').eq('book_id', activeBook).maybeSingle();
     if (error) throw error;
     sections = Array.isArray(data?.sections) ? data.sections : [];
     sections.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
-    $('frontMatterType').innerHTML = types.map(t => `<option>${escapeHTML(t)}</option>`).join('');
+    byId('frontMatterType').innerHTML = types.map(t => `<option>${escapeHTML(t)}</option>`).join('');
     render();
-    syncFmDock();
+    syncDock();
   }
 
   function render() {
-    updateFmTrashLabel();
+    updateTrashLabel();
+    const list = byId('frontMatterList');
+    if (!list) return;
     const visible = sections.filter(s => showTrash ? !!s.deleted_at : !s.deleted_at);
-    $('frontMatterList').innerHTML = visible.length
+    list.innerHTML = visible.length
       ? visible.map(s => `
           <article class="item-card" data-id="${escapeHTML(String(s.id))}">
             <h3>${escapeHTML(s.title || s.type)}</h3>
@@ -1717,32 +1730,33 @@ window.AdminFrontMatter = (() => {
   }
 
   function editor(s = null) {
-    $('frontMatterEditor').classList.remove('hidden');
-    $('frontMatterEditor').reset();
-    $('frontMatterId').value = s?.id || '';
-    $('frontMatterType').value = s?.type || types[0];
-    $('frontMatterTitle').value = s?.title || s?.type || '';
-    $('frontMatterStatus').value = s?.status || 'published';
+    const form = byId('frontMatterEditor');
+    form.classList.remove('hidden');
+    form.reset();
+    byId('frontMatterId').value = s?.id || '';
+    byId('frontMatterType').value = s?.type || types[0];
+    byId('frontMatterTitle').value = s?.title || s?.type || '';
+    byId('frontMatterStatus').value = s?.status || 'published';
     if (surface()) surface().innerHTML = s?.content || '';
-    setFmFont('Lora');
-    setFmSize('16px');
-    $('fmEmojiBar')?.classList.add('hidden');
-    $('fmEditorTrashBtn')?.classList.toggle('hidden', !s?.id);
-    $('fmEditorDeletePermBtn')?.classList.toggle('hidden', !s?.id);
-    updateFmWordCount();
-    refreshFmStates();
-    syncFmDock();
+    setFont('Lora');
+    setSize('16px');
+    byId('fmEmojiBar')?.classList.add('hidden');
+    byId('fmEditorTrashBtn')?.classList.toggle('hidden', !s?.id);
+    byId('fmEditorDeletePermBtn')?.classList.toggle('hidden', !s?.id);
+    updateWordCount();
+    refreshMarks();
+    syncDock();
     setTimeout(() => surface()?.focus({ preventScroll: true }), 0);
   }
 
   function closeEditor() {
-    $('frontMatterEditor').classList.add('hidden');
-    $('fmEmojiBar')?.classList.add('hidden');
-    syncFmDock();
+    byId('frontMatterEditor')?.classList.add('hidden');
+    byId('fmEmojiBar')?.classList.add('hidden');
+    syncDock();
   }
 
   async function persist() {
-    const { error } = await db.from('book_front_matter').upsert(
+    const { error } = await window.db.from('book_front_matter').upsert(
       { book_id: activeBook, sections, updated_at: new Date().toISOString() },
       { onConflict: 'book_id' }
     );
@@ -1751,14 +1765,14 @@ window.AdminFrontMatter = (() => {
 
   async function save(e) {
     e.preventDefault();
-    const id = $('frontMatterId').value;
+    const id = byId('frontMatterId').value;
     const existing = id ? sections.find(x => String(x.id) === String(id)) : null;
     const item = {
       id: id || crypto.randomUUID(),
-      type: $('frontMatterType').value,
-      title: $('frontMatterTitle').value.trim() || $('frontMatterType').value,
+      type: byId('frontMatterType').value,
+      title: byId('frontMatterTitle').value.trim() || byId('frontMatterType').value,
       content: surface()?.innerHTML || '',
-      status: $('frontMatterStatus').value,
+      status: byId('frontMatterStatus').value,
       deleted_at: existing?.deleted_at || null,
       display_order: id ? (existing?.display_order ?? sections.length) : sections.length
     };
@@ -1796,7 +1810,7 @@ window.AdminFrontMatter = (() => {
         active.forEach((x, n) => { x.display_order = n; });
       }
       await persist();
-      if (String($('frontMatterId')?.value) === String(s.id) && (action === 'trash' || action === 'purge')) {
+      if (String(byId('frontMatterId')?.value) === String(s.id) && (action === 'trash' || action === 'purge')) {
         closeEditor();
       }
       render();
@@ -1805,10 +1819,10 @@ window.AdminFrontMatter = (() => {
     }
   }
 
-  $('frontMatterBook').addEventListener('change', load);
-  $('addFrontMatter').addEventListener('click', () => activeBook ? editor() : setMessage('frontMatterMessage', 'Choose a book first.'));
-  $('frontMatterEditor').addEventListener('submit', save);
-  $('cancelFrontMatter').addEventListener('click', closeEditor);
+  byId('frontMatterBook')?.addEventListener('change', load);
+  byId('addFrontMatter')?.addEventListener('click', () => activeBook ? editor() : setMessage('frontMatterMessage', 'Choose a book first.'));
+  byId('frontMatterEditor')?.addEventListener('submit', save);
+  byId('cancelFrontMatter')?.addEventListener('click', closeEditor);
 
   document.addEventListener('mousedown', e => {
     const btn = e.target.closest('[data-fm-cmd], [data-fm-emoji], #fmEmojiToggleBtn, #fmDockEmojiBtn, #fmDividerBtn, #fmDockDividerBtn');
@@ -1821,7 +1835,6 @@ window.AdminFrontMatter = (() => {
       render();
       return;
     }
-
     const actionBtn = e.target.closest('#frontMatterList [data-action]');
     if (actionBtn) {
       const card = actionBtn.closest('.item-card');
@@ -1829,44 +1842,40 @@ window.AdminFrontMatter = (() => {
       if (sec) act(actionBtn.dataset.action, sec);
       return;
     }
-
     if (e.target.closest('#fmEditorTrashBtn')) {
-      const sec = sections.find(x => String(x.id) === String($('frontMatterId')?.value));
+      const sec = sections.find(x => String(x.id) === String(byId('frontMatterId')?.value));
       if (sec) act('trash', sec);
       return;
     }
-
     if (e.target.closest('#fmEditorDeletePermBtn')) {
-      const sec = sections.find(x => String(x.id) === String($('frontMatterId')?.value));
+      const sec = sections.find(x => String(x.id) === String(byId('frontMatterId')?.value));
       if (sec) act('purge', sec);
       return;
     }
-
     const cmdBtn = e.target.closest('[data-fm-cmd]');
-    if (cmdBtn) return execFmCmd(cmdBtn.dataset.fmCmd);
+    if (cmdBtn) return execCmd(cmdBtn.dataset.fmCmd);
     const emojiBtn = e.target.closest('[data-fm-emoji]');
-    if (emojiBtn) return insertFmHtml(emojiBtn.dataset.fmEmoji);
-    if (e.target.closest('#fmEmojiToggleBtn, #fmDockEmojiBtn')) $('fmEmojiBar')?.classList.toggle('hidden');
-    if (e.target.closest('#fmDividerBtn, #fmDockDividerBtn')) insertFmHtml('<p style="text-align:center;">✦ · ✦ · ✦</p><p><br></p>');
-    if (e.target.closest('#fmDockSaveBtn')) $('fmSaveBar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (emojiBtn) return insertHtml(emojiBtn.dataset.fmEmoji);
+    if (e.target.closest('#fmEmojiToggleBtn, #fmDockEmojiBtn')) byId('fmEmojiBar')?.classList.toggle('hidden');
+    if (e.target.closest('#fmDividerBtn, #fmDockDividerBtn')) insertHtml('<p style="text-align:center;">✦ · ✦ · ✦</p><p><br></p>');
+    if (e.target.closest('#fmDockSaveBtn')) byId('fmSaveBar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
-  $('fmFontFamily')?.addEventListener('change', e => setFmFont(e.target.value));
-  $('fmDockFontFamily')?.addEventListener('change', e => setFmFont(e.target.value));
-  $('fmFontSize')?.addEventListener('change', e => setFmSize(e.target.value));
-  $('fmDockFontSize')?.addEventListener('change', e => setFmSize(e.target.value));
+  byId('fmFontFamily')?.addEventListener('change', e => setFont(e.target.value));
+  byId('fmDockFontFamily')?.addEventListener('change', e => setFont(e.target.value));
+  byId('fmFontSize')?.addEventListener('change', e => setSize(e.target.value));
+  byId('fmDockFontSize')?.addEventListener('change', e => setSize(e.target.value));
 
   surface()?.addEventListener('input', () => {
-    refreshFmStates();
-    updateFmWordCount();
+    refreshMarks();
+    updateWordCount();
   });
-  surface()?.addEventListener('keyup', refreshFmStates);
-  surface()?.addEventListener('mouseup', refreshFmStates);
+  surface()?.addEventListener('keyup', refreshMarks);
+  surface()?.addEventListener('mouseup', refreshMarks);
 
-  return { load, syncDock: syncFmDock };
+  return { load, syncDock };
 })();
 </script>
-```[cite: 1]
 
 
       
