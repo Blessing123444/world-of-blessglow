@@ -1602,15 +1602,21 @@ window.AdminFrontMatter = (() => {
   const byId = id => document.getElementById(id);
   const surface = () => byId('frontMatterContent');
 
-  function syncDock() {
+    function syncDock() {
     const dock = byId('fmFloatingDock');
     const page = byId('frontMatterPage');
     const form = byId('frontMatterEditor');
     if (!dock || !page || !form) return;
-    if (dock.parentElement !== document.body) document.body.appendChild(dock);
+
+    if (dock.parentElement !== document.body) {
+      document.body.appendChild(dock);
+    }
+
     const shouldShow = !page.classList.contains('hidden') && !form.classList.contains('hidden');
     dock.classList.toggle('hidden', !shouldShow);
+    dock.style.display = shouldShow ? 'flex' : 'none';
   }
+
 
   function refreshMarks() {
     ['bold', 'italic', 'underline', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(cmd => {
@@ -1647,13 +1653,17 @@ window.AdminFrontMatter = (() => {
     refreshMarks();
     updateWordCount();
   }
-
-  function setFont(font) {
+     function setFont(font) {
     const el = surface();
     if (!font || !el) return;
     if (byId('fmFontFamily')) byId('fmFontFamily').value = font;
     if (byId('fmDockFontFamily')) byId('fmDockFontFamily').value = font;
-    el.style.fontFamily = `"${font}", "Lora", Georgia, serif`;
+
+    el.focus({ preventScroll: true });
+    try {
+      document.execCommand('styleWithCSS', false, true);
+      document.execCommand('fontName', false, `"${font}", serif`);
+    } catch (_) {}
   }
 
   function setSize(size) {
@@ -1661,10 +1671,20 @@ window.AdminFrontMatter = (() => {
     if (!size || !el) return;
     if (byId('fmFontSize')) byId('fmFontSize').value = size;
     if (byId('fmDockFontSize')) byId('fmDockFontSize').value = size;
-    el.style.fontSize = size;
+
+    el.focus({ preventScroll: true });
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    if (!range.collapsed) {
+      const span = document.createElement('span');
+      span.style.fontSize = size;
+      span.appendChild(range.extractContents());
+      range.insertNode(span);
+    }
   }
 
-  function updateTrashLabel() {
+    function updateTrashLabel() {
     const btn = byId('toggleFmTrash');
     if (!btn) return;
     const count = sections.filter(s => !!s.deleted_at).length;
@@ -2111,9 +2131,8 @@ window.AdminFrontMatter = (() => {
   $(id)?.classList.add('hidden');
 });
 document.getElementById('tab-chapters')?.classList.add('hidden');
-window.AdminFrontMatter?.syncDock?.();
 $(pageId).classList.remove('hidden');
-      window.AdminFrontMatter?.syncDock?.();
+window.AdminFrontMatter?.syncDock?.();
 
 
       document.querySelectorAll('.nav-btn').forEach(button => {
