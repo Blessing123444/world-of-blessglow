@@ -1,4 +1,4 @@
-html_code = """<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -132,9 +132,7 @@ html_code = """<!doctype html>
     .inline-checks label { display: flex; align-items: center; gap: 6px; }
     .inline-checks input { width: auto; }
 
-    /* =========================================================
-       05. CHAPTERS STYLES
-       ========================================================= */
+    /* --- Chapters Studio Styles --- */
     .chapter-studio-card { position: relative; padding-bottom: 90px; }
     .chapter-editor-surface {
       min-height: 320px; padding: 18px 20px; border-radius: 12px;
@@ -178,9 +176,7 @@ html_code = """<!doctype html>
       font-size: 11px; background: var(--panel2); color: var(--gold2); border: 1px solid var(--line);
     }
 
-    /* =========================================================
-       16. GENRES MANAGER STYLES
-       ========================================================= */
+    /* --- Genres Manager Styles --- */
     #genresPage .gm-header, #genresPage .gm-library-heading, #genresPage .gm-form-actions, #genresPage .gm-toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
@@ -1334,7 +1330,7 @@ html_code = """<!doctype html>
 
     function setFontFamily(font) {
       if (!font || !els.contentEditor) return;
-      const cssFont = /\\s/.test(font) ? `"${font}"` : font;
+      const cssFont = /\s/.test(font) ? `"${font}"` : font;
       els.contentEditor.style.setProperty('font-family', `${cssFont}, "Lora", Georgia, serif`, 'important');
       if (els.topFont) els.topFont.value = font;
       if (els.dockFont) els.dockFont.value = font;
@@ -2528,5 +2524,4 @@ html_code = """<!doctype html>
   </script>
 </body>
 </html>
-
-
+```[cite: 5]
