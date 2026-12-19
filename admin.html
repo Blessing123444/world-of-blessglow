@@ -133,7 +133,7 @@
     .inline-checks label { display: flex; align-items: center; gap: 6px; }
     .inline-checks input { width: auto; }
 
-    /* --- Chapters Studio Styles --- */
+        /* --- Chapters Studio Styles --- */
     .chapter-studio-card { position: relative; padding-bottom: 90px; }
     .chapter-editor-surface {
       min-height: 320px; padding: 18px 20px; border-radius: 12px;
@@ -143,6 +143,23 @@
     }
     .chapter-editor-surface:focus { border-color: rgba(212,175,55,0.65); }
     .chapter-editor-surface:empty::before { content: attr(data-placeholder); color: rgba(247,242,234,0.42); pointer-events: none; }
+    .chapter-editor-surface figure.chapter-wide-media,
+    .chapter-editor-surface .chapter-wide-image {
+      display: block; width: 100%; max-width: 100%; margin: 18px 0;
+    }
+    .chapter-editor-surface figure.chapter-wide-media img,
+    .chapter-editor-surface img.chapter-wide-image {
+      display: block; width: 100%; max-width: 100%; height: auto; max-height: 520px;
+      object-fit: cover; border-radius: 12px; border: 1px solid rgba(212,175,55,0.35);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    .chapter-editor-surface figure.chapter-wide-media figcaption {
+      margin-top: 6px; font-size: 13px; text-align: center; color: var(--muted); font-style: italic;
+    }
+    .chapter-image-panel {
+      margin: 10px 0 12px; padding: 14px; border-radius: 12px;
+      background: rgba(14,12,19,0.92); border: 1px solid rgba(212,175,55,0.4);
+    }
     .chapter-emoji-bar {
       display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; margin-top: 8px;
       border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
@@ -179,6 +196,8 @@
       display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 20px;
       font-size: 11px; background: var(--panel2); color: var(--gold2); border: 1px solid var(--line);
     }
+
+    
     /* --- Front Matter Studio Styles --- */
     #frontMatterPage { position: relative; padding-bottom: 90px; }
     .fm-editor-surface {
@@ -402,7 +421,7 @@
         <div id="bookList" class="card-grid"></div>
       </section>
       
-      <!-- =========================================================
+           <!-- =========================================================
            05. CHAPTERS HTML
            ========================================================= -->
       <section id="tab-chapters" class="admin-tab admin-page chapter-studio-card hidden">
@@ -483,6 +502,7 @@
               <button type="button" data-studio-cmd="justifyRight">Right</button>
               <button type="button" data-studio-cmd="justifyFull">Justify</button>
               <button type="button" id="chapterSceneBreakBtn">✦ Divider</button>
+              <button type="button" id="chapterInsertImageBtn">🖼 Wide Image</button>
               <button type="button" id="chapterToggleEmojiBtn">✨ Emoji</button>
             </div>
 
@@ -495,6 +515,33 @@
               <button type="button" data-emoji="🩸">🩸</button>
               <button type="button" data-emoji="🖤">🖤</button>
               <button type="button" data-emoji="🥀">🥀</button>
+            </div>
+
+            <div id="chapterImagePanel" class="chapter-image-panel hidden">
+              <h4 style="margin:0 0 8px;color:var(--gold2);">Insert Wide Image into Chapter</h4>
+              <div class="field-grid">
+                <div>
+                  <label for="chapterImageUpload">Upload from device (max 20 MB)</label>
+                  <input type="file" id="chapterImageUpload" accept="image/*">
+                </div>
+                <div>
+                  <label for="chapterImageLibrarySelect">Or pick from Media Library</label>
+                  <select id="chapterImageLibrarySelect"><option value="">— Loading images… —</option></select>
+                </div>
+                <div class="wide">
+                  <label for="chapterImageUrl">Or paste Image URL</label>
+                  <input type="url" id="chapterImageUrl" placeholder="https://...">
+                </div>
+                <div class="wide">
+                  <label for="chapterImageCaption">Optional caption</label>
+                  <input type="text" id="chapterImageCaption" placeholder="Scene caption (optional)">
+                </div>
+              </div>
+              <div class="toolbar">
+                <button type="button" id="chapterConfirmInsertImageBtn" class="primary">Insert Wide Image at Cursor</button>
+                <button type="button" id="chapterCloseImagePanelBtn">Close</button>
+              </div>
+              <div id="chapterImageStatus" class="message" aria-live="polite"></div>
             </div>
 
             <div id="chapterContent" class="chapter-editor-surface" contenteditable="true" data-placeholder="Begin your chapter here..."></div>
@@ -547,6 +594,7 @@
               <button type="button" data-studio-cmd="justifyFull">Justify</button>
               <span class="dock-divider"></span>
               <button type="button" id="chapterDockSceneBreakBtn">✦</button>
+              <button type="button" id="chapterDockImageBtn" title="Insert wide image">🖼</button>
               <button type="button" id="chapterDockEmojiBtn">✨ Emoji</button>
               <button type="button" id="chapterDockJumpSaveBtn">⬇ Save</button>
             </div>
@@ -554,6 +602,7 @@
         </div>
       </section>
 
+     
       <!-- =========================================================
            06. FRONT MATTER HTML
            ========================================================= -->
@@ -1442,13 +1491,15 @@
   })();
   </script>
 
-  <!-- =========================================================
+   <!-- =========================================================
        17. CHAPTERS MANAGER JAVASCRIPT
        ========================================================= -->
   <script>
   window.AdminChapters = (() => {
     'use strict';
 
+    const BUCKET = 'book-covers';
+    const FOLDER = 'covers';
     let cachedChapters = [];
     let activeChapterId = null;
     let currentFontFamily = 'Lora';
@@ -1468,6 +1519,12 @@
       statusInput: document.getElementById('chapterStatus'),
       titleInput: document.getElementById('chapterTitle'),
       emojiInput: document.getElementById('chapterHeadingEmoji'),
+      imagePanel: document.getElementById('chapterImagePanel'),
+      imageUpload: document.getElementById('chapterImageUpload'),
+      imageLibrarySelect: document.getElementById('chapterImageLibrarySelect'),
+      imageUrl: document.getElementById('chapterImageUrl'),
+      imageCaption: document.getElementById('chapterImageCaption'),
+      imageStatus: document.getElementById('chapterImageStatus'),
       contentEditor: document.getElementById('chapterContent'),
       topFont: document.getElementById('chapterFontFamily'),
       topSize: document.getElementById('chapterFontSize'),
@@ -1581,22 +1638,54 @@
       els.wordCount.textContent = `${words.toLocaleString()} words · ~${mins} min read`;
     }
 
+    function clearConflictingInlineStyles(container, styleProp) {
+      if (!container || !container.querySelectorAll) return;
+      container.querySelectorAll('[style]').forEach(el => {
+        el.style[styleProp] = '';
+        if (!el.getAttribute('style') || !el.getAttribute('style').trim()) {
+          el.removeAttribute('style');
+        }
+      });
+      container.querySelectorAll('font').forEach(fontEl => {
+        if (styleProp === 'fontFamily') fontEl.removeAttribute('face');
+        if (styleProp === 'fontSize') fontEl.removeAttribute('size');
+      });
+    }
+
     function applyInlineStyleToSelection(styleProp, styleValue) {
       if (!els.contentEditor) return;
       els.contentEditor.focus({ preventScroll: true });
-      restoreSelection();
+      const hadRange = restoreSelection();
 
       const sel = window.getSelection();
-      if (!sel || !sel.rangeCount) return;
+      if (!sel) return;
+
+      if (!hadRange && (!sel.rangeCount || !els.contentEditor.contains(sel.anchorNode))) {
+        const range = document.createRange();
+        range.selectNodeContents(els.contentEditor);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+
       const range = sel.getRangeAt(0);
       if (!els.contentEditor.contains(range.commonAncestorContainer)) return;
 
       if (!range.collapsed) {
-        const extracted = range.extractContents();
+        const workingRange = range.cloneRange();
+        const extracted = workingRange.extractContents();
+        clearConflictingInlineStyles(extracted, styleProp);
+
         const span = document.createElement('span');
         span.style[styleProp] = styleValue;
         span.appendChild(extracted);
-        range.insertNode(span);
+        workingRange.insertNode(span);
+
+        span.parentNode?.querySelectorAll('span').forEach(s => {
+          if (!s.textContent.replace(/\u200B/g, '').trim() && !s.querySelector('img,figure')) {
+            s.remove();
+          }
+        });
 
         const nextRange = document.createRange();
         nextRange.selectNodeContents(span);
@@ -1604,17 +1693,26 @@
         sel.addRange(nextRange);
         savedRange = nextRange.cloneRange();
       } else {
-        const span = document.createElement('span');
-        span.style[styleProp] = styleValue;
-        span.appendChild(document.createTextNode('\u200B'));
-        range.insertNode(span);
+        const parentSpan = range.startContainer.nodeType === Node.ELEMENT_NODE
+          ? range.startContainer.closest('span')
+          : range.startContainer.parentElement?.closest('span');
 
-        const caretRange = document.createRange();
-        caretRange.setStart(span.firstChild, 1);
-        caretRange.collapse(true);
-        sel.removeAllRanges();
-        sel.addRange(caretRange);
-        savedRange = caretRange.cloneRange();
+        if (parentSpan && els.contentEditor.contains(parentSpan) && parentSpan !== els.contentEditor) {
+          parentSpan.style[styleProp] = styleValue;
+          savedRange = range.cloneRange();
+        } else {
+          const span = document.createElement('span');
+          span.style[styleProp] = styleValue;
+          span.appendChild(document.createTextNode('\u200B'));
+          range.insertNode(span);
+
+          const caretRange = document.createRange();
+          caretRange.setStart(span.firstChild, 1);
+          caretRange.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(caretRange);
+          savedRange = caretRange.cloneRange();
+        }
       }
       updateWordCount();
     }
@@ -1666,6 +1764,83 @@
       document.execCommand('insertHTML', false, html);
       captureSelection();
       updateWordCount();
+    }
+
+    async function populateImageLibrary() {
+      if (!els.imageLibrarySelect || !window.db) return;
+      els.imageLibrarySelect.innerHTML = '<option value="">— Loading images… —</option>';
+      const { data, error } = await db.storage.from(BUCKET).list(FOLDER, {
+        limit: 100,
+        sortBy: { column: 'created_at', order: 'desc' }
+      });
+      if (error) {
+        els.imageLibrarySelect.innerHTML = '<option value="">Could not load library</option>';
+        return;
+      }
+      const files = (data || []).filter(x => x.name && x.name !== '.emptyFolderPlaceholder');
+      els.imageLibrarySelect.innerHTML = '<option value="">— Choose uploaded image —</option>' +
+        files.map(f => {
+          const { data: u } = db.storage.from(BUCKET).getPublicUrl(`${FOLDER}/${f.name}`);
+          const url = u?.publicUrl || '';
+          return `<option value="${escapeHTML(url)}">${escapeHTML(f.name)}</option>`;
+        }).join('');
+    }
+
+    async function toggleImagePanel(forceOpen = null) {
+      if (!els.imagePanel) return;
+      const shouldOpen = forceOpen === null ? els.imagePanel.classList.contains('hidden') : Boolean(forceOpen);
+      els.imagePanel.classList.toggle('hidden', !shouldOpen);
+      if (els.imageStatus) els.imageStatus.textContent = '';
+      if (shouldOpen) {
+        captureSelection();
+        await populateImageLibrary();
+      }
+    }
+
+    async function insertWideImage() {
+      const file = els.imageUpload?.files?.[0];
+      let url = (els.imageUrl?.value || '').trim() || (els.imageLibrarySelect?.value || '').trim();
+      const caption = (els.imageCaption?.value || '').trim();
+
+      if (file) {
+        if (!file.type || !file.type.startsWith('image/')) {
+          if (els.imageStatus) els.imageStatus.textContent = 'Choose a valid image file.';
+          return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+          if (els.imageStatus) els.imageStatus.textContent = 'Image must be 20 MB or smaller.';
+          return;
+        }
+        if (els.imageStatus) els.imageStatus.textContent = 'Uploading wide image...';
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+        const path = `${FOLDER}/chapter-${Date.now()}-${safeName}`;
+        const { error } = await db.storage.from(BUCKET).upload(path, file, {
+          contentType: file.type,
+          cacheControl: '31536000'
+        });
+        if (error) {
+          if (els.imageStatus) els.imageStatus.textContent = 'Upload failed: ' + error.message;
+          return;
+        }
+        const { data: u } = db.storage.from(BUCKET).getPublicUrl(path);
+        url = u?.publicUrl || '';
+      }
+
+      if (!url) {
+        if (els.imageStatus) els.imageStatus.textContent = 'Upload an image, pick one from the library, or enter a URL.';
+        return;
+      }
+
+      const figureHtml = caption
+        ? `<figure class="chapter-wide-media" contenteditable="false"><img src="${escapeHTML(url)}" alt="${escapeHTML(caption)}" class="chapter-wide-image"><figcaption>${escapeHTML(caption)}</figcaption></figure><p><br></p>`
+        : `<figure class="chapter-wide-media" contenteditable="false"><img src="${escapeHTML(url)}" alt="Chapter illustration" class="chapter-wide-image"></figure><p><br></p>`;
+
+      insertHtml(figureHtml);
+      if (els.imageUpload) els.imageUpload.value = '';
+      if (els.imageUrl) els.imageUrl.value = '';
+      if (els.imageCaption) els.imageCaption.value = '';
+      if (els.imageStatus) els.imageStatus.textContent = 'Wide image inserted.';
+      els.imagePanel?.classList.add('hidden');
     }
 
     async function populateBooks(selectedId = '') {
@@ -1769,6 +1944,7 @@
       els.form?.reset();
       if (els.contentEditor) els.contentEditor.innerHTML = '';
       els.emojiPicker?.classList.add('hidden');
+      els.imagePanel?.classList.add('hidden');
       els.editorPanel?.classList.add('hidden');
       syncDockVisibility();
     }
@@ -1847,7 +2023,16 @@
       if (emojiBtn) return insertHtml(emojiBtn.dataset.emoji);
       if (e.target.closest('#chapterToggleEmojiBtn, #chapterDockEmojiBtn')) els.emojiPicker?.classList.toggle('hidden');
       if (e.target.closest('#chapterSceneBreakBtn, #chapterDockSceneBreakBtn')) insertHtml('<p style="text-align:center;">✦ · ✦ · ✦</p><p><br></p>');
+      if (e.target.closest('#chapterInsertImageBtn, #chapterDockImageBtn')) toggleImagePanel();
+      if (e.target.closest('#chapterCloseImagePanelBtn')) els.imagePanel?.classList.add('hidden');
+      if (e.target.closest('#chapterConfirmInsertImageBtn')) insertWideImage();
       if (e.target.closest('#chapterDockJumpSaveBtn')) els.saveBar?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    els.imageLibrarySelect?.addEventListener('change', () => {
+      if (els.imageLibrarySelect.value && els.imageUrl) {
+        els.imageUrl.value = els.imageLibrarySelect.value;
+      }
     });
 
     els.topFont?.addEventListener('change', () => setFontFamily(els.topFont.value, true));
@@ -1899,6 +2084,7 @@
   })();
   </script>
 
+  
   <!-- =========================================================
        18. FRONT MATTER MANAGER JAVASCRIPT
        ========================================================= -->
