@@ -688,12 +688,12 @@
       </section>
 
       
-      <!-- =========================================================
+            <!-- =========================================================
            07. MEDIA HTML
            ========================================================= -->
       <section id="mediaPage" class="admin-page hidden">
         <h2>Media Library</h2>
-        <p class="muted">Review, upload, and manage images in the book-covers bucket without removing active website images.</p>
+        <p class="muted">Review, upload, and manage images in the book-covers bucket, and choose images for Top Picks, Featured Books, or Coming Soon.</p>
         <div class="panel">
           <div class="field-grid">
             <div>
@@ -719,8 +719,16 @@
           <div id="mediaMessage" class="message" aria-live="polite"></div>
         </div>
         <div id="mediaList" class="card-grid"></div>
+
+        <div class="panel" style="margin-top:20px;">
+          <h3>Homepage Spotlight Images (Top Picks, Featured Books &amp; Coming Soon)</h3>
+          <p class="hint">Pick an image URL from your Media Library (or paste a URL) for each homepage spotlight slot.</p>
+          <div id="mediaSpotlightMessage" class="message" aria-live="polite"></div>
+          <div id="mediaSpotlightGrid" class="card-grid"></div>
+        </div>
       </section>
 
+     
       <!-- =========================================================
            08. REVIEWS HTML
            ========================================================= -->
@@ -2296,7 +2304,7 @@
   </script>
 
 
-  <!-- =========================================================
+   <!-- =========================================================
        19. MEDIA MANAGER JAVASCRIPT
        ========================================================= -->
   <script>
@@ -2305,9 +2313,79 @@
 
     const BUCKET = 'book-covers';
     const FOLDER = 'covers';
+    const SPOTLIGHT_KEY = 'blessglow_homepage_spotlight_images';
+    const SPOTLIGHT_SLOTS = [
+      { key: 'top_picks', label: 'Top Picks' },
+      { key: 'featured_books', label: 'Featured Books' },
+      { key: 'coming_soon', label: 'Coming Soon' }
+    ];
+
     let files = [];
     let pendingFile = null;
     let pendingPreviewUrl = '';
+    let spotlightImages = {};
+
+    function loadSpotlightState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SPOTLIGHT_KEY) || '{}');
+        spotlightImages = raw && typeof raw === 'object' ? raw : {};
+      } catch (_) {
+        spotlightImages = {};
+      }
+    }
+
+    function saveSpotlightState() {
+      try {
+        localStorage.setItem(SPOTLIGHT_KEY, JSON.stringify(spotlightImages));
+      } catch (_) {}
+    }
+
+    function getFileUrl(fileName) {
+      const path = `${FOLDER}/${fileName}`;
+      const { data } = db.storage.from(BUCKET).getPublicUrl(path);
+      return data?.publicUrl || '';
+    }
+
+    function renderSpotlight() {
+      const grid = $('mediaSpotlightGrid');
+      if (!grid) return;
+
+      const mediaOptions = files.map(f => {
+        const url = getFileUrl(f.name);
+        return `<option value="${escapeHTML(url)}">${escapeHTML(f.name)}</option>`;
+      }).join('');
+
+      grid.innerHTML = SPOTLIGHT_SLOTS.map(slot => {
+        const currentUrl = spotlightImages[slot.key] || '';
+        return `
+          <article class="item-card" data-slot="${escapeHTML(slot.key)}">
+            <h3>${escapeHTML(slot.label)}</h3>
+            ${currentUrl
+              ? `<img src="${escapeHTML(currentUrl)}" alt="${escapeHTML(slot.label)}" style="width:100%;height:160px;object-fit:contain;background:#0d0d12;border-radius:8px;margin-bottom:8px;">`
+              : `<div class="empty" style="padding:18px;margin-bottom:8px;">No image chosen yet</div>`
+            }
+            <label for="spotlightSelect_${escapeHTML(slot.key)}">Choose from Media Library</label>
+            <select id="spotlightSelect_${escapeHTML(slot.key)}" data-spotlight-select="${escapeHTML(slot.key)}">
+              <option value="">— Select uploaded image —</option>
+              ${mediaOptions}
+            </select>
+            <label for="spotlightUrl_${escapeHTML(slot.key)}">Or Image URL</label>
+            <input type="url" id="spotlightUrl_${escapeHTML(slot.key)}" data-spotlight-url="${escapeHTML(slot.key)}" value="${escapeHTML(currentUrl)}" placeholder="https://...">
+            <div class="item-actions">
+              <button type="button" class="small primary" data-spotlight-save="${escapeHTML(slot.key)}">Save Image</button>
+              <button type="button" class="small danger" data-spotlight-clear="${escapeHTML(slot.key)}">Clear</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      SPOTLIGHT_SLOTS.forEach(slot => {
+        const sel = document.querySelector(`[data-spotlight-select="${slot.key}"]`);
+        if (sel && spotlightImages[slot.key]) {
+          sel.value = spotlightImages[slot.key];
+        }
+      });
+    }
 
     function clearReview() {
       pendingFile = null;
@@ -2358,9 +2436,7 @@
 
       list.innerHTML = shown.length
         ? shown.map(f => {
-            const path = `${FOLDER}/${f.name}`;
-            const { data } = db.storage.from(BUCKET).getPublicUrl(path);
-            const url = data?.publicUrl || '';
+            const url = getFileUrl(f.name);
             return `
               <article class="item-card">
                 <img src="${escapeHTML(url)}" alt="${escapeHTML(f.name)}" style="width:100%;height:170px;object-fit:contain;background:#0d0d12;border-radius:8px">
@@ -2368,15 +2444,21 @@
                 <p class="hint">${f.metadata?.size ? Math.round(f.metadata.size / 1024) + ' KB' : ''}</p>
                 <div class="item-actions">
                   <button type="button" class="small" data-copy="${escapeHTML(url)}">Copy URL</button>
+                  <button type="button" class="small" data-assign-slot="top_picks" data-url="${escapeHTML(url)}">Top Picks</button>
+                  <button type="button" class="small" data-assign-slot="featured_books" data-url="${escapeHTML(url)}">Featured</button>
+                  <button type="button" class="small" data-assign-slot="coming_soon" data-url="${escapeHTML(url)}">Coming Soon</button>
                   <button type="button" class="small danger" data-delete="${escapeHTML(f.name)}">Delete</button>
                 </div>
               </article>
             `;
           }).join('')
         : '<div class="empty">No matching images.</div>';
+
+      renderSpotlight();
     }
 
     async function load() {
+      loadSpotlightState();
       setMessage('mediaMessage', 'Loading media...');
       const { data, error } = await db.storage.from(BUCKET).list(FOLDER, {
         limit: 100,
@@ -2384,6 +2466,7 @@
       });
       if (error) {
         setMessage('mediaMessage', 'Could not load media: ' + error.message);
+        renderSpotlight();
         return;
       }
       files = (data || []).filter(x => x.name && x.name !== '.emptyFolderPlaceholder');
@@ -2432,6 +2515,8 @@
     $('mediaList')?.addEventListener('click', async e => {
       const c = e.target.closest('[data-copy]');
       const d = e.target.closest('[data-delete]');
+      const assignBtn = e.target.closest('[data-assign-slot]');
+
       if (c) {
         try {
           await navigator.clipboard.writeText(c.dataset.copy);
@@ -2439,6 +2524,15 @@
         } catch {
           setMessage('mediaMessage', 'URL: ' + c.dataset.copy);
         }
+      }
+      if (assignBtn) {
+        const slotKey = assignBtn.dataset.assignSlot;
+        const url = assignBtn.dataset.url || '';
+        spotlightImages[slotKey] = url;
+        saveSpotlightState();
+        renderSpotlight();
+        const label = SPOTLIGHT_SLOTS.find(s => s.key === slotKey)?.label || slotKey;
+        setMessage('mediaSpotlightMessage', `Assigned image to ${label}.`);
       }
       if (d) {
         if (!confirm('Delete this image from storage? Make sure no live book or page still uses it.')) return;
@@ -2451,13 +2545,46 @@
       }
     });
 
+    $('mediaSpotlightGrid')?.addEventListener('change', e => {
+      const sel = e.target.closest('[data-spotlight-select]');
+      if (!sel) return;
+      const key = sel.dataset.spotlightSelect;
+      const input = document.querySelector(`[data-spotlight-url="${key}"]`);
+      if (input && sel.value) input.value = sel.value;
+    });
+
+    $('mediaSpotlightGrid')?.addEventListener('click', e => {
+      const saveBtn = e.target.closest('[data-spotlight-save]');
+      const clearBtn = e.target.closest('[data-spotlight-clear]');
+
+      if (saveBtn) {
+        const key = saveBtn.dataset.spotlightSave;
+        const input = document.querySelector(`[data-spotlight-url="${key}"]`);
+        spotlightImages[key] = (input?.value || '').trim();
+        saveSpotlightState();
+        renderSpotlight();
+        const label = SPOTLIGHT_SLOTS.find(s => s.key === key)?.label || key;
+        setMessage('mediaSpotlightMessage', `Saved ${label} image.`);
+      }
+
+      if (clearBtn) {
+        const key = clearBtn.dataset.spotlightClear;
+        delete spotlightImages[key];
+        saveSpotlightState();
+        renderSpotlight();
+        const label = SPOTLIGHT_SLOTS.find(s => s.key === key)?.label || key;
+        setMessage('mediaSpotlightMessage', `Cleared ${label} image.`);
+      }
+    });
+
     $('refreshMedia')?.addEventListener('click', load);
     $('mediaSearch')?.addEventListener('input', render);
 
-    return { load };
+    return { load, getSpotlightImages: () => ({ ...spotlightImages }) };
   })();
   </script>
 
+  
   <!-- =========================================================
        20. REVIEWS MANAGER JAVASCRIPT
        ========================================================= -->
