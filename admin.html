@@ -147,15 +147,20 @@
     .chapter-editor-surface .chapter-wide-image {
       display: block; width: 100%; max-width: 100%; margin: 18px 0;
     }
+       .chapter-editor-surface figure.chapter-wide-media,
+    .chapter-editor-surface .chapter-wide-image {
+      display: block; width: 100%; max-width: 100%; margin: 18px 0;
+    }
     .chapter-editor-surface figure.chapter-wide-media img,
     .chapter-editor-surface img.chapter-wide-image {
-      display: block; width: 100%; max-width: 100%; height: auto; max-height: 520px;
-      object-fit: cover; border-radius: 12px; border: 1px solid rgba(212,175,55,0.35);
-      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      display: block; width: auto; max-width: 100%; height: auto; max-height: none;
+      margin: 0 auto; object-fit: contain; border-radius: 12px;
+      border: 1px solid rgba(212,175,55,0.35); box-shadow: 0 10px 28px rgba(0,0,0,0.45);
     }
     .chapter-editor-surface figure.chapter-wide-media figcaption {
       margin-top: 6px; font-size: 13px; text-align: center; color: var(--muted); font-style: italic;
     }
+
     .chapter-image-panel {
       margin: 10px 0 12px; padding: 14px; border-radius: 12px;
       background: rgba(14,12,19,0.92); border: 1px solid rgba(212,175,55,0.4);
@@ -1491,7 +1496,7 @@
   })();
   </script>
 
-   <!-- =========================================================
+    <!-- =========================================================
        17. CHAPTERS MANAGER JAVASCRIPT
        ========================================================= -->
   <script>
@@ -1654,66 +1659,36 @@
 
     function applyInlineStyleToSelection(styleProp, styleValue) {
       if (!els.contentEditor) return;
-      els.contentEditor.focus({ preventScroll: true });
       const hadRange = restoreSelection();
-
       const sel = window.getSelection();
-      if (!sel) return;
-
-      if (!hadRange && (!sel.rangeCount || !els.contentEditor.contains(sel.anchorNode))) {
-        const range = document.createRange();
-        range.selectNodeContents(els.contentEditor);
-        range.collapse(false);
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
+      if (!sel || !sel.rangeCount) return;
 
       const range = sel.getRangeAt(0);
-      if (!els.contentEditor.contains(range.commonAncestorContainer)) return;
+      if (!hadRange || !els.contentEditor.contains(range.commonAncestorContainer)) return;
 
-      if (!range.collapsed) {
-        const workingRange = range.cloneRange();
-        const extracted = workingRange.extractContents();
-        clearConflictingInlineStyles(extracted, styleProp);
+      // Only wrap/modify highlighted text; never silently select the whole editor.
+      if (range.collapsed) return;
 
-        const span = document.createElement('span');
-        span.style[styleProp] = styleValue;
-        span.appendChild(extracted);
-        workingRange.insertNode(span);
+      const workingRange = range.cloneRange();
+      const extracted = workingRange.extractContents();
+      clearConflictingInlineStyles(extracted, styleProp);
 
-        span.parentNode?.querySelectorAll('span').forEach(s => {
-          if (!s.textContent.replace(/\u200B/g, '').trim() && !s.querySelector('img,figure')) {
-            s.remove();
-          }
-        });
+      const span = document.createElement('span');
+      span.style[styleProp] = styleValue;
+      span.appendChild(extracted);
+      workingRange.insertNode(span);
 
-        const nextRange = document.createRange();
-        nextRange.selectNodeContents(span);
-        sel.removeAllRanges();
-        sel.addRange(nextRange);
-        savedRange = nextRange.cloneRange();
-      } else {
-        const parentSpan = range.startContainer.nodeType === Node.ELEMENT_NODE
-          ? range.startContainer.closest('span')
-          : range.startContainer.parentElement?.closest('span');
-
-        if (parentSpan && els.contentEditor.contains(parentSpan) && parentSpan !== els.contentEditor) {
-          parentSpan.style[styleProp] = styleValue;
-          savedRange = range.cloneRange();
-        } else {
-          const span = document.createElement('span');
-          span.style[styleProp] = styleValue;
-          span.appendChild(document.createTextNode('\u200B'));
-          range.insertNode(span);
-
-          const caretRange = document.createRange();
-          caretRange.setStart(span.firstChild, 1);
-          caretRange.collapse(true);
-          sel.removeAllRanges();
-          sel.addRange(caretRange);
-          savedRange = caretRange.cloneRange();
+      span.parentNode?.querySelectorAll('span').forEach(s => {
+        if (!s.textContent.replace(/\u200B/g, '').trim() && !s.querySelector('img,figure')) {
+          s.remove();
         }
-      }
+      });
+
+      const nextRange = document.createRange();
+      nextRange.selectNodeContents(span);
+      sel.removeAllRanges();
+      sel.addRange(nextRange);
+      savedRange = nextRange.cloneRange();
       updateWordCount();
     }
 
@@ -1737,6 +1712,60 @@
       if (applyToCurrent) {
         applyInlineStyleToSelection('fontSize', size);
       }
+    }
+
+    function insertCleanNewLine(isSoftBreak = false) {
+      if (!els.contentEditor) return;
+      restoreSelection();
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+
+      const cssFont = /\s/.test(currentFontFamily) ? `"${currentFontFamily}"` : currentFontFamily;
+      const stack = `${cssFont}, "Lora", Georgia, serif`;
+
+      if (isSoftBreak) {
+        const br = document.createElement('br');
+        const span = document.createElement('span');
+        span.style.fontFamily = stack;
+        span.style.fontSize = currentFontSize;
+        span.appendChild(document.createTextNode('\u200B'));
+        range.insertNode(span);
+        range.insertNode(br);
+
+        const next = document.createRange();
+        next.setStart(span.firstChild, 1);
+        next.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(next);
+        savedRange = next.cloneRange();
+        return;
+      }
+
+      // Start a fresh paragraph isolated from any prior line's inline spans.
+      const p = document.createElement('p');
+      p.style.fontFamily = stack;
+      p.style.fontSize = currentFontSize;
+      p.appendChild(document.createElement('br'));
+
+      const anchorBlock = range.startContainer.nodeType === Node.ELEMENT_NODE
+        ? range.startContainer.closest('p, div, figure, blockquote')
+        : range.startContainer.parentElement?.closest('p, div, figure, blockquote');
+
+      if (anchorBlock && els.contentEditor.contains(anchorBlock) && anchorBlock !== els.contentEditor) {
+        anchorBlock.insertAdjacentElement('afterend', p);
+      } else {
+        range.insertNode(p);
+      }
+
+      const next = document.createRange();
+      next.setStart(p, 0);
+      next.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(next);
+      savedRange = next.cloneRange();
     }
 
     function refreshStates() {
@@ -1811,7 +1840,7 @@
           if (els.imageStatus) els.imageStatus.textContent = 'Image must be 20 MB or smaller.';
           return;
         }
-        if (els.imageStatus) els.imageStatus.textContent = 'Uploading wide image...';
+        if (els.imageStatus) els.imageStatus.textContent = 'Uploading image...';
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
         const path = `${FOLDER}/chapter-${Date.now()}-${safeName}`;
         const { error } = await db.storage.from(BUCKET).upload(path, file, {
@@ -1839,7 +1868,7 @@
       if (els.imageUpload) els.imageUpload.value = '';
       if (els.imageUrl) els.imageUrl.value = '';
       if (els.imageCaption) els.imageCaption.value = '';
-      if (els.imageStatus) els.imageStatus.textContent = 'Wide image inserted.';
+      if (els.imageStatus) els.imageStatus.textContent = 'Image inserted.';
       els.imagePanel?.classList.add('hidden');
     }
 
@@ -2041,10 +2070,11 @@
     els.dockSize?.addEventListener('change', () => setFontSize(els.dockSize.value, true));
 
     els.contentEditor?.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && e.shiftKey) {
+      if (e.key === 'Enter') {
         e.preventDefault();
-        const cssFont = /\s/.test(currentFontFamily) ? `"${currentFontFamily}"` : currentFontFamily;
-        insertHtml(`<br><span style="font-family:${cssFont}, &quot;Lora&quot;, Georgia, serif;font-size:${currentFontSize};">&#8203;</span>`);
+        insertCleanNewLine(e.shiftKey);
+        updateWordCount();
+        return;
       }
       captureSelection();
     });
@@ -2084,6 +2114,7 @@
   })();
   </script>
 
+ 
   
   <!-- =========================================================
        18. FRONT MATTER MANAGER JAVASCRIPT
