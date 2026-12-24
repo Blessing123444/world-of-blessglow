@@ -1,15 +1,21 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0b0b">
-<title>Reading | World of BlessGlow</title>
+<meta name="theme-color" content="#08070b">
+<title>Reading | MYTHORIA</title>
 
 <link rel="stylesheet" href="style.css">
 
 <style>
+.site-header .brand,
+.site-footer .brand {
+  font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .reader {
   max-width: 950px;
   margin: 55px auto;
@@ -24,11 +30,13 @@
   max-height: 230px;
   object-fit: cover;
   margin-bottom: 20px;
+  border-radius: 10px;
 }
 .reader-status {
   color: #d8b56a;
   font-size: 13px;
   text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 .reader-controls {
   display: flex;
@@ -43,16 +51,25 @@
   color: #d8b56a;
   border: 1px solid #51432c;
   padding: 12px;
+  border-radius: 8px;
   cursor: pointer;
 }
 .chapter-content {
   background: #100e13;
   border: 1px solid #302817;
+  border-radius: 12px;
   padding: 35px;
-  line-height: 2;
-  white-space: pre-wrap;
+  line-height: 1.9;
   overflow-wrap: anywhere;
   min-height: 250px;
+}
+.chapter-content.is-plain-text {
+  white-space: pre-wrap;
+}
+.chapter-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
 }
 .reader-message {
   text-align: center;
@@ -79,11 +96,9 @@
 <body>
 
 <header class="site-header">
-  <a class="brand" href="index.html">
-    <span>World of</span> BlessGlow
-  </a>
+  <a class="brand" href="index.html"><span>MYTHORIA</span></a>
 
-  <button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+  <button class="menu-toggle" type="button" aria-label="Toggle navigation">☰</button>
 
   <nav class="nav">
     <a href="index.html">Home</a>
@@ -125,8 +140,8 @@
       </section>
 
       <div class="reader-buttons">
-        <button id="previousChapter">← Previous</button>
-        <button id="nextChapter">Next →</button>
+        <button type="button" id="previousChapter">← Previous</button>
+        <button type="button" id="nextChapter">Next →</button>
       </div>
 
     </div>
@@ -139,21 +154,19 @@
 
 </main>
 
-<footer>
+<footer class="site-footer">
   <div>
-    <a class="brand" href="index.html">
-      <span>World of</span> BlessGlow
-    </a>
-    <p>Stories. Worlds. Imagination.</p>
+    <a class="brand" href="index.html"><span>MYTHORIA</span></a>
+    <p>Beyond Stories. Into Worlds.</p>
   </div>
 
   <p class="copyright">
-    © 2026 World of BlessGlow. All rights reserved.
+    © 2026 MYTHORIA. All rights reserved.
   </p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
+<script src="script.js" defer></script>
 
 <script>
 const SUPABASE_URL = "https://zngagaolaiidgyxoldsh.supabase.co";
@@ -166,6 +179,7 @@ const db = window.supabase.createClient(
 
 const params = new URLSearchParams(location.search);
 const slug = params.get("book");
+const bookIdParam = params.get("book_id");
 
 const loading = document.getElementById("loading");
 const readerArea = document.getElementById("readerArea");
@@ -184,11 +198,18 @@ function updateChapter() {
   const chapter = chapters[currentIndex];
   if (!chapter) return;
 
+  const prefix = chapter.heading_emoji ? `${chapter.heading_emoji} ` : "";
   document.getElementById("chapterTitle").textContent =
-    chapter.title || `Chapter ${chapter.chapter_number}`;
+    chapter.title ? `${prefix}${chapter.title}` : `Chapter ${chapter.chapter_number}`;
 
-  document.getElementById("chapterContent").textContent =
-    chapter.content || "";
+  const contentEl = document.getElementById("chapterContent");
+  if (chapter.content_html) {
+    contentEl.classList.remove("is-plain-text");
+    contentEl.innerHTML = chapter.content_html;
+  } else {
+    contentEl.classList.add("is-plain-text");
+    contentEl.textContent = chapter.content || "";
+  }
 
   document.getElementById("chapterSelect").value = chapter.id;
 
@@ -204,17 +225,22 @@ function updateChapter() {
 }
 
 async function loadReader() {
-  if (!slug) {
+  if (!slug && !bookIdParam) {
     showError("No book was selected. Please return to the library.");
     return;
   }
 
   try {
-    const { data: book, error: bookError } = await db
+    let bookQuery = db
       .from("books")
       .select("*")
-      .eq("slug", slug)
-      .maybeSingle();
+      .is("deleted_at", null);
+
+    bookQuery = bookIdParam
+      ? bookQuery.eq("id", bookIdParam)
+      : bookQuery.eq("slug", slug);
+
+    const { data: book, error: bookError } = await bookQuery.maybeSingle();
 
     if (bookError) throw bookError;
 
@@ -226,6 +252,7 @@ async function loadReader() {
     loading.hidden = true;
     readerArea.hidden = false;
 
+    document.title = `${book.title || "Reading"} | MYTHORIA`;
     document.getElementById("bookTitle").textContent = book.title;
     document.getElementById("bookDescription").textContent =
       book.description || "";
@@ -235,9 +262,10 @@ async function loadReader() {
       status.replaceAll("_", " ");
 
     const cover = document.getElementById("bookCover");
+    const coverUrl = book.cover_url || book.cover_image_url;
 
-    if (book.cover_url) {
-      cover.src = book.cover_url;
+    if (coverUrl) {
+      cover.src = coverUrl;
       cover.alt = `Cover of ${book.title}`;
       cover.hidden = false;
     }
@@ -250,8 +278,9 @@ async function loadReader() {
 
     const { data, error } = await db
       .from("chapters")
-      .select("id,chapter_number,title,content")
+      .select("id,chapter_number,title,heading_emoji,content,content_html")
       .eq("book_id", book.id)
+      .is("deleted_at", null)
       .eq("publication_status", "published")
       .order("chapter_number", { ascending: true });
 
@@ -267,8 +296,9 @@ async function loadReader() {
     chapterArea.hidden = false;
 
     const select = document.getElementById("chapterSelect");
+    select.innerHTML = "";
 
-    chapters.forEach((chapter, index) => {
+    chapters.forEach(chapter => {
       const option = document.createElement("option");
       option.value = chapter.id;
       option.textContent =
@@ -294,7 +324,7 @@ async function loadReader() {
 
 document.getElementById("chapterSelect").addEventListener("change", event => {
   currentIndex = chapters.findIndex(
-    chapter => chapter.id === event.target.value
+    chapter => String(chapter.id) === String(event.target.value)
   );
   updateChapter();
 });
@@ -317,5 +347,4 @@ loadReader();
 </script>
 
 </body>
-      </html>
-      
+</html>
