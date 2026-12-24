@@ -1,4 +1,4 @@
-/* WORLD OF BLESSGLOW — MAIN STYLESHEET */
+/* MYTHORIA — MAIN STYLESHEET */
 
 :root {
   --bg: #08070b;
@@ -65,14 +65,16 @@ a {
 }
 
 .brand {
-  font: 1.35rem var(--serif);
+  font: 700 clamp(1.45rem, 2.2vw, 2.05rem)/1 var(--serif);
+  letter-spacing: .08em;
+  white-space: nowrap;
 }
 
 .brand span {
-  display: block;
+  display: inline;
   color: var(--gold);
-  font-size: .7rem;
-  letter-spacing: .2em;
+  font-size: 1em;
+  letter-spacing: .12em;
 }
 
 .nav {
@@ -147,9 +149,15 @@ a {
 
 .eyebrow {
   color: var(--gold);
-  font-size: .7rem;
+  font-size: .78rem;
   letter-spacing: .2em;
   text-transform: uppercase;
+}
+
+.hero-home .eyebrow {
+  font-size: clamp(.95rem, 1.5vw, 1.25rem);
+  letter-spacing: .22em;
+  font-weight: 600;
 }
 
 .hero-home h1,
@@ -341,12 +349,25 @@ h2 em {
   text-align: center;
   font-family: var(--serif);
   border-bottom: 1px solid var(--line);
+  background: #08070b !important;
+  background-image: none !important;
+}
+
+.featured-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 1;
+  filter: none;
 }
 
 .love-cover,
 .smile-cover,
 .library-cover {
-  background: #08070b;
+  background: #08070b !important;
+  background-image: none !important;
 }
 
 .cover-kicker,
@@ -657,7 +678,8 @@ h2 em {
 
 .book-card {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
+  grid-template-columns: 1fr;
+  align-content: start;
   gap: 20px;
 }
 
@@ -674,10 +696,22 @@ h2 em {
   border: 1px solid var(--line);
 }
 
+.book-cover-image {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #17131a;
+}
+
 .book-cover-image img {
   width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 1;
+  filter: none;
 }
 
 .product {
@@ -872,7 +906,7 @@ footer,
   }
 
   .brand {
-    font-size: 1.2rem;
+    font-size: 1.35rem;
   }
 
   .hero-home {
@@ -989,62 +1023,50 @@ footer,
   }
 }
 
-/* FEATURED BOOK COVERS — UNIFIED BLACK BACKGROUND */
+/* ADMIN COVER STAGE */
 
-.featured-cover,
-.featured-cover.love-cover,
-.featured-cover.smile-cover,
-.featured-cover.library-cover {
-  background: #08070b !important;
-  background-image: none !important;
+.cover-stage {
+  width: 170px;
+  height: 225px;
+  margin: 12px 0;
+  border: 1px dashed #806b36;
+  border-radius: 8px;
+  background: #090909;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
-/* KEEP ACTUAL BOOK COVER IMAGES FITTED NEATLY */
+#coverPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  color: #d4af37;
+  text-align: center;
+  padding: 12px;
+}
 
-.featured-cover img {
-  display: block;
+#coverPlaceholder span {
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+#coverPlaceholder small {
+  color: #aaa;
+  font-size: 11px;
+}
+
+#coverPreview {
+  display: none;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  }
-
-.cover-stage{
- width:170px;
- height:225px;
- margin:12px 0;
- border:1px dashed #806b36;
- border-radius:8px;
- background:#090909;
- display:flex;
- align-items:center;
- justify-content:center;
- overflow:hidden;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  margin: 0;
+  border-radius: 0;
 }
-#coverPlaceholder{
- display:flex;
- flex-direction:column;
- align-items:center;
- gap:9px;
- color:#d4af37;
- text-align:center;
- padding:12px;
-}
-#coverPlaceholder span{
- font-size:15px;
- font-weight:bold;
- letter-spacing:2px;
-}
-#coverPlaceholder small{
- color:#aaa;
- font-size:11px;
-}
-#coverPreview{
- display:none;
- width:100%;
- height:100%;
- max-width:none;
- max-height:none;
- object-fit:contain;
- margin:0;
- border-radius:0;
 }
