@@ -1,5 +1,4 @@
-
-/* WORLD OF BLESSGLOW — ADMIN CORE */
+/* MYTHORIA — ADMIN CORE */
 
 const SUPABASE_URL = "https://zngagaolaiidgyxoldsh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e0wd6fhM_Fr7gsKkKzT2RA_vAReV50F";
@@ -46,6 +45,83 @@ function makeButton(text, cls, fn) {
   button.type = "button";
   button.onclick = fn;
   return button;
+}
+
+/* BEYOND THE GENRES FLAG (works with or without a DB column) */
+
+const BEYOND_GENRE_SLUGS = new Set([
+  "the-queen-they-betrayed",
+  "when-justice-dies"
+]);
+
+function isBeyondGenreBook(book) {
+  if (!book) return false;
+  if (typeof book.is_beyond_genre === "boolean") return book.is_beyond_genre;
+  if (Array.isArray(book.tags)) return book.tags.includes("beyond_genres");
+  return BEYOND_GENRE_SLUGS.has(book.slug);
+}
+
+function readBeyondCheckbox() {
+  const box = $("bookBeyondGenre") || $("bookBeyondGenres");
+  return Boolean(box?.checked);
+}
+
+function setBeyondCheckbox(book) {
+  const box = $("bookBeyondGenre") || $("bookBeyondGenres");
+  if (box) box.checked = isBeyondGenreBook(book);
+}
+
+/* ANNOUNCEMENTS (Notifications tab — localStorage, no DB table required) */
+
+const ANNOUNCEMENT_STORAGE_KEY = "mythoria_announcement_v1";
+const DEFAULT_ANNOUNCEMENT = {
+  badge: "1-MONTH FREE READING",
+  title: "Free Reading Pass Coming Soon",
+  body: "Enjoy 1 month of free reading across eligible MYTHORIA stories on Home, Books, and Discover.",
+  ctaText: "Explore Books",
+  ctaHref: "books.html",
+  enabled: true
+};
+
+function getAnnouncementConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ANNOUNCEMENT_STORAGE_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      return { ...DEFAULT_ANNOUNCEMENT, ...saved };
+    }
+  } catch (_) {}
+  return { ...DEFAULT_ANNOUNCEMENT };
+}
+
+function loadAnnouncements() {
+  const ann = getAnnouncementConfig();
+  if ($("announcementBadge")) $("announcementBadge").value = ann.badge;
+  if ($("announcementTitle")) $("announcementTitle").value = ann.title;
+  if ($("announcementBody")) $("announcementBody").value = ann.body;
+  if ($("announcementCtaText")) $("announcementCtaText").value = ann.ctaText;
+  if ($("announcementCtaHref")) $("announcementCtaHref").value = ann.ctaHref;
+  if ($("announcementEnabled")) $("announcementEnabled").checked = ann.enabled !== false;
+}
+
+function saveAnnouncementFromForm() {
+  const next = {
+    badge: ($("announcementBadge")?.value || DEFAULT_ANNOUNCEMENT.badge).trim(),
+    title: ($("announcementTitle")?.value || DEFAULT_ANNOUNCEMENT.title).trim(),
+    body: ($("announcementBody")?.value || DEFAULT_ANNOUNCEMENT.body).trim(),
+    ctaText: ($("announcementCtaText")?.value || DEFAULT_ANNOUNCEMENT.ctaText).trim(),
+    ctaHref: ($("announcementCtaHref")?.value || DEFAULT_ANNOUNCEMENT.ctaHref).trim(),
+    enabled: $("announcementEnabled") ? Boolean($("announcementEnabled").checked) : true
+  };
+  localStorage.setItem(ANNOUNCEMENT_STORAGE_KEY, JSON.stringify(next));
+  window.MythoriaAnnouncements?.set?.(next);
+  message("Announcement saved for MYTHORIA.");
+}
+
+function clearAnnouncementOverride() {
+  localStorage.removeItem(ANNOUNCEMENT_STORAGE_KEY);
+  window.MythoriaAnnouncements?.reset?.();
+  loadAnnouncements();
+  message("Announcement reset to default 1-Month Free Reading pass.");
 }
 
 /* ADMIN NAVIGATION */
@@ -105,6 +181,10 @@ async function showAdminPage(page, button) {
   if (page === "frontmatter") {
     await loadFrontMatter();
   }
+
+  if (page === "notifications") {
+    loadAnnouncements();
+  }
 }
 
 document.querySelectorAll("nav button[data-page]").forEach(button => {
@@ -112,5 +192,8 @@ document.querySelectorAll("nav button[data-page]").forEach(button => {
     showAdminPage(button.dataset.page, button);
   });
 });
-    
-    
+
+$("saveAnnouncementBtn")?.addEventListener("click", saveAnnouncementFromForm);
+$("resetAnnouncementBtn")?.addEventListener("click", clearAnnouncementOverride);
+
+$("resetAnnouncementBtn")?.addEventListener("click", clearAnnouncementOverride);
