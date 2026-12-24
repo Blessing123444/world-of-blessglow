@@ -1,19 +1,101 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>World of BlessGlow | Stories. Worlds. Imagination.</title>
-<meta name="description" content="Discover original books, romance, fantasy, royal stories, vampire worlds, dark romance, mysteries and animations by Blessing Effiong.">
-<meta name="theme-color" content="#08070b">
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>MYTHORIA | Beyond Stories. Into Worlds.</title>
+
+    <meta name="description" content="Discover original books, captivating stories, fantasy worlds, animations and entertainment from MYTHORIA.">
+
+    <meta name="theme-color" content="#08070b">
+
+    <link rel="stylesheet" href="style.css">
+    <style>
+      .mythoria-cover-frame {
+        aspect-ratio: 3 / 4;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #100e16;
+      }
+      .mythoria-cover-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        display: block;
+        opacity: 1;
+        filter: none;
+      }
+      .book-status-badge {
+        display: inline-block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        color: #f0d878;
+        background: rgba(212, 175, 55, 0.12);
+        margin-bottom: 8px;
+      }
+      .collection-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0 20px;
+      }
+      .collection-pill {
+        padding: 7px 13px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.05);
+        color: #f5f3eb;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .collection-pill.is-active {
+        background: #d4af37;
+        color: #17130a;
+        border-color: #d4af37;
+        font-weight: 700;
+      }
+      .reader-modal.hidden { display: none; }
+      .reader-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: rgba(6, 5, 10, 0.86);
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+      .reader-modal-card {
+        width: min(820px, 100%);
+        max-height: 86vh;
+        overflow: auto;
+        background: #14121b;
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        border-radius: 14px;
+        padding: 22px;
+      }
+      .reader-modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+    </style>
 </head>
 
 <body>
 
 <header class="site-header">
-<a class="brand" href="index.html"><span>World of</span> BlessGlow</a>
+<a class="brand" href="index.html"><span>MYTHORIA</span></a>
 
 <button class="menu-toggle" type="button"
 aria-label="Open navigation menu"
@@ -40,7 +122,7 @@ aria-controls="main-navigation">☰</button>
 <div class="hero-shade"></div>
 
 <div class="hero-content">
-<p class="eyebrow">WELCOME TO WORLD OF BLESSGLOW</p>
+<p class="eyebrow">WELCOME TO MYTHORIA</p>
 
 <h1>Stories.<br><em>Worlds.</em><br>Imagination.</h1>
 
@@ -99,7 +181,7 @@ and mysteries.
 </div>
 </section>
 
-<!-- FEATURED BOOKS: NOW LOADED FROM SUPABASE -->
+<!-- FEATURED BOOKS: LOADED FROM SUPABASE -->
 <section class="section home-featured">
 
 <div class="section-heading">
@@ -111,6 +193,8 @@ and mysteries.
 
 <a class="text-link" href="books.html">View all books →</a>
 </div>
+
+<div id="collectionFilters" class="collection-filters" aria-label="Filter by collection"></div>
 
 <div class="featured-book-grid" id="featured-books">
 <p class="loading">Loading featured stories...</p>
@@ -218,35 +302,33 @@ creative adventures that refuse to fit into one genre.
 </div>
 </div>
 
-<div class="featured-book-grid beyond-book-grid">
+<div class="featured-book-grid beyond-book-grid" id="beyond-books">
 
-<article class="featured-book">
-<div class="featured-cover">
-<img src="queen-they-betrayed.png"
-alt="The Queen They Betrayed book cover"
-style="width:100%;height:100%;object-fit:cover;display:block;">
+<article class="featured-book" data-book-slug="the-queen-they-betrayed">
+<div class="featured-cover mythoria-cover-frame">
+<img src="queen-they-betrayed.png" alt="The Queen They Betrayed book cover">
 </div>
 
 <div class="featured-book-info">
+<span class="book-status-badge" data-status-for="the-queen-they-betrayed">Coming Soon</span>
 <p class="book-category">FANTASY • ROYALTY • BETRAYAL</p>
 <h3>The Queen They Betrayed</h3>
 <p>A world of power, betrayal and a queen whose story is far from over.</p>
-<span class="text-link">Coming Soon</span>
+<span class="text-link" data-cta-for="the-queen-they-betrayed">Coming Soon</span>
 </div>
 </article>
 
-<article class="featured-book">
-<div class="featured-cover">
-<img src="when-justice-dies.png"
-alt="When Justice Dies book cover"
-style="width:100%;height:100%;object-fit:cover;display:block;">
+<article class="featured-book" data-book-slug="when-justice-dies">
+<div class="featured-cover mythoria-cover-frame">
+<img src="when-justice-dies.png" alt="When Justice Dies book cover">
 </div>
 
 <div class="featured-book-info">
+<span class="book-status-badge" data-status-for="when-justice-dies">Coming Soon</span>
 <p class="book-category">THRILLER • SECRETS • REVENGE</p>
 <h3>When Justice Dies</h3>
 <p>When the truth is buried and justice fails, some secrets refuse to stay hidden.</p>
-<span class="text-link">Coming Soon</span>
+<span class="text-link" data-cta-for="when-justice-dies">Coming Soon</span>
 </div>
 </article>
 
@@ -308,13 +390,24 @@ A story is more than words on a page. It is a place you get to visit.
 
 </main>
 
+<!-- CHAPTER READER MODAL -->
+<div id="chapterReaderModal" class="reader-modal hidden" role="dialog" aria-modal="true" aria-labelledby="readerChapterTitle">
+  <div class="reader-modal-card">
+    <div class="reader-modal-head">
+      <h3 id="readerChapterTitle">Chapters</h3>
+      <button type="button" id="closeChapterReader" class="btn btn-outline">Close</button>
+    </div>
+    <div id="readerChapterBody" class="reader-modal-body"></div>
+  </div>
+</div>
+
 <!-- FOOTER -->
 <footer class="site-footer">
 
 <div class="footer-main">
 
 <div class="footer-brand">
-<a class="brand" href="index.html"><span>World of</span> BlessGlow</a>
+<a class="brand" href="index.html"><span>MYTHORIA</span></a>
 <p>Stories. Worlds. Imagination.</p>
 <p class="footer-tagline">Every story opens a door to somewhere new.</p>
 </div>
@@ -328,7 +421,7 @@ A story is more than words on a page. It is a place you get to visit.
 </div>
 
 <div class="footer-column">
-<h2>World of BlessGlow</h2>
+<h2>MYTHORIA</h2>
 <a href="about.html">About</a>
 <a href="find-me.html">Find Me</a>
 <a href="contact.html">Contact</a>
@@ -340,7 +433,7 @@ A story is more than words on a page. It is a place you get to visit.
 <p class="copyright">© 2026 Blessing Effiong. All rights reserved.</p>
 
 <p class="copyright-notice">
-All stories and other original works published on World of BlessGlow
+All stories and other original works published on MYTHORIA
 are protected by applicable copyright law. No part may be reproduced,
 republished, distributed or adapted without the author's prior written
 permission, except as permitted by applicable law.
@@ -349,8 +442,208 @@ permission, except as permitted by applicable law.
 
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.db = window.supabase.createClient(
+  'https://zngagaolaiidgyxoldsh.supabase.co',
+  'sb_publishable_e0wd6fhM_Fr7gsKkKzT2RA_vAReV50F'
+);
+</script>
+<script>
+window.MythoriaStorefront = (() => {
+  'use strict';
+
+  const COLLECTIONS = [
+    'Romance', 'Revenge and Comebacks', 'Fantasy and Magic',
+    'Young Adult and Coming of Age', 'Thriller and Suspense', 'Mystery and Secrets',
+    'Royal Stories', 'Werewolf and Shifters', 'Vampires and Immortals',
+    'Dark Romance', 'Drama and Scandals', 'Healing and Second Chances'
+  ];
+
+  const STATUS_LABELS = {
+    draft: 'Draft',
+    coming_soon: 'Coming Soon',
+    ongoing: 'Ongoing',
+    completed: 'Completed',
+    published: 'Published',
+    archived: 'Archived'
+  };
+
+  let allBooksCache = [];
+  let activeCollection = 'All';
+
+  const els = {
+    collectionBar: document.getElementById('collectionFilters'),
+    booksGrid: document.getElementById('featured-books'),
+    beyondGrid: document.getElementById('beyond-books'),
+    readerModal: document.getElementById('chapterReaderModal'),
+    readerTitle: document.getElementById('readerChapterTitle'),
+    readerBody: document.getElementById('readerChapterBody'),
+    readerClose: document.getElementById('closeChapterReader')
+  };
+
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+
+  const formatStatus = s => STATUS_LABELS[s] || (s || 'Coming Soon').replaceAll('_', ' ');
+
+  function syncBeyondCards() {
+    if (!els.beyondGrid || !allBooksCache.length) return;
+    els.beyondGrid.querySelectorAll('[data-book-slug]').forEach(card => {
+      const slug = card.dataset.bookSlug;
+      const match = allBooksCache.find(b => b.slug === slug);
+      if (!match) return;
+
+      const statusText = formatStatus(match.publication_status);
+      const badge = card.querySelector('[data-status-for]');
+      const cta = card.querySelector('[data-cta-for]');
+      const img = card.querySelector('img');
+      const coverUrl = match.cover_url || match.cover_image_url;
+
+      if (badge) badge.textContent = statusText;
+      if (img && coverUrl) img.src = coverUrl;
+
+      if (cta) {
+        if (match.publication_status === 'published' || match.publication_status === 'ongoing' || match.publication_status === 'completed') {
+          cta.outerHTML = `<button type="button" class="btn btn-gold" data-open-book="${esc(match.id)}">Read Chapters</button>`;
+        } else {
+          cta.textContent = statusText;
+        }
+      }
+    });
+  }
+
+  function renderCollections() {
+    if (!els.collectionBar) return;
+    els.collectionBar.innerHTML = ['All', ...COLLECTIONS].map(col =>
+      `<button type="button" class="collection-pill ${col === activeCollection ? 'is-active' : ''}" data-collection="${esc(col)}">${esc(col)}</button>`
+    ).join('');
+  }
+
+  function renderBooks() {
+    if (!els.booksGrid) return;
+    const visibleBooks = allBooksCache.filter(b =>
+      ['published', 'ongoing', 'completed', 'coming_soon'].includes(b.publication_status)
+    );
+    const filtered = activeCollection === 'All'
+      ? visibleBooks
+      : visibleBooks.filter(b => (b.main_genre || '').toLowerCase() === activeCollection.toLowerCase());
+
+    if (!filtered.length) {
+      els.booksGrid.innerHTML = '<p class="empty-state">No books in this collection yet.</p>';
+      return;
+    }
+
+    els.booksGrid.innerHTML = filtered.map(book => {
+      const title = esc(book.title || 'Untitled');
+      const genre = esc(book.main_genre || 'MYTHORIA');
+      const status = book.publication_status || 'coming_soon';
+      const statusLabel = esc(formatStatus(status));
+      const cover = esc(book.cover_url || book.cover_image_url || '');
+      const desc = esc(book.description || '');
+      const canRead = status === 'published' || status === 'ongoing' || status === 'completed';
+
+      return `
+        <article class="featured-book" data-book-id="${esc(book.id)}">
+          ${cover ? `<div class="featured-cover mythoria-cover-frame"><img src="${cover}" alt="${title}"></div>` : ''}
+          <div class="featured-book-info">
+            <span class="book-status-badge">${statusLabel}</span>
+            <p class="book-category">${genre}</p>
+            <h3>${title}</h3>
+            ${desc ? `<p>${desc}</p>` : ''}
+            <div class="book-actions">
+              ${canRead
+                ? `<button type="button" class="btn btn-gold" data-open-book="${esc(book.id)}">Read Chapters</button>`
+                : `<span class="text-link">${statusLabel}</span>`
+              }
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  async function loadBooks() {
+    if (!window.db) return;
+    const { data, error } = await db
+      .from('books')
+      .select('*')
+      .is('deleted_at', null)
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      if (els.booksGrid) els.booksGrid.innerHTML = `<p class="error-state">Could not load MYTHORIA catalog: ${esc(error.message)}</p>`;
+      return;
+    }
+
+    allBooksCache = data || [];
+    syncBeyondCards();
+    renderBooks();
+  }
+
+  async function openBookReader(bookId) {
+    if (!window.db || !bookId) return;
+    const book = allBooksCache.find(b => String(b.id) === String(bookId));
+    const { data: chapters, error } = await db
+      .from('chapters')
+      .select('*')
+      .eq('book_id', bookId)
+      .is('deleted_at', null)
+      .eq('publication_status', 'published')
+      .order('chapter_number', { ascending: true });
+
+    if (error) return alert('Could not load chapters: ' + error.message);
+
+    if (els.readerTitle) els.readerTitle.textContent = book?.title || 'Chapters';
+    if (els.readerBody) {
+      els.readerBody.innerHTML = (chapters && chapters.length)
+        ? chapters.map(ch => `
+            <section class="reader-chapter">
+              <h4>Ch. ${esc(ch.chapter_number)}: ${ch.heading_emoji ? esc(ch.heading_emoji) + ' ' : ''}${esc(ch.title)}</h4>
+              <div class="reader-chapter-content">${ch.content_html || ch.content || ''}</div>
+            </section>
+          `).join('<hr class="chapter-divider">')
+        : '<p>No published chapters available yet.</p>';
+    }
+    els.readerModal?.classList.remove('hidden');
+  }
+
+  function bindEvents() {
+    els.collectionBar?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-collection]');
+      if (!btn) return;
+      activeCollection = btn.dataset.collection;
+      renderCollections();
+      renderBooks();
+    });
+
+    const handleOpen = e => {
+      const btn = e.target.closest('[data-open-book]');
+      if (btn) openBookReader(btn.dataset.openBook);
+    };
+    els.booksGrid?.addEventListener('click', handleOpen);
+    els.beyondGrid?.addEventListener('click', handleOpen);
+
+    els.readerClose?.addEventListener('click', () => els.readerModal?.classList.add('hidden'));
+  }
+
+  async function init() {
+    bindEvents();
+    renderCollections();
+    await loadBooks();
+  }
+
+  return { init, loadBooks, openBookReader };
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  window.MythoriaStorefront?.init();
+});
+</script>
 <script src="script.js" defer></script>
 
 </body>
-                               </html>
-                                                                    
+</html>
+</html>
