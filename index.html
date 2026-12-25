@@ -577,8 +577,8 @@ window.MythoriaStorefront = (() => {
           <p class="book-category">${genre}</p>
           <h3>${title}</h3>
           ${desc ? `<p>${desc}</p>` : ''}
-                    <div class="book-actions">
-            ${cover ? `<button type="button" class="btn btn-cover-preview" data-inspect-book="${esc(book.id)}" aria-label="Preview cover for ${title}">Cover Preview</button>` : ''}
+                              <div class="book-actions">
+            ${cover ? `<button type="button" class="btn btn-cover-preview" data-inspect-book="${esc(book.id)}">Cover Preview</button>` : ''}
             ${canRead
               ? `<button type="button" class="btn btn-gold" data-open-book="${esc(book.id)}">Read Chapters</button>`
               : `<span class="text-link">${statusLabel}</span>`
@@ -588,6 +588,7 @@ window.MythoriaStorefront = (() => {
       </article>
     `;
   }
+
 
   function syncBeyondCards() {
     if (!els.beyondGrid || !allBooksCache.length) return;
