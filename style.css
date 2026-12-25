@@ -1117,4 +1117,22 @@ footer,
 .discover-card p {
   font-style: normal;
 }
+/* COVER PREVIEW BUTTON & MODAL BACKDROP */
+.btn-cover-preview {
+  appearance: none;
+  background: rgba(216, 181, 106, 0.12);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+}
+
+.btn-cover-preview:hover {
+  background: rgba(216, 181, 106, 0.24);
+  color: var(--cream);
+}
+
+#mythoriaCoverModalImg {
+  background: #08070b;
+  min-height: 260px;
+}
+
 }
