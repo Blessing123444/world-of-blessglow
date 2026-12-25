@@ -13,17 +13,20 @@
     <link rel="stylesheet" href="style.css">
     <style>
       .mythoria-cover-frame {
-        aspect-ratio: 3 / 4;
+        aspect-ratio: 2 / 3;
         width: 100%;
         overflow: hidden;
-        border-radius: 10px;
-        background: #100e16;
+        border-radius: 10px 10px 0 0;
+        background: #08070b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .mythoria-cover-frame img {
         width: 100%;
         height: 100%;
-        object-fit: cover;
-        object-position: center top;
+        object-fit: contain;
+        object-position: center;
         display: block;
         opacity: 1;
         filter: none;
@@ -42,11 +45,16 @@
       }
       .collection-filters {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        overflow-x: auto;
         gap: 8px;
         margin: 14px 0 20px;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
       }
       .collection-pill {
+        flex: 0 0 auto;
+        white-space: nowrap;
         padding: 7px 13px;
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.18);
@@ -89,6 +97,18 @@
         padding-bottom: 12px;
         margin-bottom: 16px;
       }
+      .book-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .empty-state,
+      .error-state,
+      .loading {
+        color: var(--muted);
+        font-style: normal;
+      }
     </style>
 </head>
 
@@ -124,7 +144,7 @@ aria-controls="main-navigation">☰</button>
 <div class="hero-content">
 <p class="eyebrow">WELCOME TO MYTHORIA</p>
 
-<h1>Beyond Stories.<br><em>Into worlds.</h1>
+<h1>Beyond Stories.<br><em>Into worlds.</em></h1>
 
 <p class="hero-slogan">Question everything. Imagine beyond.</p>
 
@@ -143,6 +163,9 @@ unforgettable worlds of love, mystery, magic and adventure.
 <a class="hero-discover" href="#discover">Begin your journey ↓</a>
 </div>
 </section>
+
+<!-- ANNOUNCEMENT SLOT (1-MONTH FREE READING) -->
+<div id="mythoriaAnnouncement"></div>
 
 <!-- WELCOME -->
 <section class="section intro" id="discover">
@@ -196,8 +219,12 @@ and mysteries.
 
 <div id="collectionFilters" class="collection-filters" aria-label="Filter by collection"></div>
 
+<div class="mythoria-shelf-wrap">
+<button type="button" class="shelf-arrow prev" data-shelf-target="featured-books" data-dir="-1" aria-label="Scroll featured books left">‹</button>
 <div class="featured-book-grid" id="featured-books">
 <p class="loading">Loading featured stories...</p>
+</div>
+<button type="button" class="shelf-arrow next" data-shelf-target="featured-books" data-dir="1" aria-label="Scroll featured books right">›</button>
 </div>
 
 </section>
@@ -215,7 +242,9 @@ and mysteries.
 <a class="text-link" href="discover.html">Explore all genres →</a>
 </div>
 
-<div class="genre-grid">
+<div class="mythoria-shelf-wrap">
+<button type="button" class="shelf-arrow prev" data-shelf-target="genre-shelf" data-dir="-1" aria-label="Scroll collections left">‹</button>
+<div class="genre-grid" id="genre-shelf">
 
 <a class="genre-card genre-romance" href="discover.html">
 <span class="genre-number">01</span>
@@ -281,6 +310,8 @@ and mysteries.
 </a>
 
 </div>
+<button type="button" class="shelf-arrow next" data-shelf-target="genre-shelf" data-dir="1" aria-label="Scroll collections right">›</button>
+</div>
 
 <div style="text-align:center;margin-top:35px;">
 <a class="btn btn-outline" href="discover.html">Explore All 12 Genres →</a>
@@ -302,6 +333,8 @@ creative adventures that refuse to fit into one genre.
 </div>
 </div>
 
+<div class="mythoria-shelf-wrap">
+<button type="button" class="shelf-arrow prev" data-shelf-target="beyond-books" data-dir="-1" aria-label="Scroll beyond the genres left">‹</button>
 <div class="featured-book-grid beyond-book-grid" id="beyond-books">
 
 <article class="featured-book" data-book-slug="the-queen-they-betrayed">
@@ -314,7 +347,9 @@ creative adventures that refuse to fit into one genre.
 <p class="book-category">FANTASY • ROYALTY • BETRAYAL</p>
 <h3>The Queen They Betrayed</h3>
 <p>A world of power, betrayal and a queen whose story is far from over.</p>
+<div class="book-actions">
 <span class="text-link" data-cta-for="the-queen-they-betrayed">Coming Soon</span>
+</div>
 </div>
 </article>
 
@@ -328,10 +363,14 @@ creative adventures that refuse to fit into one genre.
 <p class="book-category">THRILLER • SECRETS • REVENGE</p>
 <h3>When Justice Dies</h3>
 <p>When the truth is buried and justice fails, some secrets refuse to stay hidden.</p>
+<div class="book-actions">
 <span class="text-link" data-cta-for="when-justice-dies">Coming Soon</span>
+</div>
 </div>
 </article>
 
+</div>
+<button type="button" class="shelf-arrow next" data-shelf-target="beyond-books" data-dir="1" aria-label="Scroll beyond the genres right">›</button>
 </div>
 </section>
 
@@ -401,6 +440,20 @@ A story is more than words on a page. It is a place you get to visit.
   </div>
 </div>
 
+<!-- COVER LIGHTBOX MODAL -->
+<div id="mythoriaCoverModal" class="reader-modal hidden" role="dialog" aria-modal="true" aria-label="Book cover preview">
+  <div class="reader-modal-card" style="max-width:520px;text-align:center;">
+    <div class="reader-modal-head">
+      <h3>Cover Preview</h3>
+      <button type="button" id="closeCoverModal" class="btn btn-outline">Close</button>
+    </div>
+    <img id="mythoriaCoverModalImg" alt="Book cover preview" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#08070b;">
+    <div class="book-actions" style="justify-content:center;">
+      <button type="button" id="coverModalReadBtn" class="btn btn-gold hidden">Read Chapters</button>
+    </div>
+  </div>
+</div>
+
 <!-- FOOTER -->
 <footer class="site-footer">
 
@@ -460,6 +513,11 @@ window.MythoriaStorefront = (() => {
     'Dark Romance', 'Drama and Scandals', 'Healing and Second Chances'
   ];
 
+  const BEYOND_SLUGS = new Set([
+    'the-queen-they-betrayed',
+    'when-justice-dies'
+  ]);
+
   const STATUS_LABELS = {
     draft: 'Draft',
     coming_soon: 'Coming Soon',
@@ -479,7 +537,11 @@ window.MythoriaStorefront = (() => {
     readerModal: document.getElementById('chapterReaderModal'),
     readerTitle: document.getElementById('readerChapterTitle'),
     readerBody: document.getElementById('readerChapterBody'),
-    readerClose: document.getElementById('closeChapterReader')
+    readerClose: document.getElementById('closeChapterReader'),
+    coverModal: document.getElementById('mythoriaCoverModal'),
+    coverModalImg: document.getElementById('mythoriaCoverModalImg'),
+    coverModalReadBtn: document.getElementById('coverModalReadBtn'),
+    coverModalClose: document.getElementById('closeCoverModal')
   };
 
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
@@ -488,8 +550,54 @@ window.MythoriaStorefront = (() => {
 
   const formatStatus = s => STATUS_LABELS[s] || (s || 'Coming Soon').replaceAll('_', ' ');
 
+  const isVisibleBook = b => ['published', 'ongoing', 'completed', 'coming_soon'].includes(b.publication_status);
+
+  const isFeaturedBook = b => Boolean(b.is_featured ?? b.featured ?? b.homepage_featured);
+
+  const isBeyondGenreBook = b => {
+    if (typeof b.is_beyond_genre === 'boolean') return b.is_beyond_genre;
+    if (Array.isArray(b.tags)) return b.tags.includes('beyond_genres');
+    return BEYOND_SLUGS.has(b.slug);
+  };
+
+  function buildBookCard(book) {
+    const title = esc(book.title || 'Untitled');
+    const genre = esc(book.main_genre || 'MYTHORIA');
+    const status = book.publication_status || 'coming_soon';
+    const statusLabel = esc(formatStatus(status));
+    const cover = esc(book.cover_url || book.cover_image_url || '');
+    const desc = esc(book.description || '');
+    const canRead = ['published', 'ongoing', 'completed'].includes(status);
+
+    return `
+      <article class="featured-book" data-book-id="${esc(book.id)}" data-book-slug="${esc(book.slug || '')}">
+        ${cover ? `<div class="featured-cover mythoria-cover-frame"><img src="${cover}" alt="${title}"></div>` : ''}
+        <div class="featured-book-info">
+          <span class="book-status-badge">${statusLabel}</span>
+          <p class="book-category">${genre}</p>
+          <h3>${title}</h3>
+          ${desc ? `<p>${desc}</p>` : ''}
+          <div class="book-actions">
+            ${cover ? `<button type="button" class="btn btn-outline" data-inspect-book="${esc(book.id)}">Inspect Cover</button>` : ''}
+            ${canRead
+              ? `<button type="button" class="btn btn-gold" data-open-book="${esc(book.id)}">Read Chapters</button>`
+              : `<span class="text-link">${statusLabel}</span>`
+            }
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
   function syncBeyondCards() {
     if (!els.beyondGrid || !allBooksCache.length) return;
+
+    const flagged = allBooksCache.filter(b => isVisibleBook(b) && isBeyondGenreBook(b));
+    if (flagged.length) {
+      els.beyondGrid.innerHTML = flagged.map(buildBookCard).join('');
+      return;
+    }
+
     els.beyondGrid.querySelectorAll('[data-book-slug]').forEach(card => {
       const slug = card.dataset.bookSlug;
       const match = allBooksCache.find(b => b.slug === slug);
@@ -505,7 +613,7 @@ window.MythoriaStorefront = (() => {
       if (img && coverUrl) img.src = coverUrl;
 
       if (cta) {
-        if (match.publication_status === 'published' || match.publication_status === 'ongoing' || match.publication_status === 'completed') {
+        if (['published', 'ongoing', 'completed'].includes(match.publication_status)) {
           cta.outerHTML = `<button type="button" class="btn btn-gold" data-open-book="${esc(match.id)}">Read Chapters</button>`;
         } else {
           cta.textContent = statusText;
@@ -523,45 +631,17 @@ window.MythoriaStorefront = (() => {
 
   function renderBooks() {
     if (!els.booksGrid) return;
-    const visibleBooks = allBooksCache.filter(b =>
-      ['published', 'ongoing', 'completed', 'coming_soon'].includes(b.publication_status)
-    );
+    const featured = allBooksCache.filter(b => isVisibleBook(b) && isFeaturedBook(b));
     const filtered = activeCollection === 'All'
-      ? visibleBooks
-      : visibleBooks.filter(b => (b.main_genre || '').toLowerCase() === activeCollection.toLowerCase());
+      ? featured
+      : featured.filter(b => (b.main_genre || '').toLowerCase() === activeCollection.toLowerCase());
 
     if (!filtered.length) {
-      els.booksGrid.innerHTML = '<p class="empty-state">No books in this collection yet.</p>';
+      els.booksGrid.innerHTML = '<p class="empty-state">No featured books selected in this collection yet.</p>';
       return;
     }
 
-    els.booksGrid.innerHTML = filtered.map(book => {
-      const title = esc(book.title || 'Untitled');
-      const genre = esc(book.main_genre || 'MYTHORIA');
-      const status = book.publication_status || 'coming_soon';
-      const statusLabel = esc(formatStatus(status));
-      const cover = esc(book.cover_url || book.cover_image_url || '');
-      const desc = esc(book.description || '');
-      const canRead = status === 'published' || status === 'ongoing' || status === 'completed';
-
-      return `
-        <article class="featured-book" data-book-id="${esc(book.id)}">
-          ${cover ? `<div class="featured-cover mythoria-cover-frame"><img src="${cover}" alt="${title}"></div>` : ''}
-          <div class="featured-book-info">
-            <span class="book-status-badge">${statusLabel}</span>
-            <p class="book-category">${genre}</p>
-            <h3>${title}</h3>
-            ${desc ? `<p>${desc}</p>` : ''}
-            <div class="book-actions">
-              ${canRead
-                ? `<button type="button" class="btn btn-gold" data-open-book="${esc(book.id)}">Read Chapters</button>`
-                : `<span class="text-link">${statusLabel}</span>`
-              }
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
+    els.booksGrid.innerHTML = filtered.map(buildBookCard).join('');
   }
 
   async function loadBooks() {
@@ -581,6 +661,24 @@ window.MythoriaStorefront = (() => {
     allBooksCache = data || [];
     syncBeyondCards();
     renderBooks();
+  }
+
+  function openCoverLightbox(bookId, fallbackCard) {
+    if (!els.coverModal || !els.coverModalImg) return;
+    const book = allBooksCache.find(b => String(b.id) === String(bookId));
+    const imgEl = fallbackCard?.querySelector('img');
+    const src = book?.cover_url || book?.cover_image_url || imgEl?.currentSrc || imgEl?.src || '';
+    if (!src) return;
+
+    els.coverModalImg.src = src;
+    els.coverModalImg.alt = book?.title || imgEl?.alt || 'Book cover preview';
+
+    const canRead = book && ['published', 'ongoing', 'completed'].includes(book.publication_status);
+    if (els.coverModalReadBtn) {
+      els.coverModalReadBtn.classList.toggle('hidden', !canRead);
+      els.coverModalReadBtn.dataset.bookId = canRead ? String(book.id) : '';
+    }
+    els.coverModal.classList.remove('hidden');
   }
 
   async function openBookReader(bookId) {
@@ -610,6 +708,17 @@ window.MythoriaStorefront = (() => {
     els.readerModal?.classList.remove('hidden');
   }
 
+  function bindShelfArrows() {
+    document.querySelectorAll('.shelf-arrow[data-shelf-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const shelf = document.getElementById(btn.dataset.shelfTarget);
+        if (!shelf) return;
+        const dir = Number(btn.dataset.dir) || 1;
+        shelf.scrollBy({ left: dir * Math.max(280, shelf.clientWidth * 0.8), behavior: 'smooth' });
+      });
+    });
+  }
+
   function bindEvents() {
     els.collectionBar?.addEventListener('click', e => {
       const btn = e.target.closest('[data-collection]');
@@ -619,14 +728,36 @@ window.MythoriaStorefront = (() => {
       renderBooks();
     });
 
-    const handleOpen = e => {
-      const btn = e.target.closest('[data-open-book]');
-      if (btn) openBookReader(btn.dataset.openBook);
+    const handleCardAction = e => {
+      const openBtn = e.target.closest('[data-open-book]');
+      if (openBtn) {
+        openBookReader(openBtn.dataset.openBook);
+        return;
+      }
+      const inspectBtn = e.target.closest('[data-inspect-book]');
+      if (inspectBtn) {
+        openCoverLightbox(inspectBtn.dataset.inspectBook, inspectBtn.closest('.featured-book'));
+      }
     };
-    els.booksGrid?.addEventListener('click', handleOpen);
-    els.beyondGrid?.addEventListener('click', handleOpen);
+    els.booksGrid?.addEventListener('click', handleCardAction);
+    els.beyondGrid?.addEventListener('click', handleCardAction);
 
     els.readerClose?.addEventListener('click', () => els.readerModal?.classList.add('hidden'));
+    els.readerModal?.addEventListener('click', e => {
+      if (e.target === els.readerModal) els.readerModal.classList.add('hidden');
+    });
+
+    els.coverModalClose?.addEventListener('click', () => els.coverModal?.classList.add('hidden'));
+    els.coverModal?.addEventListener('click', e => {
+      if (e.target === els.coverModal) els.coverModal.classList.add('hidden');
+    });
+    els.coverModalReadBtn?.addEventListener('click', () => {
+      const id = els.coverModalReadBtn.dataset.bookId;
+      els.coverModal?.classList.add('hidden');
+      if (id) openBookReader(id);
+    });
+
+    bindShelfArrows();
   }
 
   async function init() {
@@ -642,6 +773,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.MythoriaStorefront?.init();
 });
 </script>
+<script src="mythoria-announcements.js" defer></script>
 <script src="script.js" defer></script>
 
 </body>
