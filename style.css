@@ -1069,4 +1069,103 @@ footer,
   margin: 0;
   border-radius: 0;
 }
+/* MYTHORIA — Horizontal Swipeable Shelves */
+.mythoria-shelf-wrap {
+  position: relative;
+}
+
+.featured-book-grid,
+.beyond-book-grid,
+.genre-grid,
+.collection-filters {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  padding: 6px 4px 18px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(216, 181, 106, 0.45) transparent;
+}
+
+/* Subtle gold scrollbar on desktop */
+.featured-book-grid::-webkit-scrollbar,
+.beyond-book-grid::-webkit-scrollbar,
+.genre-grid::-webkit-scrollbar,
+.collection-filters::-webkit-scrollbar {
+  height: 6px;
+}
+.featured-book-grid::-webkit-scrollbar-thumb,
+.beyond-book-grid::-webkit-scrollbar-thumb,
+.genre-grid::-webkit-scrollbar-thumb,
+.collection-filters::-webkit-scrollbar-thumb {
+  background: rgba(216, 181, 106, 0.45);
+  border-radius: 999px;
+}
+.featured-book-grid::-webkit-scrollbar-track,
+.beyond-book-grid::-webkit-scrollbar-track,
+.genre-grid::-webkit-scrollbar-track,
+.collection-filters::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Card widths so the next card peeks in from the right */
+.featured-book-grid > .featured-book {
+  flex: 0 0 clamp(240px, 72vw, 290px);
+  scroll-snap-align: start;
+}
+
+.beyond-book-grid > .featured-book {
+  flex: 0 0 clamp(260px, 78vw, 340px);
+  scroll-snap-align: start;
+}
+
+.genre-grid > .genre-card {
+  flex: 0 0 clamp(220px, 68vw, 280px);
+  scroll-snap-align: start;
+}
+
+.collection-filters > .collection-pill {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+/* Desktop scroll arrows (hidden on touch/small phones) */
+.shelf-arrow {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 181, 106, 0.55);
+  background: rgba(8, 7, 11, 0.88);
+  color: #d8b56a;
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s, transform 0.2s;
+}
+.shelf-arrow:hover {
+  background: #d8b56a;
+  color: #08070b;
+}
+.shelf-arrow.prev { left: -12px; }
+.shelf-arrow.next { right: -12px; }
+
+@media (max-width: 768px) {
+  .shelf-arrow {
+    display: none;
+  }
+}
+
+
 }
