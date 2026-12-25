@@ -125,10 +125,19 @@ function createFeaturedCard(book) {
 }
 
 /* FEATURED BOOKS */
-
+function featuredContainer() {
+  if (window.MythoriaStorefront) {
+    return document.querySelector(
+      "#featuredBooks,.featured-books,.featured-books-grid,[data-featured-books]"
+    );
+  }
+  return document.querySelector(
+    "#featured-books,#featuredBooks,.featured-books,.featured-books-grid,[data-featured-books]"
+  );
+}
 function loadFeaturedBooks() {
   const container = featuredContainer();
-  if(!container) return;
+  if (!container || container.dataset.storefrontManaged === "true") return;
 
   const featured = allBooks.filter(book => book.is_featured === true);
 
@@ -136,6 +145,8 @@ function loadFeaturedBooks() {
     ? featured.map(createFeaturedCard).join("")
     : `<p class="books-empty">Featured stories will appear here soon.</p>`;
 }
+
+
 
 /* LIBRARY */
 
