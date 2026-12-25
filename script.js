@@ -239,30 +239,37 @@ function initializeLibraryFilters() {
 }
 
 /* LOAD WEBSITE BOOKS */
-
 async function initializeBooks() {
+  if (
+    window.MythoriaStorefront ||
+    document.getElementById("featured-books")?.dataset.storefrontManaged === "true"
+  ) {
+    return;
+  }
+
   const featured = featuredContainer();
   const library = libraryContainer();
 
-  if(!featured && !library) return;
+  if (!featured && !library) return;
 
-  if(featured) featured.innerHTML = `<p>Loading featured stories...</p>`;
-  if(library) library.innerHTML = `<p>Loading the library...</p>`;
+  if (featured) featured.innerHTML = `<p>Loading featured stories...</p>`;
+  if (library) library.innerHTML = `<p>Loading the library...</p>`;
 
   try {
     allBooks = await fetchBooks();
     loadFeaturedBooks();
     loadLibraryBooks();
 
-    document.dispatchEvent(new CustomEvent("blessglow:books-loaded",{
-      detail:{books:allBooks}
+    document.dispatchEvent(new CustomEvent("blessglow:books-loaded", {
+      detail: { books: allBooks }
     }));
-  } catch(error) {
-    console.error("Book loading error:",error);
-    if(featured) featured.innerHTML = `<p>Featured books could not be loaded.</p>`;
-    if(library) library.innerHTML = `<p>Unable to load books. Please try again later.</p>`;
+  } catch (error) {
+    console.error("Book loading error:", error);
+    if (featured) featured.innerHTML = `<p>Featured books could not be loaded.</p>`;
+    if (library) library.innerHTML = `<p>Unable to load books. Please try again later.</p>`;
   }
 }
+
 
 /* MOBILE NAVIGATION */
 
