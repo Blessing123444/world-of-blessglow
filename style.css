@@ -319,12 +319,6 @@ h2 em {
 
 /* FEATURED HOMEPAGE BOOKS */
 
-.featured-book-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-
 .featured-book {
   min-width: 0;
   overflow: hidden;
@@ -338,9 +332,15 @@ h2 em {
   border-color: var(--line);
 }
 
-.featured-cover {
-  min-height: 340px;
-  padding: 25px;
+.featured-cover,
+.beyond-book-grid .featured-cover,
+.love-cover,
+.smile-cover,
+.library-cover {
+  padding: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: 2 / 3;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -351,23 +351,17 @@ h2 em {
   border-bottom: 1px solid var(--line);
   background: #08070b !important;
   background-image: none !important;
+  overflow: hidden;
 }
 
 .featured-cover img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  object-fit: contain !important;
+  object-position: center !important;
   opacity: 1;
   filter: none;
-}
-
-.love-cover,
-.smile-cover,
-.library-cover {
-  background: #08070b !important;
-  background-image: none !important;
 }
 
 .cover-kicker,
@@ -410,13 +404,7 @@ h2 em {
   color: var(--muted);
 }
 
-/* SEVEN GENRE COLLECTIONS */
-
-.genre-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
+/* GENRE COLLECTIONS */
 
 .genre-card {
   position: relative;
@@ -466,33 +454,13 @@ h2 em {
   transform: scale(1.05);
 }
 
-.genre-romance::before {
-  background-image: url("romance-collection.png");
-}
-
-.genre-fantasy::before {
-  background-image: url("fantasy-collection.png");
-}
-
-.genre-werewolf::before {
-  background-image: url("werewolf-collection.png");
-}
-
-.genre-royal::before {
-  background-image: url("royal-collection.png");
-}
-
-.genre-revenge::before {
-  background-image: url("revenge-collection.png");
-}
-
-.genre-vampire::before {
-  background-image: url("vampire-collection.png");
-}
-
-.genre-dark-romance::before {
-  background-image: url("dark-romance-collection.png");
-}
+.genre-romance::before { background-image: url("romance-collection.png"); }
+.genre-fantasy::before { background-image: url("fantasy-collection.png"); }
+.genre-werewolf::before { background-image: url("werewolf-collection.png"); }
+.genre-royal::before { background-image: url("royal-collection.png"); }
+.genre-revenge::before { background-image: url("revenge-collection.png"); }
+.genre-vampire::before { background-image: url("vampire-collection.png"); }
+.genre-dark-romance::before { background-image: url("dark-romance-collection.png"); }
 
 .genre-number {
   align-self: flex-end;
@@ -542,19 +510,12 @@ h2 em {
 }
 
 .beyond-book-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
   width: min(1120px, 100%);
   margin: auto;
 }
 
 .beyond-book-grid .featured-book {
   min-width: 0;
-}
-
-.beyond-book-grid .featured-cover {
-  min-height: 420px;
 }
 
 .beyond-book-grid .featured-book-info {
@@ -697,19 +658,21 @@ h2 em {
 }
 
 .book-cover-image {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 2 / 3;
   width: 100%;
   overflow: hidden;
   border-radius: 10px;
-  background: #17131a;
+  background: #08070b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .book-cover-image img {
   width: 100%;
   height: 100%;
-  aspect-ratio: auto;
-  object-fit: cover;
-  object-position: center top;
+  object-fit: contain !important;
+  object-position: center !important;
   opacity: 1;
   filter: none;
 }
@@ -844,6 +807,100 @@ footer,
   font-size: .75rem;
 }
 
+/* MYTHORIA — Horizontal Swipeable Shelves */
+
+.mythoria-shelf-wrap {
+  position: relative;
+}
+
+.featured-book-grid,
+.beyond-book-grid,
+.genre-grid,
+.collection-filters {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  padding: 6px 4px 18px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(216, 181, 106, .45) transparent;
+}
+
+.featured-book-grid::-webkit-scrollbar,
+.beyond-book-grid::-webkit-scrollbar,
+.genre-grid::-webkit-scrollbar,
+.collection-filters::-webkit-scrollbar {
+  height: 6px;
+}
+
+.featured-book-grid::-webkit-scrollbar-thumb,
+.beyond-book-grid::-webkit-scrollbar-thumb,
+.genre-grid::-webkit-scrollbar-thumb,
+.collection-filters::-webkit-scrollbar-thumb {
+  background: rgba(216, 181, 106, .45);
+  border-radius: 999px;
+}
+
+.featured-book-grid::-webkit-scrollbar-track,
+.beyond-book-grid::-webkit-scrollbar-track,
+.genre-grid::-webkit-scrollbar-track,
+.collection-filters::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, .04);
+}
+
+.featured-book-grid > .featured-book {
+  flex: 0 0 clamp(240px, 72vw, 290px);
+  scroll-snap-align: start;
+}
+
+.beyond-book-grid > .featured-book {
+  flex: 0 0 clamp(260px, 78vw, 340px);
+  scroll-snap-align: start;
+}
+
+.genre-grid > .genre-card {
+  flex: 0 0 clamp(220px, 68vw, 280px);
+  scroll-snap-align: start;
+}
+
+.collection-filters > .collection-pill {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+.shelf-arrow {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 181, 106, .55);
+  background: rgba(8, 7, 11, .88);
+  color: #d8b56a;
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(8px);
+  transition: background .2s, transform .2s;
+}
+
+.shelf-arrow:hover {
+  background: #d8b56a;
+  color: #08070b;
+}
+
+.shelf-arrow.prev { left: -12px; }
+.shelf-arrow.next { right: -12px; }
+
 /* TABLET */
 
 @media (max-width: 850px) {
@@ -869,18 +926,12 @@ footer,
     display: flex;
   }
 
-  .featured-book-grid,
-  .genre-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .feature-grid,
   .video-grid,
-  .social-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .discover-grid {
+  .social-grid,
+  .discover-grid,
+  .about-layout,
+  .contact-layout {
     grid-template-columns: 1fr;
   }
 
@@ -888,13 +939,14 @@ footer,
     min-height: 180px;
   }
 
-  .about-layout,
-  .contact-layout {
-    grid-template-columns: 1fr;
-  }
-
   .footer-main {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .shelf-arrow {
+    display: none;
   }
 }
 
@@ -958,19 +1010,11 @@ footer,
     gap: 10px;
   }
 
-  .featured-book-grid,
-  .genre-grid,
   .book-grid,
   .shop-grid,
   .footer-main {
     grid-template-columns: 1fr;
   }
-
-  .featured-cover {
-    min-height: 300px;
-  }
-
-  /* BEYOND THE GENRES ON PHONES */
 
   .beyond-section {
     padding: 50px 5%;
@@ -978,15 +1022,6 @@ footer,
 
   .beyond-section .section-heading {
     margin-bottom: 25px;
-  }
-
-  .beyond-book-grid {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-
-  .beyond-book-grid .featured-cover {
-    min-height: 320px;
   }
 
   .beyond-book-grid .featured-book-info {
@@ -1069,103 +1104,17 @@ footer,
   margin: 0;
   border-radius: 0;
 }
-/* MYTHORIA — Horizontal Swipeable Shelves */
-.mythoria-shelf-wrap {
-  position: relative;
-}
 
-.featured-book-grid,
-.beyond-book-grid,
-.genre-grid,
-.collection-filters {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  gap: 18px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 4px;
-  padding: 6px 4px 18px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(216, 181, 106, 0.45) transparent;
-}
+/* UPRIGHT HOME COPY RESET */
 
-/* Subtle gold scrollbar on desktop */
-.featured-book-grid::-webkit-scrollbar,
-.beyond-book-grid::-webkit-scrollbar,
-.genre-grid::-webkit-scrollbar,
-.collection-filters::-webkit-scrollbar {
-  height: 6px;
+.hero-home h1,
+.hero-home h1 em,
+.section h2,
+.section h2 em,
+.featured-book-info h3,
+.featured-book-info p,
+.feature-card p,
+.discover-card p {
+  font-style: normal;
 }
-.featured-book-grid::-webkit-scrollbar-thumb,
-.beyond-book-grid::-webkit-scrollbar-thumb,
-.genre-grid::-webkit-scrollbar-thumb,
-.collection-filters::-webkit-scrollbar-thumb {
-  background: rgba(216, 181, 106, 0.45);
-  border-radius: 999px;
-}
-.featured-book-grid::-webkit-scrollbar-track,
-.beyond-book-grid::-webkit-scrollbar-track,
-.genre-grid::-webkit-scrollbar-track,
-.collection-filters::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-/* Card widths so the next card peeks in from the right */
-.featured-book-grid > .featured-book {
-  flex: 0 0 clamp(240px, 72vw, 290px);
-  scroll-snap-align: start;
-}
-
-.beyond-book-grid > .featured-book {
-  flex: 0 0 clamp(260px, 78vw, 340px);
-  scroll-snap-align: start;
-}
-
-.genre-grid > .genre-card {
-  flex: 0 0 clamp(220px, 68vw, 280px);
-  scroll-snap-align: start;
-}
-
-.collection-filters > .collection-pill {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  scroll-snap-align: start;
-}
-
-/* Desktop scroll arrows (hidden on touch/small phones) */
-.shelf-arrow {
-  position: absolute;
-  top: 42%;
-  transform: translateY(-50%);
-  z-index: 5;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid rgba(216, 181, 106, 0.55);
-  background: rgba(8, 7, 11, 0.88);
-  color: #d8b56a;
-  font-size: 20px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  backdrop-filter: blur(8px);
-  transition: background 0.2s, transform 0.2s;
-}
-.shelf-arrow:hover {
-  background: #d8b56a;
-  color: #08070b;
-}
-.shelf-arrow.prev { left: -12px; }
-.shelf-arrow.next { right: -12px; }
-
-@media (max-width: 768px) {
-  .shelf-arrow {
-    display: none;
-  }
-}
-
-
 }
