@@ -1240,8 +1240,8 @@
             <p class="hint">Slug: ${escapeHTML(b.slug || '')}</p>
             <p>${escapeHTML(b.main_genre || 'Uncategorized')}${b.subgenre ? ' · ' + escapeHTML(b.subgenre) : ''}</p>
             ${b.deleted_at ? statusBadge('trash') : statusBadge(b.publication_status || 'draft')}
-            <p class="hint">Order: ${Number(b.display_order || 0)}${b.is_featured ? ' · Featured' : ''}${b.is_editors_pick ? " · Editor's Pick" : ''}</p>
-            <div class="item-actions">
+            <p class="hint">Order: ${Number(b.display_order || 0)}${b.is_featured ? ' · Featured' : ''}${b.is_beyond_genre ? ' · Beyond the Genres' : ''}${b.is_editors_pick ? " · Editor's Pick" : ''}</p>
+             <div class="item-actions">
               ${b.deleted_at
                 ? makeButton('Restore', 'restore') + makeButton('Delete Permanently', 'purge', 'danger')
                 : makeButton('Edit', 'edit') +
