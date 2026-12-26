@@ -901,6 +901,48 @@ footer,
 .shelf-arrow.prev { left: -12px; }
 .shelf-arrow.next { right: -12px; }
 
+/* CHAPTER READER MEDIA & CAPTIONS */
+
+.chapter-content img {
+  display: block;
+  width: auto;
+  max-width: min(100%, 440px);
+  max-height: 520px;
+  height: auto;
+  object-fit: contain;
+  margin: 24px auto;
+  border-radius: 10px;
+  border: 1px solid rgba(216, 181, 106, .25);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .45);
+}
+
+.chapter-content img.chapter-img-side {
+  float: right;
+  max-width: 260px;
+  max-height: 360px;
+  margin: 6px 0 16px 22px;
+}
+
+.chapter-content figure {
+  margin: 24px auto;
+  max-width: min(100%, 440px);
+  text-align: center;
+}
+
+.chapter-content figure img {
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.chapter-content figcaption {
+  margin-top: 10px;
+  color: #cbb88a;
+  font-size: .9rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
 /* TABLET */
 
 @media (max-width: 850px) {
@@ -1056,6 +1098,18 @@ footer,
   .discover-card {
     padding: 24px;
   }
+
+  .chapter-content img,
+  .chapter-content figure {
+    max-width: 100%;
+    max-height: 420px;
+  }
+
+  .chapter-content img.chapter-img-side {
+    float: none;
+    max-width: 100%;
+    margin: 20px auto;
+  }
 }
 
 /* ADMIN COVER STAGE */
@@ -1136,3 +1190,4 @@ footer,
   background: #08070b;
   min-height: 260px;
 }
+
