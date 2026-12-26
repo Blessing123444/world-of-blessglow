@@ -553,6 +553,7 @@ window.MythoriaStorefront = (() => {
     collectionBar: document.getElementById('collectionFilters'),
     booksGrid: document.getElementById('featured-books'),
     beyondGrid: document.getElementById('beyond-books'),
+    editorsGrid: document.getElementById('editors-picks'),
     readerModal: document.getElementById('chapterReaderModal'),
     readerTitle: document.getElementById('readerChapterTitle'),
     readerBody: document.getElementById('readerChapterBody'),
@@ -565,7 +566,7 @@ window.MythoriaStorefront = (() => {
 
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[c]);
+  }[c]));
 
   const formatStatus = s => STATUS_LABELS[s] || (s || 'Coming Soon').replaceAll('_', ' ');
 
@@ -578,6 +579,8 @@ window.MythoriaStorefront = (() => {
     if (Array.isArray(b.tags)) return b.tags.includes('beyond_genres');
     return BEYOND_SLUGS.has(b.slug);
   };
+
+  const isEditorsPickBook = b => Boolean(b.is_editors_pick);
 
   function buildBookCard(book) {
     const title = esc(book.title || 'Untitled');
@@ -596,7 +599,7 @@ window.MythoriaStorefront = (() => {
           <p class="book-category">${genre}</p>
           <h3>${title}</h3>
           ${desc ? `<p>${desc}</p>` : ''}
-                              <div class="book-actions">
+          <div class="book-actions">
             ${cover ? `<button type="button" class="btn btn-cover-preview" data-inspect-book="${esc(book.id)}">Cover Preview</button>` : ''}
             ${canRead
               ? `<button type="button" class="btn btn-gold" data-open-book="${esc(book.id)}">Read Chapters</button>`
@@ -607,7 +610,6 @@ window.MythoriaStorefront = (() => {
       </article>
     `;
   }
-
 
   function syncBeyondCards() {
     if (!els.beyondGrid || !allBooksCache.length) return;
@@ -664,6 +666,14 @@ window.MythoriaStorefront = (() => {
     els.booksGrid.innerHTML = filtered.map(buildBookCard).join('');
   }
 
+  function renderEditorsPicks() {
+    if (!els.editorsGrid) return;
+    const picks = allBooksCache.filter(b => isVisibleBook(b) && isEditorsPickBook(b));
+    els.editorsGrid.innerHTML = picks.length
+      ? picks.map(buildBookCard).join('')
+      : '<p class="empty-state">No editor’s picks selected yet.</p>';
+  }
+
   async function loadBooks() {
     if (!window.db) return;
     const { data, error } = await db
@@ -681,11 +691,18 @@ window.MythoriaStorefront = (() => {
     allBooksCache = data || [];
     syncBeyondCards();
     renderBooks();
+    renderEditorsPicks();
   }
 
   function openCoverLightbox(bookId, fallbackCard) {
     if (!els.coverModal || !els.coverModalImg) return;
-    const book = allBooksCache.find(b => String(b.id) === String(bookId));
+    const slugFromId = String(bookId || '').startsWith('slug:')
+      ? String(bookId).slice(5)
+      : (fallbackCard?.dataset.bookSlug || '');
+
+    const book = allBooksCache.find(b => String(b.id) === String(bookId))
+      || (slugFromId ? allBooksCache.find(b => b.slug === slugFromId) : null);
+
     const imgEl = fallbackCard?.querySelector('img');
     const src = book?.cover_url || book?.cover_image_url || imgEl?.currentSrc || imgEl?.src || '';
     if (!src) return;
@@ -761,6 +778,7 @@ window.MythoriaStorefront = (() => {
     };
     els.booksGrid?.addEventListener('click', handleCardAction);
     els.beyondGrid?.addEventListener('click', handleCardAction);
+    els.editorsGrid?.addEventListener('click', handleCardAction);
 
     els.readerClose?.addEventListener('click', () => els.readerModal?.classList.add('hidden'));
     els.readerModal?.addEventListener('click', e => {
@@ -779,8 +797,11 @@ window.MythoriaStorefront = (() => {
 
     bindShelfArrows();
   }
+
   async function init() {
     if (els.booksGrid) els.booksGrid.dataset.storefrontManaged = 'true';
+    if (els.beyondGrid) els.beyondGrid.dataset.storefrontManaged = 'true';
+    if (els.editorsGrid) els.editorsGrid.dataset.storefrontManaged = 'true';
     bindEvents();
     renderCollections();
     await loadBooks();
@@ -799,3 +820,4 @@ document.addEventListener('DOMContentLoaded', () => {
 </body>
 </html>
 
+    
