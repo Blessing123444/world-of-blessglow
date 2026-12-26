@@ -3029,10 +3029,11 @@
                       <p>${escapeHTML(b.main_genre || '')}${b.subgenre ? ' · ' + escapeHTML(b.subgenre) : ''}</p>
                       ${statusBadge(b.publication_status)}
                       <div class="inline-checks">
-                        <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_featured" ${b.is_featured ? 'checked' : ''}> Featured</label>
-                        <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_editors_pick" ${b.is_editors_pick ? 'checked' : ''}> Editor’s Pick</label>
-                      </div>
-                      <div class="item-actions"><button type="button" class="small" data-editbook="${escapeHTML(b.id)}">Edit in Books</button></div>
+                    <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_featured" ${b.is_featured ? 'checked' : ''}> Featured</label>
+                   <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_beyond_genre" ${b.is_beyond_genre ? 'checked' : ''}> Beyond the Genres</label>
+                  <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_editors_pick" ${b.is_editors_pick ? 'checked' : ''}> Editor’s Pick</label>
+                    </div>
+                    <div class="item-actions"><button type="button" class="small" data-editbook="${escapeHTML(b.id)}">Edit in Books</button></div>
                     </article>
                   `;
                 }).join('')
