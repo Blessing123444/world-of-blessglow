@@ -1297,6 +1297,7 @@
       $('bookCoverUrl').value = existingCover;
       $('bookDescription').value = book?.description || '';
       $('bookFeatured').checked = !!book?.is_featured;
+      $('bookBeyondGenre').checked = !!book?.is_beyond_genre;
       $('bookEditorsPick').checked = !!book?.is_editors_pick;
       $('bookFreeInterest').checked = !!book?.allow_free_interest;
       $('bookPreorder').checked = !!book?.allow_pre_order;
