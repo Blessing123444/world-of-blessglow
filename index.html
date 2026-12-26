@@ -109,6 +109,31 @@
         color: var(--muted);
         font-style: normal;
       }
+      .reserve-form {
+        display: grid;
+        gap: 14px;
+        text-align: left;
+      }
+      .reserve-form label {
+        display: grid;
+        gap: 6px;
+        color: var(--cream);
+        font-size: 0.9rem;
+      }
+      .reserve-form input,
+      .reserve-form textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 8px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: #0d0b12;
+        color: var(--cream);
+      }
+      .reserve-status {
+        margin: 0;
+        color: var(--gold);
+        font-size: 0.9rem;
+      }
     </style>
 </head>
 
@@ -221,12 +246,32 @@ and mysteries.
 
 <div class="mythoria-shelf-wrap">
 <button type="button" class="shelf-arrow prev" data-shelf-target="featured-books" data-dir="-1" aria-label="Scroll featured books left">‹</button>
-<div class="featured-book-grid" id="featured-books">
+<div class="featured-book-grid" id="featured-books" data-storefront-managed="true">
 <p class="loading">Loading featured stories...</p>
 </div>
 <button type="button" class="shelf-arrow next" data-shelf-target="featured-books" data-dir="1" aria-label="Scroll featured books right">›</button>
 </div>
 
+</section>
+
+<!-- NEW RELEASES -->
+<section class="section new-releases-section">
+<div class="section-heading">
+<div>
+<p class="eyebrow">FRESH ON THE SHELF</p>
+<h2>New <em>Releases.</em></h2>
+<p>Recent drops and newly published chapters across MYTHORIA.</p>
+</div>
+<a class="text-link" href="books.html">View all books →</a>
+</div>
+
+<div class="mythoria-shelf-wrap">
+<button type="button" class="shelf-arrow prev" data-shelf-target="new-releases" data-dir="-1" aria-label="Scroll new releases left">‹</button>
+<div class="featured-book-grid" id="new-releases" data-storefront-managed="true">
+<p class="loading">Loading new releases...</p>
+</div>
+<button type="button" class="shelf-arrow next" data-shelf-target="new-releases" data-dir="1" aria-label="Scroll new releases right">›</button>
+</div>
 </section>
 
 <!-- SEVEN FEATURED GENRE COLLECTIONS -->
@@ -335,7 +380,7 @@ creative adventures that refuse to fit into one genre.
 
 <div class="mythoria-shelf-wrap">
 <button type="button" class="shelf-arrow prev" data-shelf-target="beyond-books" data-dir="-1" aria-label="Scroll beyond the genres left">‹</button>
-<div class="featured-book-grid beyond-book-grid" id="beyond-books">
+<div class="featured-book-grid beyond-book-grid" id="beyond-books" data-storefront-managed="true">
 
 <article class="featured-book" data-book-slug="the-queen-they-betrayed">
 <div class="featured-cover mythoria-cover-frame">
@@ -348,7 +393,8 @@ creative adventures that refuse to fit into one genre.
 <h3>The Queen They Betrayed</h3>
 <p>A world of power, betrayal and a queen whose story is far from over.</p>
 <div class="book-actions">
-<span class="text-link" data-cta-for="the-queen-they-betrayed">Coming Soon</span>
+<button type="button" class="btn btn-cover-preview" data-inspect-book="slug:the-queen-they-betrayed">Cover Preview</button>
+<button type="button" class="btn btn-gold" data-reserve-slug="the-queen-they-betrayed" data-cta-for="the-queen-they-betrayed">Book Now</button>
 </div>
 </div>
 </article>
@@ -364,7 +410,8 @@ creative adventures that refuse to fit into one genre.
 <h3>When Justice Dies</h3>
 <p>When the truth is buried and justice fails, some secrets refuse to stay hidden.</p>
 <div class="book-actions">
-<span class="text-link" data-cta-for="when-justice-dies">Coming Soon</span>
+<button type="button" class="btn btn-cover-preview" data-inspect-book="slug:when-justice-dies">Cover Preview</button>
+<button type="button" class="btn btn-gold" data-reserve-slug="when-justice-dies" data-cta-for="when-justice-dies">Book Now</button>
 </div>
 </div>
 </article>
@@ -373,6 +420,27 @@ creative adventures that refuse to fit into one genre.
 <button type="button" class="shelf-arrow next" data-shelf-target="beyond-books" data-dir="1" aria-label="Scroll beyond the genres right">›</button>
 </div>
 </section>
+
+<!-- COMING SOON -->
+<section class="section coming-soon-section">
+<div class="section-heading">
+<div>
+<p class="eyebrow">ON THE HORIZON</p>
+<h2>Coming <em>Soon.</em></h2>
+<p>Reserve your spot and get notified the moment these worlds open.</p>
+</div>
+<a class="text-link" href="books.html">View all books →</a>
+</div>
+
+<div class="mythoria-shelf-wrap">
+<button type="button" class="shelf-arrow prev" data-shelf-target="coming-soon-books" data-dir="-1" aria-label="Scroll coming soon left">‹</button>
+<div class="featured-book-grid" id="coming-soon-books" data-storefront-managed="true">
+<p class="loading">Loading upcoming stories...</p>
+</div>
+<button type="button" class="shelf-arrow next" data-shelf-target="coming-soon-books" data-dir="1" aria-label="Scroll coming soon right">›</button>
+</div>
+</section>
+
 <!-- EDITOR'S PICKS -->
 <section class="section editors-picks-section">
   <div class="section-heading">
@@ -473,6 +541,36 @@ A story is more than words on a page. It is a place you get to visit.
   </div>
 </div>
 
+<!-- RESERVE / NOTIFY ME MODAL -->
+<div id="bookNowModal" class="reader-modal hidden" role="dialog" aria-modal="true" aria-labelledby="bookNowTitle">
+  <div class="reader-modal-card" style="max-width:500px;text-align:center;">
+    <div class="reader-modal-head">
+      <h3 id="bookNowTitle">Reserve / Notify Me</h3>
+      <button type="button" id="closeBookNowModal" class="btn btn-outline">Close</button>
+    </div>
+    <p class="empty-state" style="margin-top:0;">Reserve your spot and get notified when this story opens.</p>
+    <form id="bookWaitlistForm" class="reserve-form">
+      <input type="hidden" id="waitlistBookId">
+      <input type="hidden" id="waitlistBookSlug">
+      <input type="hidden" id="waitlistBookTitle">
+      <label>
+        Your Name (optional)
+        <input type="text" id="waitlistName" placeholder="Your name">
+      </label>
+      <label>
+        Email Address
+        <input type="email" id="waitlistEmail" required placeholder="you@example.com">
+      </label>
+      <label>
+        Note (optional)
+        <textarea id="waitlistNote" rows="2" placeholder="Format preference or message..."></textarea>
+      </label>
+      <button type="submit" id="submitWaitlistBtn" class="btn btn-gold">Reserve / Notify Me</button>
+      <p id="waitlistMessage" class="reserve-status" role="status"></p>
+    </form>
+  </div>
+</div>
+
 <!-- FOOTER -->
 <footer class="site-footer">
 
@@ -537,6 +635,8 @@ window.MythoriaStorefront = (() => {
     'when-justice-dies'
   ]);
 
+  const READABLE_STATUSES = ['published', 'ongoing', 'completed'];
+
   const STATUS_LABELS = {
     draft: 'Draft',
     coming_soon: 'Coming Soon',
@@ -552,6 +652,8 @@ window.MythoriaStorefront = (() => {
   const els = {
     collectionBar: document.getElementById('collectionFilters'),
     booksGrid: document.getElementById('featured-books'),
+    newReleasesGrid: document.getElementById('new-releases'),
+    comingSoonGrid: document.getElementById('coming-soon-books'),
     beyondGrid: document.getElementById('beyond-books'),
     editorsGrid: document.getElementById('editors-picks'),
     readerModal: document.getElementById('chapterReaderModal'),
@@ -561,7 +663,19 @@ window.MythoriaStorefront = (() => {
     coverModal: document.getElementById('mythoriaCoverModal'),
     coverModalImg: document.getElementById('mythoriaCoverModalImg'),
     coverModalReadBtn: document.getElementById('coverModalReadBtn'),
-    coverModalClose: document.getElementById('closeCoverModal')
+    coverModalClose: document.getElementById('closeCoverModal'),
+    bookNowModal: document.getElementById('bookNowModal'),
+    bookNowTitle: document.getElementById('bookNowTitle'),
+    closeBookNowModal: document.getElementById('closeBookNowModal'),
+    waitlistForm: document.getElementById('bookWaitlistForm'),
+    waitlistBookId: document.getElementById('waitlistBookId'),
+    waitlistBookSlug: document.getElementById('waitlistBookSlug'),
+    waitlistBookTitle: document.getElementById('waitlistBookTitle'),
+    waitlistName: document.getElementById('waitlistName'),
+    waitlistEmail: document.getElementById('waitlistEmail'),
+    waitlistNote: document.getElementById('waitlistNote'),
+    submitWaitlistBtn: document.getElementById('submitWaitlistBtn'),
+    waitlistMessage: document.getElementById('waitlistMessage')
   };
 
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
@@ -570,9 +684,15 @@ window.MythoriaStorefront = (() => {
 
   const formatStatus = s => STATUS_LABELS[s] || (s || 'Coming Soon').replaceAll('_', ' ');
 
-  const isVisibleBook = b => ['published', 'ongoing', 'completed', 'coming_soon'].includes(b.publication_status);
+  const isVisibleBook = b => !b.deleted_at && ['published', 'ongoing', 'completed', 'coming_soon'].includes(b.publication_status);
 
   const isFeaturedBook = b => Boolean(b.is_featured ?? b.featured ?? b.homepage_featured);
+
+  const isNewReleaseBook = b =>
+    READABLE_STATUSES.includes(b.publication_status) &&
+    Boolean(b.is_new_release ?? b.new_release ?? b.is_featured);
+
+  const isComingSoonBook = b => b.publication_status === 'coming_soon';
 
   const isBeyondGenreBook = b => {
     if (typeof b.is_beyond_genre === 'boolean') return b.is_beyond_genre;
@@ -582,6 +702,11 @@ window.MythoriaStorefront = (() => {
 
   const isEditorsPickBook = b => Boolean(b.is_editors_pick);
 
+  function readerHref(book) {
+    if (book.slug) return `read.html?book=${encodeURIComponent(book.slug)}#chapterArea`;
+    return `read.html?book_id=${encodeURIComponent(book.id)}#chapterArea`;
+  }
+
   function buildBookCard(book) {
     const title = esc(book.title || 'Untitled');
     const genre = esc(book.main_genre || 'MYTHORIA');
@@ -589,7 +714,7 @@ window.MythoriaStorefront = (() => {
     const statusLabel = esc(formatStatus(status));
     const cover = esc(book.cover_url || book.cover_image_url || '');
     const desc = esc(book.description || '');
-    const canRead = ['published', 'ongoing', 'completed'].includes(status);
+    const canRead = READABLE_STATUSES.includes(status);
 
     return `
       <article class="featured-book" data-book-id="${esc(book.id)}" data-book-slug="${esc(book.slug || '')}">
@@ -602,8 +727,8 @@ window.MythoriaStorefront = (() => {
           <div class="book-actions">
             ${cover ? `<button type="button" class="btn btn-cover-preview" data-inspect-book="${esc(book.id)}">Cover Preview</button>` : ''}
             ${canRead
-              ? `<button type="button" class="btn btn-gold" data-open-book="${esc(book.id)}">Read Chapters</button>`
-              : `<span class="text-link">${statusLabel}</span>`
+              ? `<a class="btn btn-gold" href="${readerHref(book)}">Read Now →</a>`
+              : `<button type="button" class="btn btn-gold" data-reserve-book="${esc(book.id)}">Book Now</button>`
             }
           </div>
         </div>
@@ -635,10 +760,11 @@ window.MythoriaStorefront = (() => {
       if (img && coverUrl) img.src = coverUrl;
 
       if (cta) {
-        if (['published', 'ongoing', 'completed'].includes(match.publication_status)) {
-          cta.outerHTML = `<button type="button" class="btn btn-gold" data-open-book="${esc(match.id)}">Read Chapters</button>`;
+        if (READABLE_STATUSES.includes(match.publication_status)) {
+          cta.outerHTML = `<a class="btn btn-gold" href="${readerHref(match)}">Read Now →</a>`;
         } else {
-          cta.textContent = statusText;
+          cta.textContent = 'Book Now';
+          cta.setAttribute('data-reserve-book', String(match.id));
         }
       }
     });
@@ -666,6 +792,22 @@ window.MythoriaStorefront = (() => {
     els.booksGrid.innerHTML = filtered.map(buildBookCard).join('');
   }
 
+  function renderNewReleases() {
+    if (!els.newReleasesGrid) return;
+    const items = allBooksCache.filter(b => isVisibleBook(b) && isNewReleaseBook(b));
+    els.newReleasesGrid.innerHTML = items.length
+      ? items.map(buildBookCard).join('')
+      : '<p class="empty-state">New releases will appear here soon.</p>';
+  }
+
+  function renderComingSoon() {
+    if (!els.comingSoonGrid) return;
+    const items = allBooksCache.filter(b => isVisibleBook(b) && isComingSoonBook(b));
+    els.comingSoonGrid.innerHTML = items.length
+      ? items.map(buildBookCard).join('')
+      : '<p class="empty-state">No upcoming stories scheduled right now.</p>';
+  }
+
   function renderEditorsPicks() {
     if (!els.editorsGrid) return;
     const picks = allBooksCache.filter(b => isVisibleBook(b) && isEditorsPickBook(b));
@@ -691,6 +833,8 @@ window.MythoriaStorefront = (() => {
     allBooksCache = data || [];
     syncBeyondCards();
     renderBooks();
+    renderNewReleases();
+    renderComingSoon();
     renderEditorsPicks();
   }
 
@@ -710,7 +854,7 @@ window.MythoriaStorefront = (() => {
     els.coverModalImg.src = src;
     els.coverModalImg.alt = book?.title || imgEl?.alt || 'Book cover preview';
 
-    const canRead = book && ['published', 'ongoing', 'completed'].includes(book.publication_status);
+    const canRead = book && READABLE_STATUSES.includes(book.publication_status);
     if (els.coverModalReadBtn) {
       els.coverModalReadBtn.classList.toggle('hidden', !canRead);
       els.coverModalReadBtn.dataset.bookId = canRead ? String(book.id) : '';
@@ -718,31 +862,26 @@ window.MythoriaStorefront = (() => {
     els.coverModal.classList.remove('hidden');
   }
 
+  function openReserveModal(bookOrSlug) {
+    if (!els.bookNowModal) return;
+    const book = typeof bookOrSlug === 'object'
+      ? bookOrSlug
+      : allBooksCache.find(b => b.slug === bookOrSlug || String(b.id) === String(bookOrSlug));
+
+    const title = book?.title || String(bookOrSlug || 'Upcoming Story').replaceAll('-', ' ');
+    if (els.bookNowTitle) els.bookNowTitle.textContent = `Reserve — ${title}`;
+    if (els.waitlistBookId) els.waitlistBookId.value = book?.id || '';
+    if (els.waitlistBookSlug) els.waitlistBookSlug.value = book?.slug || (typeof bookOrSlug === 'string' ? bookOrSlug : '');
+    if (els.waitlistBookTitle) els.waitlistBookTitle.value = title;
+    if (els.waitlistMessage) els.waitlistMessage.textContent = '';
+    els.waitlistForm?.reset();
+    els.bookNowModal.classList.remove('hidden');
+  }
+
   async function openBookReader(bookId) {
     if (!window.db || !bookId) return;
     const book = allBooksCache.find(b => String(b.id) === String(bookId));
-    const { data: chapters, error } = await db
-      .from('chapters')
-      .select('*')
-      .eq('book_id', bookId)
-      .is('deleted_at', null)
-      .eq('publication_status', 'published')
-      .order('chapter_number', { ascending: true });
-
-    if (error) return alert('Could not load chapters: ' + error.message);
-
-    if (els.readerTitle) els.readerTitle.textContent = book?.title || 'Chapters';
-    if (els.readerBody) {
-      els.readerBody.innerHTML = (chapters && chapters.length)
-        ? chapters.map(ch => `
-            <section class="reader-chapter">
-              <h4>Ch. ${esc(ch.chapter_number)}: ${ch.heading_emoji ? esc(ch.heading_emoji) + ' ' : ''}${esc(ch.title)}</h4>
-              <div class="reader-chapter-content">${ch.content_html || ch.content || ''}</div>
-            </section>
-          `).join('<hr class="chapter-divider">')
-        : '<p>No published chapters available yet.</p>';
-    }
-    els.readerModal?.classList.remove('hidden');
+    window.location.href = book ? readerHref(book) : `read.html?book_id=${encodeURIComponent(bookId)}#chapterArea`;
   }
 
   function bindShelfArrows() {
@@ -766,6 +905,12 @@ window.MythoriaStorefront = (() => {
     });
 
     const handleCardAction = e => {
+      const reserveBtn = e.target.closest('[data-reserve-book], [data-reserve-slug]');
+      if (reserveBtn) {
+        const key = reserveBtn.dataset.reserveBook || reserveBtn.dataset.reserveSlug;
+        openReserveModal(key);
+        return;
+      }
       const openBtn = e.target.closest('[data-open-book]');
       if (openBtn) {
         openBookReader(openBtn.dataset.openBook);
@@ -777,6 +922,8 @@ window.MythoriaStorefront = (() => {
       }
     };
     els.booksGrid?.addEventListener('click', handleCardAction);
+    els.newReleasesGrid?.addEventListener('click', handleCardAction);
+    els.comingSoonGrid?.addEventListener('click', handleCardAction);
     els.beyondGrid?.addEventListener('click', handleCardAction);
     els.editorsGrid?.addEventListener('click', handleCardAction);
 
@@ -795,13 +942,55 @@ window.MythoriaStorefront = (() => {
       if (id) openBookReader(id);
     });
 
+    els.closeBookNowModal?.addEventListener('click', () => els.bookNowModal?.classList.add('hidden'));
+    els.bookNowModal?.addEventListener('click', e => {
+      if (e.target === els.bookNowModal) els.bookNowModal.classList.add('hidden');
+    });
+
+    els.waitlistForm?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = els.waitlistEmail?.value.trim();
+      if (!email || !window.db) return;
+
+      if (els.submitWaitlistBtn) els.submitWaitlistBtn.disabled = true;
+      if (els.waitlistMessage) els.waitlistMessage.textContent = 'Saving your reservation...';
+
+      const payload = {
+        book_id: els.waitlistBookId?.value || null,
+        book_slug: els.waitlistBookSlug?.value || null,
+        book_title: els.waitlistBookTitle?.value || 'Untitled',
+        reader_name: els.waitlistName?.value.trim() || null,
+        reader_email: email,
+        notes: els.waitlistNote?.value.trim() || null
+      };
+
+      const { error } = await db.from('book_reservations').insert(payload);
+      if (els.submitWaitlistBtn) els.submitWaitlistBtn.disabled = false;
+
+      if (error) {
+        if (els.waitlistMessage) els.waitlistMessage.textContent = 'Could not save right now: ' + error.message;
+        return;
+      }
+
+      els.waitlistForm.reset();
+      if (els.waitlistMessage) {
+        els.waitlistMessage.textContent = "You're on the list — we'll notify you when it launches.";
+      }
+    });
+
     bindShelfArrows();
   }
 
   async function init() {
-    if (els.booksGrid) els.booksGrid.dataset.storefrontManaged = 'true';
-    if (els.beyondGrid) els.beyondGrid.dataset.storefrontManaged = 'true';
-    if (els.editorsGrid) els.editorsGrid.dataset.storefrontManaged = 'true';
+    [
+      els.booksGrid,
+      els.newReleasesGrid,
+      els.comingSoonGrid,
+      els.beyondGrid,
+      els.editorsGrid
+    ].forEach(grid => {
+      if (grid) grid.dataset.storefrontManaged = 'true';
+    });
     bindEvents();
     renderCollections();
     await loadBooks();
@@ -819,5 +1008,3 @@ document.addEventListener('DOMContentLoaded', () => {
 
 </body>
 </html>
-
-    
