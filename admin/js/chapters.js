@@ -2,6 +2,12 @@
 
 let chapterShowTrash = false;
 
+function syncEditorDeleteButtons(ch) {
+  const hasSavedId = Boolean(ch?.id || $("chapterId")?.value);
+  $("trashChapter")?.classList.toggle("hidden", !hasSavedId);
+  $("deleteChapterPermanent")?.classList.toggle("hidden", !hasSavedId);
+}
+
 /* LOAD CHAPTERS */
 async function loadChapters() {
   const bookId = $("chapterBook")?.value;
@@ -10,7 +16,7 @@ async function loadChapters() {
 
   area.replaceChildren();
   $("chapterEditor")?.classList.add("hidden");
-  $("deleteChapterPermanent")?.classList.add("hidden");
+  syncEditorDeleteButtons(null);
 
   if (!bookId) {
     chapters = [];
@@ -88,7 +94,7 @@ function renderChapters() {
     } else {
       actions.append(
         makeButton("Edit", "secondary", () => editChapter(ch)),
-        makeButton("Trash", "secondary", () => deleteChapter(ch)),
+        makeButton("Delete", "secondary", () => deleteChapter(ch)),
         makeButton("Delete Permanently", "danger", () => deleteChapterPermanent(ch))
       );
     }
@@ -118,7 +124,7 @@ function newChapter() {
   $("chapterNumber").value = next;
   $("chapterOrder").value = next;
   $("chapterStatus").value = "draft";
-  $("deleteChapterPermanent")?.classList.add("hidden");
+  syncEditorDeleteButtons(null);
 
   $("chapterEditor").classList.remove("hidden");
   $("chapterEditor").scrollIntoView({ behavior: "smooth" });
@@ -134,7 +140,7 @@ function editChapter(ch) {
   $("chapterContent").value = ch.content || "";
   $("chapterStatus").value = ch.publication_status;
   $("chapterOrder").value = ch.display_order ?? ch.chapter_number;
-  $("deleteChapterPermanent")?.classList.remove("hidden");
+  syncEditorDeleteButtons(ch);
 
   $("chapterEditorTitle").textContent = "Edit Chapter";
   $("chapterEditor").classList.remove("hidden");
@@ -203,6 +209,7 @@ $("chapterForm")?.addEventListener("submit", async event => {
 
     $("chapterEditor").classList.add("hidden");
     currentChapter = null;
+    syncEditorDeleteButtons(null);
 
     await loadChapters();
     if ($("chapterMessage")) {
@@ -271,6 +278,7 @@ async function deleteChapterPermanent(ch) {
   if (currentChapter && String(currentChapter.id) === String(ch.id)) {
     currentChapter = null;
     $("chapterEditor")?.classList.add("hidden");
+    syncEditorDeleteButtons(null);
   }
 
   await loadChapters();
@@ -300,6 +308,7 @@ $("addChapter")?.addEventListener("click", newChapter);
 $("cancelChapter")?.addEventListener("click", () => {
   $("chapterEditor")?.classList.add("hidden");
   currentChapter = null;
+  syncEditorDeleteButtons(null);
 });
 
 $("deleteChapterPermanent")?.addEventListener("click", async () => {
