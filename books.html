@@ -198,7 +198,7 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
 </section>
 
 <section class="section">
-<div class="book-grid" id="bookGrid">
+<div class="book-grid" id="bookGrid" data-storefront-managed="true">
 <p class="loading">Loading the library...</p>
 </div>
 
@@ -249,8 +249,6 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="mythoria-announcements.js" defer></script>
-<script src="script.js" defer></script>
 <script>
 (() => {
   'use strict';
@@ -273,6 +271,7 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
 
   let books = [];
   let activeStatus = 'all';
+  let isRendering = false;
 
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -291,6 +290,7 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
   }
 
   function render() {
+    if (!grid) return;
     const q = (searchInput?.value || '').trim().toLowerCase();
     const genre = (genreSelect?.value || 'all').toLowerCase();
 
@@ -316,6 +316,7 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
     noResults?.classList.remove('show');
     if (countEl) countEl.textContent = `${filtered.length} stor${filtered.length === 1 ? 'y' : 'ies'} available`;
 
+    isRendering = true;
     grid.innerHTML = filtered.map(book => {
       const cover = book.cover_url || book.cover_image_url || '';
       const status = book.publication_status || 'coming_soon';
@@ -323,7 +324,7 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
       const title = esc(book.title || 'Untitled');
 
       return `
-        <article class="book-card">
+        <article class="book-card" data-book-id="${esc(book.id || '')}">
           ${cover
             ? `<div class="book-cover-image"><img src="${esc(cover)}" alt="Cover of ${title}"></div>`
             : `<div class="book-cover-placeholder">${title}</div>`
@@ -334,7 +335,7 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
             ${book.main_genre ? `<p class="book-category">${esc(book.main_genre)}</p>` : ''}
             ${book.description ? `<p>${esc(book.description)}</p>` : ''}
             <div class="book-card-actions">
-              ${cover ? `<button type="button" class="btn-cover-preview" data-cover="${esc(cover)}" data-title="${title}">Cover Preview</button>` : ''}
+              <button type="button" class="btn-cover-preview" data-cover="${esc(cover)}" data-title="${title}">Cover Preview</button>
               ${canRead
                 ? `<a class="btn btn-gold" href="${readHref(book)}">Read Now →</a>`
                 : `<span class="text-link">Coming Soon</span>`
@@ -344,9 +345,22 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
         </article>
       `;
     }).join('');
+    queueMicrotask(() => { isRendering = false; });
+  }
+
+  // Re-apply library render if legacy script.js ever mutates #bookGrid
+  if (grid && typeof MutationObserver !== 'undefined') {
+    const observer = new MutationObserver(() => {
+      if (isRendering || !books.length) return;
+      if (!grid.querySelector('.btn-cover-preview')) {
+        render();
+      }
+    });
+    observer.observe(grid, { childList: true });
   }
 
   async function init() {
+    if (grid) grid.dataset.storefrontManaged = 'true';
     const { data, error } = await db
       .from('books')
       .select('*')
@@ -364,11 +378,16 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
   }
 
   grid?.addEventListener('click', e => {
-    const btn = e.target.closest('.btn-cover-preview[data-cover]');
+    const btn = e.target.closest('.btn-cover-preview');
     if (!btn || !modal || !modalImg) return;
-    modalImg.src = btn.dataset.cover;
-    modalImg.alt = `Cover of ${btn.dataset.title || 'book'}`;
-    if (modalTitle) modalTitle.textContent = btn.dataset.title ? `${btn.dataset.title} — Cover` : 'Cover Preview';
+    const card = btn.closest('.book-card');
+    const cover = btn.dataset.cover || card?.querySelector('.book-cover-image img')?.currentSrc || card?.querySelector('.book-cover-image img')?.src || '';
+    const title = btn.dataset.title || card?.querySelector('h3')?.textContent || 'Book';
+    if (!cover) return;
+
+    modalImg.src = cover;
+    modalImg.alt = `Cover of ${title}`;
+    if (modalTitle) modalTitle.textContent = `${title} — Cover`;
     modal.classList.remove('hidden');
   });
 
@@ -391,8 +410,14 @@ footer .brand{font-size:clamp(1.35rem,2.2vw,1.95rem);letter-spacing:.08em;font-w
     render();
   });
 
-  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
 })();
 </script>
+<script src="mythoria-announcements.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>
