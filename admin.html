@@ -2986,7 +2986,7 @@
   window.AdminHomepage = (() => {
     'use strict';
 
-    const defaults = ['Featured Books', 'New Releases', 'Coming Soon', 'Editor’s Picks', 'Recently Updated'];
+    const defaults = ['Featured Books', 'Beyond the Genres', 'New Releases', 'Coming Soon', 'Editor’s Picks', 'Recently Updated'];
     let order = [...defaults];
 
     function readOrder() {
@@ -3000,7 +3000,8 @@
 
     function booksFor(section) {
       const active = adminBooks.filter(b => !b.deleted_at);
-      if (section === 'Featured Books') return active.filter(b => b.is_featured);
+     if (section === 'Featured Books') return active.filter(b => b.is_featured);
+     if (section === 'Beyond the Genres') return active.filter(b => b.is_beyond_genre);
       if (section === 'New Releases') return [...active].filter(b => b.publication_status === 'published')
         .sort((a, b) => new Date(b.release_date || b.created_at) - new Date(a.release_date || a.created_at)).slice(0, 8);
       if (section === 'Coming Soon') return active.filter(b => b.publication_status === 'coming_soon');
