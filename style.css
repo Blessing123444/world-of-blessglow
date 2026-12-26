@@ -1117,7 +1117,9 @@ footer,
 .discover-card p {
   font-style: normal;
 }
+
 /* COVER PREVIEW BUTTON & MODAL BACKDROP */
+
 .btn-cover-preview {
   appearance: none;
   background: rgba(216, 181, 106, 0.12);
@@ -1133,6 +1135,4 @@ footer,
 #mythoriaCoverModalImg {
   background: #08070b;
   min-height: 260px;
-}
-
 }
