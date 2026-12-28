@@ -1,4 +1,4 @@
- <!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -1401,8 +1401,9 @@
           if (error) throw error;
         } else if (action === 'purge') {
           if (!confirm(`Permanently delete "${book.title}"?`)) return;
-          const { error } = await db.from('books').delete().eq('id', book.id);
+          const { data, error } = await db.from('books').delete().eq('id', book.id).select('id');
           if (error) throw error;
+          if (!data || !data.length) throw new Error('0 rows deleted (check RLS DELETE policy on books).');
         } else if (action === 'up' || action === 'down') {
           const active = books.filter(b => !b.deleted_at);
           const idx = active.findIndex(b => String(b.id) === String(book.id));
@@ -2063,7 +2064,8 @@
 
     els.deletePermBtn?.addEventListener('click', async () => {
       if (!window.db || !activeChapterId || !confirm('Delete permanently?')) return;
-      await db.from('chapters').delete().eq('id', activeChapterId);
+      const { data, error } = await db.from('chapters').delete().eq('id', activeChapterId).select('id');
+      if (error || !data?.length) return alert('Delete failed: ' + (error?.message || '0 rows deleted (check RLS).'));
       closeEditor();
       await loadChapters();
     });
@@ -2896,18 +2898,19 @@
     async function act(action, r) {
       if (!r) return;
       try {
-        let result;
         if (action === 'purge') {
           if (!confirm('Permanently delete this review?')) return;
-          result = await db.from('book_reviews').delete().eq('id', r.id);
+          const { data, error } = await db.from('book_reviews').delete().eq('id', r.id).select('id');
+          if (error) throw error;
+          if (!data || !data.length) throw new Error('0 rows deleted (check RLS DELETE policy on book_reviews).');
         } else {
           const patch = action === 'approve' ? { status: 'approved', deleted_at: null }
             : action === 'reject' ? { status: 'rejected', deleted_at: null }
             : action === 'trash' ? { deleted_at: new Date().toISOString() }
             : { deleted_at: null };
-          result = await db.from('book_reviews').update(patch).eq('id', r.id);
+          const { error } = await db.from('book_reviews').update(patch).eq('id', r.id);
+          if (error) throw error;
         }
-        if (result.error) throw result.error;
         await load();
       } catch (err) {
         setMessage('reviewMessage', 'Action failed: ' + err.message);
@@ -3266,8 +3269,9 @@
       }
       if (!confirm(`Are you sure you want to delete "${genre.name}"?`)) return;
       try {
-        const { error } = await db.from('genres').delete().eq('id', id);
+        const { data, error } = await db.from('genres').delete().eq('id', id).select('id');
         if (error) throw error;
+        if (!data || !data.length) throw new Error('0 rows deleted (check RLS DELETE policy on genres).');
         if (String($g('gmId')?.value) === String(id)) reset();
         setMessage('gmMessage', 'Genre deleted successfully.');
         await load();
@@ -3384,12 +3388,17 @@
       list.innerHTML = shown.map(r => {
         const st = r.status || 'new';
         const date = r.created_at ? new Date(r.created_at).toLocaleString() : '';
+        const email = r.reader_email || '';
         return `
           <article class="item-card" data-res-id="${escapeHTML(r.id)}">
             <div class="section-row">
               <div>
                 <h3>${escapeHTML(r.book_title || 'Untitled')}</h3>
-                <p class="hint">${escapeHTML(r.reader_name || 'Reader')} · <a href="mailto:${escapeHTML(r.reader_email)}" class="gold">${escapeHTML(r.reader_email)}</a> · ${escapeHTML(date)}</p>
+                <p class="hint">
+                  ${escapeHTML(r.reader_name || 'Reader')}
+                  ${email ? ` · <a href="mailto:${escapeHTML(email)}" class="gold">${escapeHTML(email)}</a>` : ''}
+                  ${date ? ` · ${escapeHTML(date)}` : ''}
+                </p>
               </div>
               ${statusBadge(st === 'replied' ? 'published' : 'pending')}
             </div>
@@ -3402,7 +3411,7 @@
                 type="button"
                 class="primary small"
                 data-send-reply="${escapeHTML(r.id)}"
-                data-email="${escapeHTML(r.reader_email)}"
+                data-email="${escapeHTML(email)}"
                 data-name="${escapeHTML(r.reader_name || '')}"
                 data-book="${escapeHTML(r.book_title || '')}"
               >Send Reply</button>
@@ -3437,6 +3446,56 @@
       setMessage('reservationsMessage', `${rows.length} reservation(s) loaded.`);
     }
 
+    async function deleteReservation(resId, delBtn) {
+      const targetId = String(resId || '').trim();
+      if (!targetId) {
+        setMessage('reservationsMessage', 'Missing reservation ID.');
+        return;
+      }
+
+      if (!confirm('Permanently delete this reservation and its reply? This cannot be undone.')) {
+        return;
+      }
+
+      if (delBtn) delBtn.disabled = true;
+      setMessage('reservationsMessage', 'Deleting reservation...');
+
+      try {
+        const { data: sessionData, error: sessionError } = await db.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData?.session?.user) {
+          throw new Error('Session expired. Please sign in again.');
+        }
+
+        const rowMatch = rows.find(r => String(r.id) === targetId);
+        const filterId = rowMatch ? rowMatch.id : targetId;
+
+        const { data, error } = await db
+          .from('book_reservations')
+          .delete()
+          .eq('id', filterId)
+          .select('id');
+
+        if (error) throw error;
+
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error(
+            '0 rows deleted. Check Supabase RLS DELETE policy on public.book_reservations for is_blessglow_admin().'
+          );
+        }
+
+        rows = rows.filter(r => String(r.id) !== targetId);
+        render();
+        setMessage('reservationsMessage', 'Reservation permanently deleted.');
+        await load();
+      } catch (err) {
+        console.error('Reservation delete failed:', err);
+        setMessage('reservationsMessage', 'Permanent delete failed: ' + err.message);
+      } finally {
+        if (delBtn) delBtn.disabled = false;
+      }
+    }
+
     $('refreshReservations')?.addEventListener('click', load);
 
     $('reservationStatusTabs')?.addEventListener('click', e => {
@@ -3452,17 +3511,7 @@
     $('reservationsList')?.addEventListener('click', async e => {
       const delBtn = e.target.closest('[data-delete-res]');
       if (delBtn) {
-        const resId = delBtn.dataset.deleteRes;
-        if (!confirm('Permanently delete this reservation and its reply? This cannot be undone.')) return;
-        delBtn.disabled = true;
-        const { error } = await db.from('book_reservations').delete().eq('id', resId);
-        delBtn.disabled = false;
-        if (error) {
-          setMessage('reservationsMessage', 'Permanent delete failed: ' + error.message);
-          return;
-        }
-        setMessage('reservationsMessage', 'Reservation permanently deleted.');
-        await load();
+        await deleteReservation(delBtn.dataset.deleteRes, delBtn);
         return;
       }
 
@@ -3661,3 +3710,4 @@
   </script>
 </body>
 </html>
+```[cite: 3]
