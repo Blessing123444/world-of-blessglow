@@ -964,7 +964,7 @@ window.MythoriaStorefront = (() => {
         notes: els.waitlistNote?.value.trim() || null
       };
 
-      const { error } = await db.from('book_reservations').insert(payload);
+           const { error } = await db.from('book_reservations').insert(payload);
       if (els.submitWaitlistBtn) els.submitWaitlistBtn.disabled = false;
 
       if (error) {
@@ -972,11 +972,15 @@ window.MythoriaStorefront = (() => {
         return;
       }
 
+      db.functions.invoke('reserve-notify', { body: payload }).catch(() => {});
+
       els.waitlistForm.reset();
       if (els.waitlistMessage) {
-        els.waitlistMessage.textContent = "You're on the list — we'll notify you when it launches.";
+        els.waitlistMessage.textContent =
+          "Thank you! Your spot is reserved — we'll notify you as soon as it launches.";
       }
     });
+
 
     bindShelfArrows();
   }
