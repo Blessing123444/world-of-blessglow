@@ -9,10 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    
-    /* =========================================================
-       01. SHARED ADMIN STYLES
-       ========================================================= */
     :root {
       --bg: #09090c;
       --panel: #15151b;
@@ -133,7 +129,6 @@
     .inline-checks label { display: flex; align-items: center; gap: 6px; }
     .inline-checks input { width: auto; }
 
-        /* --- Chapters Studio Styles --- */
     .chapter-studio-card { position: relative; padding-bottom: 90px; }
     .chapter-editor-surface {
       min-height: 320px; padding: 18px 20px; border-radius: 12px;
@@ -144,10 +139,6 @@
     .chapter-editor-surface:focus { border-color: rgba(212,175,55,0.65); }
     .chapter-editor-surface:empty::before { content: attr(data-placeholder); color: rgba(247,242,234,0.42); pointer-events: none; }
     .chapter-editor-surface figure.chapter-wide-media,
-    .chapter-editor-surface .chapter-wide-image {
-      display: block; width: 100%; max-width: 100%; margin: 18px 0;
-    }
-       .chapter-editor-surface figure.chapter-wide-media,
     .chapter-editor-surface .chapter-wide-image {
       display: block; width: 100%; max-width: 100%; margin: 18px 0;
     }
@@ -202,8 +193,6 @@
       font-size: 11px; background: var(--panel2); color: var(--gold2); border: 1px solid var(--line);
     }
 
-    
-    /* --- Front Matter Studio Styles --- */
     #frontMatterPage { position: relative; padding-bottom: 90px; }
     .fm-editor-surface {
       min-height: 300px; padding: 18px 20px; border-radius: 12px;
@@ -241,7 +230,6 @@
     .fm-bottom-dock .dock-drag-handle:active, .fm-bottom-dock.is-dragging .dock-drag-handle { cursor: grabbing; background: rgba(212,175,55,0.22); }
     .fm-bottom-dock.is-free { transform: none; bottom: auto; }
 
-    /* --- Genres Manager Styles --- */
     #genresPage .gm-header, #genresPage .gm-library-heading, #genresPage .gm-form-actions, #genresPage .gm-toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
@@ -290,14 +278,10 @@
       .row-actions { width: 100%; }
       .chapter-editor-surface { padding: 15px; min-height: 280px; }
     }
-
   </style>
 </head>
 <body>
 
-  <!-- =========================================================
-       02. LOGIN HTML
-       ========================================================= -->
   <section id="loginSection" class="login-wrap">
     <form id="loginForm" class="login-card">
       <h1>Mythoria</h1>
@@ -311,9 +295,6 @@
     </form>
   </section>
 
-  <!-- =========================================================
-       03. ADMIN SHELL HTML
-       ========================================================= -->
   <div id="adminApp" class="admin-shell hidden">
     <aside class="sidebar">
       <div class="brand">Mythoria</div>
@@ -326,6 +307,7 @@
         <button type="button" class="nav-btn" data-page="homepage">Homepage</button>
         <button type="button" class="nav-btn" data-page="genres">Genres</button>
         <button type="button" class="nav-btn" data-page="notifications">Notifications</button>
+        <button type="button" class="nav-btn" data-page="reservations">Reservations</button>
         <button type="button" class="nav-btn" data-page="settings">Settings</button>
         <button type="button" class="nav-btn" data-page="security">Security</button>
       </nav>
@@ -337,9 +319,6 @@
         <button type="button" id="logoutButton" class="small">Sign Out</button>
       </header>
 
-      <!-- =========================================================
-           04. BOOKS HTML
-           ========================================================= -->
       <section id="booksPage" class="admin-page hidden">
         <div class="page-head">
           <div>
@@ -409,7 +388,7 @@
               <label for="bookDescription">Description</label>
               <textarea id="bookDescription"></textarea>
             </div>
-                       <div class="wide inline-checks">
+            <div class="wide inline-checks">
               <label><input id="bookFeatured" type="checkbox"> Featured</label>
               <label><input id="bookBeyondGenre" type="checkbox"> Beyond the Genres</label>
               <label><input id="bookEditorsPick" type="checkbox"> Editor’s Pick</label>
@@ -426,10 +405,7 @@
 
         <div id="bookList" class="card-grid"></div>
       </section>
-      
-           <!-- =========================================================
-           05. CHAPTERS HTML
-           ========================================================= -->
+
       <section id="tab-chapters" class="admin-tab admin-page chapter-studio-card hidden">
         <div class="page-head">
           <div>
@@ -608,10 +584,6 @@
         </div>
       </section>
 
-     
-      <!-- =========================================================
-           06. FRONT MATTER HTML
-           ========================================================= -->
       <section id="frontMatterPage" class="admin-page hidden">
         <div class="page-head">
           <div>
@@ -742,10 +714,6 @@
         <div id="frontMatterList" class="card-grid"></div>
       </section>
 
-      
-            <!-- =========================================================
-           07. MEDIA HTML
-           ========================================================= -->
       <section id="mediaPage" class="admin-page hidden">
         <h2>Media Library</h2>
         <p class="muted">Review, upload, and manage images in the book-covers bucket, and choose images for Top Picks, Featured Books, or Coming Soon.</p>
@@ -783,10 +751,6 @@
         </div>
       </section>
 
-     
-      <!-- =========================================================
-           08. REVIEWS HTML
-           ========================================================= -->
       <section id="reviewsPage" class="admin-page hidden">
         <h2>Reader Reviews</h2>
         <p class="muted">Moderate submitted reviews and reader discussion answers.</p>
@@ -795,9 +759,6 @@
         <div id="reviewsList" class="card-grid"></div>
       </section>
 
-      <!-- =========================================================
-           09. HOMEPAGE HTML
-           ========================================================= -->
       <section id="homepagePage" class="admin-page hidden">
         <h2>Homepage Sections</h2>
         <p class="muted">Preview which books and cover images appear in each homepage collection. Use the arrows to change section order.</p>
@@ -810,9 +771,6 @@
         <div id="homepageContent"></div>
       </section>
 
-      <!-- =========================================================
-           10. GENRES HTML
-           ========================================================= -->
       <section id="genresPage" class="admin-page hidden">
         <div class="gm-header">
           <div>
@@ -874,9 +832,6 @@
         </div>
       </section>
 
-      <!-- =========================================================
-           11. NOTIFICATIONS HTML
-           ========================================================= -->
       <section id="notificationsPage" class="admin-page hidden">
         <h2>Notification & Interest Settings</h2>
         <p class="muted">Control which books display Notify Me / free-interest and Pre-order options.</p>
@@ -885,9 +840,28 @@
         <div id="notificationsContent" class="card-grid"></div>
       </section>
 
-      <!-- =========================================================
-           12. SETTINGS HTML
-           ========================================================= -->
+      <section id="reservationsPage" class="admin-page hidden">
+        <div class="page-head">
+          <div>
+            <h2>Book Reservations &amp; Replies</h2>
+            <p class="muted">View Coming Soon interest, Book Now click counts, and reply directly to readers.</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" id="refreshReservations">Refresh</button>
+          </div>
+        </div>
+
+        <div id="reservationStatusTabs" class="status-tabs">
+          <button type="button" class="tab active" data-res-filter="all">All</button>
+          <button type="button" class="tab" data-res-filter="new">New</button>
+          <button type="button" class="tab" data-res-filter="replied">Replied</button>
+        </div>
+
+        <div id="reservationsMessage" class="message" aria-live="polite"></div>
+        <div id="reservationsClicksSummary" class="stat-grid"></div>
+        <div id="reservationsList" style="display:grid;gap:12px;margin-top:14px;"></div>
+      </section>
+
       <section id="settingsPage" class="admin-page hidden">
         <h2>Site Overview</h2>
         <p class="muted">A quick summary of your publishing dashboard.</p>
@@ -896,9 +870,6 @@
         <div id="settingsContent"></div>
       </section>
 
-      <!-- =========================================================
-           13. SECURITY HTML
-           ========================================================= -->
       <section id="securityPage" class="admin-page hidden">
         <h2>Account & Security</h2>
         <div id="securityContent" class="panel"></div>
@@ -915,9 +886,6 @@
     </main>
   </div>
 
-  <!-- =========================================================
-       14. SHARED ADMIN CORE JAVASCRIPT
-       ========================================================= -->
   <script>
   (() => {
     'use strict';
@@ -973,6 +941,7 @@
       homepage: 'homepagePage',
       genres: 'genresPage',
       notifications: 'notificationsPage',
+      reservations: 'reservationsPage',
       settings: 'settingsPage',
       security: 'securityPage'
     };
@@ -1014,6 +983,7 @@
         homepage: () => window.AdminHomepage?.load?.(),
         genres: () => window.AdminGenres?.load?.(),
         notifications: () => window.AdminNotifications?.load?.(),
+        reservations: () => window.AdminReservations?.load?.(),
         settings: () => window.AdminSettings?.load?.(),
         security: () => window.AdminSecurity?.load?.()
       };
@@ -1034,9 +1004,6 @@
   })();
   </script>
 
-  <!-- =========================================================
-       15. LOGIN & SESSION JAVASCRIPT
-       ========================================================= -->
   <script>
   (() => {
     'use strict';
@@ -1135,9 +1102,6 @@
   })();
   </script>
 
-  <!-- =========================================================
-       16. BOOKS MANAGER JAVASCRIPT
-       ========================================================= -->
   <script>
   window.AdminBooks = (() => {
     'use strict';
@@ -1241,7 +1205,7 @@
             <p>${escapeHTML(b.main_genre || 'Uncategorized')}${b.subgenre ? ' · ' + escapeHTML(b.subgenre) : ''}</p>
             ${b.deleted_at ? statusBadge('trash') : statusBadge(b.publication_status || 'draft')}
             <p class="hint">Order: ${Number(b.display_order || 0)}${b.is_featured ? ' · Featured' : ''}${b.is_beyond_genre ? ' · Beyond the Genres' : ''}${b.is_editors_pick ? " · Editor's Pick" : ''}</p>
-             <div class="item-actions">
+            <div class="item-actions">
               ${b.deleted_at
                 ? makeButton('Restore', 'restore') + makeButton('Delete Permanently', 'purge', 'danger')
                 : makeButton('Edit', 'edit') +
@@ -1396,10 +1360,9 @@
           display_order: Number($('bookOrder').value) || 0,
           description: $('bookDescription').value.trim() || null,
           cover_url: finalCoverUrl,
-         is_featured: $('bookFeatured').checked,
-         is_beyond_genre: $('bookBeyondGenre').checked,
-         is_editors_pick: $('bookEditorsPick').checked,
-
+          is_featured: $('bookFeatured').checked,
+          is_beyond_genre: $('bookBeyondGenre').checked,
+          is_editors_pick: $('bookEditorsPick').checked,
           allow_free_interest: $('bookFreeInterest').checked,
           allow_pre_order: $('bookPreorder').checked,
           deleted_at: null,
@@ -1500,9 +1463,6 @@
   })();
   </script>
 
-   <!-- =========================================================
-       17. CHAPTERS MANAGER JAVASCRIPT
-       ========================================================= -->
   <script>
   window.AdminChapters = (() => {
     'use strict';
@@ -1713,7 +1673,6 @@
       els.contentEditor.focus({ preventScroll: true });
 
       if (!range.collapsed) {
-        // Highlighted text: extract, strip conflicting font/size, wrap in one span
         const work = range.cloneRange();
         const frag = work.extractContents();
         const temp = document.createElement('div');
@@ -1727,14 +1686,12 @@
 
         work.insertNode(span);
 
-        // Merge adjacent identical spans if any
         const nextRange = document.createRange();
         nextRange.selectNodeContents(span);
         sel.removeAllRanges();
         sel.addRange(nextRange);
         snapshotSelection();
       } else {
-        // Collapsed caret: update enclosing line/block if clean, else insert caret span
         const startEl = range.startContainer.nodeType === Node.ELEMENT_NODE
           ? range.startContainer
           : range.startContainer.parentElement;
@@ -2196,12 +2153,6 @@
   })();
   </script>
 
-
- 
-  
-  <!-- =========================================================
-       18. FRONT MATTER MANAGER JAVASCRIPT
-       ========================================================= -->
   <script>
   window.AdminFrontMatter = (() => {
     'use strict';
@@ -2603,10 +2554,6 @@
   })();
   </script>
 
-
-   <!-- =========================================================
-       19. MEDIA MANAGER JAVASCRIPT
-       ========================================================= -->
   <script>
   window.AdminMedia = (() => {
     'use strict';
@@ -2884,10 +2831,6 @@
   })();
   </script>
 
-  
-  <!-- =========================================================
-       20. REVIEWS MANAGER JAVASCRIPT
-       ========================================================= -->
   <script>
   window.AdminReviews = (() => {
     'use strict';
@@ -2979,9 +2922,6 @@
   })();
   </script>
 
-  <!-- =========================================================
-       21. HOMEPAGE MANAGER JAVASCRIPT
-       ========================================================= -->
   <script>
   window.AdminHomepage = (() => {
     'use strict';
@@ -3000,8 +2940,8 @@
 
     function booksFor(section) {
       const active = adminBooks.filter(b => !b.deleted_at);
-     if (section === 'Featured Books') return active.filter(b => b.is_featured);
-     if (section === 'Beyond the Genres') return active.filter(b => b.is_beyond_genre);
+      if (section === 'Featured Books') return active.filter(b => b.is_featured);
+      if (section === 'Beyond the Genres') return active.filter(b => b.is_beyond_genre);
       if (section === 'New Releases') return [...active].filter(b => b.publication_status === 'published')
         .sort((a, b) => new Date(b.release_date || b.created_at) - new Date(a.release_date || a.created_at)).slice(0, 8);
       if (section === 'Coming Soon') return active.filter(b => b.publication_status === 'coming_soon');
@@ -3029,11 +2969,11 @@
                       <p>${escapeHTML(b.main_genre || '')}${b.subgenre ? ' · ' + escapeHTML(b.subgenre) : ''}</p>
                       ${statusBadge(b.publication_status)}
                       <div class="inline-checks">
-                    <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_featured" ${b.is_featured ? 'checked' : ''}> Featured</label>
-                   <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_beyond_genre" ${b.is_beyond_genre ? 'checked' : ''}> Beyond the Genres</label>
-                  <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_editors_pick" ${b.is_editors_pick ? 'checked' : ''}> Editor’s Pick</label>
-                    </div>
-                    <div class="item-actions"><button type="button" class="small" data-editbook="${escapeHTML(b.id)}">Edit in Books</button></div>
+                        <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_featured" ${b.is_featured ? 'checked' : ''}> Featured</label>
+                        <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_beyond_genre" ${b.is_beyond_genre ? 'checked' : ''}> Beyond the Genres</label>
+                        <label><input type="checkbox" data-book="${escapeHTML(b.id)}" data-field="is_editors_pick" ${b.is_editors_pick ? 'checked' : ''}> Editor’s Pick</label>
+                      </div>
+                      <div class="item-actions"><button type="button" class="small" data-editbook="${escapeHTML(b.id)}">Edit in Books</button></div>
                     </article>
                   `;
                 }).join('')
@@ -3087,9 +3027,6 @@
   })();
   </script>
 
-  <!-- =========================================================
-       22. GENRES MANAGER JAVASCRIPT
-       ========================================================= -->
   <script>
   window.AdminGenres = (() => {
     'use strict';
@@ -3364,9 +3301,6 @@
   })();
   </script>
 
-  <!-- =========================================================
-       23. NOTIFICATIONS MANAGER JAVASCRIPT
-       ========================================================= -->
   <script>
   window.AdminNotifications = (() => {
     'use strict';
@@ -3410,9 +3344,163 @@
   })();
   </script>
 
-  <!-- =========================================================
-       24. SETTINGS MANAGER JAVASCRIPT
-       ========================================================= -->
+  <script>
+  window.AdminReservations = (() => {
+    'use strict';
+
+    let rows = [];
+    let clicks = [];
+    let filter = 'all';
+
+    function renderClicksSummary() {
+      const box = $('reservationsClicksSummary');
+      if (!box) return;
+      if (!clicks.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = clicks.map(c => `
+        <div class="stat">
+          <strong>${Number(c.click_count || 0)}</strong>
+          <span>${escapeHTML(c.book_title || c.book_key)} clicks</span>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      const list = $('reservationsList');
+      if (!list) return;
+
+      const shown = rows.filter(r => {
+        const st = r.status || 'new';
+        return filter === 'all' ? true : st === filter;
+      });
+
+      if (!shown.length) {
+        list.innerHTML = '<div class="empty">No reservations in this view.</div>';
+        return;
+      }
+
+      list.innerHTML = shown.map(r => {
+        const st = r.status || 'new';
+        const date = r.created_at ? new Date(r.created_at).toLocaleString() : '';
+        return `
+          <article class="item-card" data-res-id="${escapeHTML(r.id)}">
+            <div class="section-row">
+              <div>
+                <h3>${escapeHTML(r.book_title || 'Untitled')}</h3>
+                <p class="hint">${escapeHTML(r.reader_name || 'Reader')} · <a href="mailto:${escapeHTML(r.reader_email)}" class="gold">${escapeHTML(r.reader_email)}</a> · ${escapeHTML(date)}</p>
+              </div>
+              ${statusBadge(st === 'replied' ? 'published' : 'pending')}
+            </div>
+            ${r.notes ? `<div class="review-answer"><b>Reader note:</b> ${escapeHTML(r.notes)}</div>` : ''}
+            ${r.admin_reply ? `<div class="review-answer"><b>Last reply:</b> ${escapeHTML(r.admin_reply)}</div>` : ''}
+            <label for="reply_${escapeHTML(r.id)}">Reply to reader</label>
+            <textarea id="reply_${escapeHTML(r.id)}" class="reply-input" rows="2" placeholder="Write your reply..."></textarea>
+            <div class="item-actions">
+              <button
+                type="button"
+                class="primary small"
+                data-send-reply="${escapeHTML(r.id)}"
+                data-email="${escapeHTML(r.reader_email)}"
+                data-name="${escapeHTML(r.reader_name || '')}"
+                data-book="${escapeHTML(r.book_title || '')}"
+              >Send Reply</button>
+              <span class="message reply-feedback" aria-live="polite"></span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function load() {
+      setMessage('reservationsMessage', 'Loading reservations...');
+      const [resQuery, clicksQuery] = await Promise.all([
+        db.from('book_reservations').select('*').order('created_at', { ascending: false }),
+        db.from('book_booking_clicks').select('*').order('click_count', { ascending: false })
+      ]);
+
+      if (resQuery.error) {
+        setMessage('reservationsMessage', 'Could not load reservations: ' + resQuery.error.message);
+        return;
+      }
+
+      rows = resQuery.data || [];
+      clicks = clicksQuery.error ? [] : (clicksQuery.data || []);
+      renderClicksSummary();
+      render();
+      setMessage('reservationsMessage', `${rows.length} reservation(s) loaded.`);
+    }
+
+    $('refreshReservations')?.addEventListener('click', load);
+
+    $('reservationStatusTabs')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-res-filter]');
+      if (!btn) return;
+      filter = btn.dataset.resFilter;
+      document.querySelectorAll('#reservationStatusTabs .tab').forEach(t => {
+        t.classList.toggle('active', t === btn);
+      });
+      render();
+    });
+
+    $('reservationsList')?.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-send-reply]');
+      if (!btn) return;
+
+      const card = btn.closest('[data-res-id]');
+      const textarea = card?.querySelector('.reply-input');
+      const feedback = card?.querySelector('.reply-feedback');
+      const replyMessage = textarea?.value.trim();
+
+      if (!replyMessage) {
+        if (feedback) feedback.textContent = 'Enter a reply first.';
+        return;
+      }
+
+      btn.disabled = true;
+      if (feedback) feedback.textContent = 'Sending...';
+
+      const { error: fnError } = await db.functions.invoke('reply-reservation', {
+        body: {
+          reader_email: btn.dataset.email,
+          reader_name: btn.dataset.name,
+          book_title: btn.dataset.book,
+          reply_message: replyMessage
+        }
+      });
+
+      if (fnError) {
+        btn.disabled = false;
+        if (feedback) feedback.textContent = 'Send failed: ' + fnError.message;
+        return;
+      }
+
+      const { error: dbError } = await db
+        .from('book_reservations')
+        .update({
+          status: 'replied',
+          admin_reply: replyMessage,
+          replied_at: new Date().toISOString()
+        })
+        .eq('id', btn.dataset.sendReply);
+
+      btn.disabled = false;
+
+      if (dbError) {
+        if (feedback) feedback.textContent = 'Sent, but status update failed: ' + dbError.message;
+        return;
+      }
+
+      if (textarea) textarea.value = '';
+      if (feedback) feedback.textContent = 'Reply sent ✓';
+      await load();
+    });
+
+    return { load };
+  })();
+  </script>
+
   <script>
   window.AdminSettings = (() => {
     'use strict';
@@ -3452,9 +3540,6 @@
   })();
   </script>
 
-  <!-- =========================================================
-       25. SECURITY MANAGER JAVASCRIPT
-       ========================================================= -->
   <script>
   window.AdminSecurity = (() => {
     'use strict';
@@ -3545,4 +3630,3 @@
   </script>
 </body>
 </html>
-```[cite: 5]
