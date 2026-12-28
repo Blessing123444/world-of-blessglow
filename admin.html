@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -78,7 +78,7 @@
     .item-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 13px; min-width: 0; }
     .item-card h3 { margin: 0 0 5px; font-size: 15px; }
     .item-card p { margin: 6px 0; color: var(--muted); overflow-wrap: anywhere; }
-    .item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
     .cover {
       width: 66px; height: 88px; object-fit: cover; border-radius: 7px;
       background: #25252d; float: left; margin: 0 12px 8px 0;
@@ -3406,6 +3406,11 @@
                 data-name="${escapeHTML(r.reader_name || '')}"
                 data-book="${escapeHTML(r.book_title || '')}"
               >Send Reply</button>
+              <button
+                type="button"
+                class="danger small"
+                data-delete-res="${escapeHTML(r.id)}"
+              >Delete Permanently</button>
               <span class="message reply-feedback" aria-live="polite"></span>
             </div>
           </article>
@@ -3445,6 +3450,22 @@
     });
 
     $('reservationsList')?.addEventListener('click', async e => {
+      const delBtn = e.target.closest('[data-delete-res]');
+      if (delBtn) {
+        const resId = delBtn.dataset.deleteRes;
+        if (!confirm('Permanently delete this reservation and its reply? This cannot be undone.')) return;
+        delBtn.disabled = true;
+        const { error } = await db.from('book_reservations').delete().eq('id', resId);
+        delBtn.disabled = false;
+        if (error) {
+          setMessage('reservationsMessage', 'Permanent delete failed: ' + error.message);
+          return;
+        }
+        setMessage('reservationsMessage', 'Reservation permanently deleted.');
+        await load();
+        return;
+      }
+
       const btn = e.target.closest('[data-send-reply]');
       if (!btn) return;
 
@@ -3452,27 +3473,37 @@
       const textarea = card?.querySelector('.reply-input');
       const feedback = card?.querySelector('.reply-feedback');
       const replyMessage = textarea?.value.trim();
+      const reservationId = btn.dataset.sendReply;
+      const readerEmail = (btn.dataset.email || '').trim();
+      const readerName = btn.dataset.name || '';
+      const bookTitle = btn.dataset.book || '';
 
       if (!replyMessage) {
         if (feedback) feedback.textContent = 'Enter a reply first.';
+        return;
+      }
+      if (!readerEmail) {
+        if (feedback) feedback.textContent = 'Missing reader email.';
         return;
       }
 
       btn.disabled = true;
       if (feedback) feedback.textContent = 'Sending...';
 
-      const { error: fnError } = await db.functions.invoke('reply-reservation', {
+      const { data: fnData, error: fnError } = await db.functions.invoke('reply-reservation', {
         body: {
-          reader_email: btn.dataset.email,
-          reader_name: btn.dataset.name,
-          book_title: btn.dataset.book,
+          reservation_id: reservationId,
+          reader_email: readerEmail,
+          reader_name: readerName,
+          book_title: bookTitle,
           reply_message: replyMessage
         }
       });
 
-      if (fnError) {
+      if (fnError || fnData?.ok === false || fnData?.error) {
         btn.disabled = false;
-        if (feedback) feedback.textContent = 'Send failed: ' + fnError.message;
+        const errMsg = fnData?.error || fnError?.message || 'Email delivery failed.';
+        if (feedback) feedback.textContent = 'Send failed: ' + errMsg;
         return;
       }
 
@@ -3483,7 +3514,7 @@
           admin_reply: replyMessage,
           replied_at: new Date().toISOString()
         })
-        .eq('id', btn.dataset.sendReply);
+        .eq('id', reservationId);
 
       btn.disabled = false;
 
@@ -3493,7 +3524,7 @@
       }
 
       if (textarea) textarea.value = '';
-      if (feedback) feedback.textContent = 'Reply sent ✓';
+      if (feedback) feedback.textContent = 'Message sent ✓';
       await load();
     });
 
