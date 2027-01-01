@@ -590,7 +590,7 @@ async function loadReviews(bookId) {
   const list = document.getElementById("reviewList");
   const { data, error } = await db
     .from("book_reviews")
-    .select("reader_name,rating,comment,created_at")
+    .select("display_name,rating,review_text,created_at")
     .eq("book_id", bookId)
     .eq("is_approved", true)
     .order("created_at", { ascending: false })
@@ -602,8 +602,8 @@ async function loadReviews(bookId) {
   }
   list.innerHTML = data.map(r => `
     <article class="review-item">
-      <strong>${esc(r.reader_name)}</strong> · <span>${"★".repeat(Number(r.rating) || 5)}</span>
-      <p style="margin:6px 0 0;color:var(--muted);">${esc(r.comment)}</p>
+      <strong>${esc(r.display_name || "Reader")}</strong> · <span>${"★".repeat(Number(r.rating) || 5)}</span>
+      <p style="margin:6px 0 0;color:var(--muted);">${esc(r.review_text || "")}</p>
     </article>
   `).join("");
 }
@@ -767,15 +767,20 @@ document.getElementById("readerReviewForm").addEventListener("submit", async e =
   const feedback = document.getElementById("reviewFeedback");
 
   localStorage.setItem("mythoria_reader_name", name);
-  const { error } = await db.from("book_reviews").insert({
+  const payload = {
     book_id: currentBook.id,
-    reader_name: name,
+    book_slug: currentBook.slug || slug || null,
+    display_name: name,
     rating,
-    comment,
+    review_text: comment,
+    status: "pending",
     is_approved: false
-  });
+  };
+
+  const { error } = await db.from("book_reviews").insert(payload);
   if (error) {
-    feedback.textContent = "Could not post right now.";
+    console.error("Review insert failed:", error);
+    feedback.textContent = error.message || "Could not post right now.";
     return;
   }
   e.target.reset();
