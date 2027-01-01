@@ -405,7 +405,7 @@
     <a class="brand" href="index.html"><span>MYTHORIA</span></a>
     <p>Beyond Stories. Into Worlds.</p>
   </div>
-  <p class="copyright">© 2026 MYTHORIA. All rights reserved.</p>
+  <p class="copyright">© 2027 MYTHORIA. All rights reserved.</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -597,7 +597,7 @@ async function loadReviews(bookId) {
     .limit(12);
 
   if (error || !data?.length) {
-    list.innerHTML = '<p class="empty-state">No comments yet — be the first to share your thoughts.</p>';
+    list.innerHTML = '<p class="empty-state">No approved comments yet — be the first to share your thoughts.</p>';
     return;
   }
   list.innerHTML = data.map(r => `
@@ -772,7 +772,7 @@ document.getElementById("readerReviewForm").addEventListener("submit", async e =
     reader_name: name,
     rating,
     comment,
-    is_approved: true
+    is_approved: false
   });
   if (error) {
     feedback.textContent = "Could not post right now.";
@@ -782,7 +782,7 @@ document.getElementById("readerReviewForm").addEventListener("submit", async e =
   document.getElementById("reviewerName").value = name;
   document.getElementById("star5").checked = true;
   syncStarLabel();
-  feedback.textContent = "Comment posted!";
+  feedback.textContent = "Sent for approval — it will appear once accepted in admin.";
   loadReviews(currentBook.id);
 });
 
