@@ -181,6 +181,34 @@
   margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line);
 }
 .review-form { display: grid; gap: 12px; max-width: 540px; margin-bottom: 22px; }
+
+/* Interactive 5-star picker */
+.star-picker-wrap {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.star-picker {
+  display: inline-flex; flex-direction: row-reverse; gap: 4px;
+}
+.star-picker input {
+  position: absolute; opacity: 0; pointer-events: none;
+}
+.star-picker label {
+  font-size: 2rem; line-height: 1; cursor: pointer;
+  color: rgba(212, 175, 55, 0.25);
+  transition: color 0.14s ease, transform 0.14s ease;
+  user-select: none;
+}
+.star-picker label:hover,
+.star-picker label:hover ~ label,
+.star-picker input:checked ~ label {
+  color: #f5d061;
+  text-shadow: 0 0 12px rgba(245, 208, 97, 0.45);
+}
+.star-picker label:hover { transform: scale(1.1); }
+.star-rating-label {
+  font-size: 0.88rem; color: #cbb88a;
+}
+
 .review-item {
   background: var(--panel); border: 1px solid rgba(255,255,255,0.08);
   border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
@@ -337,13 +365,21 @@
         <h2>Reader Ratings &amp; Comments</h2>
         <form class="review-form" id="readerReviewForm">
           <input type="text" id="reviewerName" required maxlength="30" placeholder="Your name (no sign-in needed)">
-          <select id="reviewStars">
-            <option value="5">★★★★★ (5)</option>
-            <option value="4">★★★★☆ (4)</option>
-            <option value="3">★★★☆☆ (3)</option>
-            <option value="2">★★☆☆☆ (2)</option>
-            <option value="1">★☆☆☆☆ (1)</option>
-          </select>
+          <div class="star-picker-wrap">
+            <div class="star-picker" role="radiogroup" aria-label="Rate this story from 1 to 5 stars">
+              <input type="radio" id="star5" name="reviewStars" value="5" checked>
+              <label for="star5" title="5 stars">★</label>
+              <input type="radio" id="star4" name="reviewStars" value="4">
+              <label for="star4" title="4 stars">★</label>
+              <input type="radio" id="star3" name="reviewStars" value="3">
+              <label for="star3" title="3 stars">★</label>
+              <input type="radio" id="star2" name="reviewStars" value="2">
+              <label for="star2" title="2 stars">★</label>
+              <input type="radio" id="star1" name="reviewStars" value="1">
+              <label for="star1" title="1 star">★</label>
+            </div>
+            <span class="star-rating-label" id="starRatingLabel">5 / 5 stars</span>
+          </div>
           <textarea id="reviewText" rows="3" required maxlength="400" placeholder="Leave a comment on this story..."></textarea>
           <button type="submit" class="btn btn-gold">Post Comment</button>
           <p id="reviewFeedback" class="reader-status"></p>
@@ -396,6 +432,7 @@ const progressLabel = document.getElementById("progressLabel");
 const settingsDrawer = document.getElementById("settingsDrawer");
 const drawerBackdrop = document.getElementById("drawerBackdrop");
 const openSettingsBtn = document.getElementById("openSettingsBtn");
+const starRatingLabel = document.getElementById("starRatingLabel");
 
 let currentBook = null;
 let chapters = [];
@@ -406,6 +443,12 @@ let activeGenreFilter = "All";
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
+
+function syncStarLabel() {
+  const checked = document.querySelector('input[name="reviewStars"]:checked');
+  const val = checked ? Number(checked.value) : 5;
+  starRatingLabel.textContent = `${val} / 5 ${val === 1 ? "star" : "stars"}`;
+}
 
 function setDrawerOpen(open) {
   settingsDrawer.classList.toggle("is-open", open);
@@ -672,6 +715,10 @@ async function loadReader() {
   }
 }
 
+document.querySelectorAll('input[name="reviewStars"]').forEach(radio => {
+  radio.addEventListener("change", syncStarLabel);
+});
+
 document.getElementById("chapterSelect").addEventListener("change", e => {
   currentIndex = chapters.findIndex(ch => String(ch.id) === String(e.target.value));
   updateChapter();
@@ -714,7 +761,8 @@ document.getElementById("readerReviewForm").addEventListener("submit", async e =
   e.preventDefault();
   if (!currentBook) return;
   const name = document.getElementById("reviewerName").value.trim();
-  const rating = Number(document.getElementById("reviewStars").value);
+  const checkedStar = document.querySelector('input[name="reviewStars"]:checked');
+  const rating = checkedStar ? Number(checkedStar.value) : 5;
   const comment = document.getElementById("reviewText").value.trim();
   const feedback = document.getElementById("reviewFeedback");
 
@@ -732,10 +780,13 @@ document.getElementById("readerReviewForm").addEventListener("submit", async e =
   }
   e.target.reset();
   document.getElementById("reviewerName").value = name;
+  document.getElementById("star5").checked = true;
+  syncStarLabel();
   feedback.textContent = "Comment posted!";
   loadReviews(currentBook.id);
 });
 
+syncStarLabel();
 bindDrawer();
 applyReaderPrefs();
 loadReader();
