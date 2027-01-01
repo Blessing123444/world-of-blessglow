@@ -2832,17 +2832,13 @@
     return { load, getSpotlightImages: () => ({ ...spotlightImages }) };
   })();
   </script>
-
   <script>
   window.AdminReviews = (() => {
     'use strict';
 
     let rows = [], filter = 'pending';
+    let bookTitlesBySlug = {};
     const filters = ['all', 'pending', 'approved', 'rejected', 'trash'];
-    const bookNames = {
-      'a-love-written-in-silence': 'A Love Written in Silence',
-      'behind-her-smile': 'Behind Her Smile: The Girl They Framed'
-    };
 
     function tabs() {
       $('reviewStatusTabs').innerHTML = filters.map(f =>
@@ -2852,8 +2848,12 @@
 
     async function load() {
       setMessage('reviewMessage', 'Loading reviews...');
-      const { data, error } = await db.from('book_reviews').select('*').order('created_at', { ascending: false });
+      const [{ data, error }, { data: books }] = await Promise.all([
+        db.from('book_reviews').select('*').order('created_at', { ascending: false }),
+        db.from('books').select('id,slug,title').is('deleted_at', null)
+      ]);
       if (error) throw error;
+      bookTitlesBySlug = Object.fromEntries((books || []).map(b => [b.slug, b.title]));
       rows = data || [];
       tabs();
       render();
@@ -2871,11 +2871,12 @@
               : '';
             const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
             const stars = Math.max(0, Math.min(5, Number(r.rating) || 0));
+            const bookLabel = bookTitlesBySlug[r.book_slug] || r.book_slug || 'Unknown book';
             return `
               <article class="item-card" data-id="${escapeHTML(r.id)}">
                 <h3>${escapeHTML(r.display_name || 'Reader')}</h3>
-                <p>${escapeHTML(bookNames[r.book_slug] || r.book_slug || 'Unknown book')}</p>
-                <p class="gold">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</p>
+                <p>${escapeHTML(bookLabel)}</p>
+                <p class="review-stars" aria-label="${stars} out of 5 stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</p>
                 ${statusBadge(r.deleted_at ? 'trash' : r.status)} <span class="hint">${escapeHTML(date)}</span>
                 <div class="review-answer">${escapeHTML(r.review_text || 'No written review.')}</div>
                 ${answerHTML}
@@ -2904,9 +2905,12 @@
           if (error) throw error;
           if (!data || !data.length) throw new Error('0 rows deleted (check RLS DELETE policy on book_reviews).');
         } else {
-          const patch = action === 'approve' ? { status: 'approved', deleted_at: null }
-            : action === 'reject' ? { status: 'rejected', deleted_at: null }
-            : action === 'trash' ? { deleted_at: new Date().toISOString() }
+          const patch = action === 'approve'
+            ? { status: 'approved', is_approved: true, deleted_at: null }
+            : action === 'reject'
+            ? { status: 'rejected', is_approved: false, deleted_at: null }
+            : action === 'trash'
+            ? { is_approved: false, deleted_at: new Date().toISOString() }
             : { deleted_at: null };
           const { error } = await db.from('book_reviews').update(patch).eq('id', r.id);
           if (error) throw error;
@@ -2925,6 +2929,7 @@
   })();
   </script>
 
+ 
   <script>
   window.AdminHomepage = (() => {
     'use strict';
