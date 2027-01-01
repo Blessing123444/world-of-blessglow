@@ -52,7 +52,7 @@
   content: ""; flex: 1; height: 1px; background: var(--line);
 }
 
-/* Gold Reading Progress Card */
+/* Gold Reading Progress Card (chapter-based) */
 .gold-progress-card {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -95,7 +95,7 @@
   border-radius: 999px;
   background: linear-gradient(90deg, #9d7419, #f5d061, #d4af37);
   box-shadow: 0 0 10px rgba(245, 208, 97, 0.55);
-  transition: width 0.08s linear;
+  transition: width 0.25s ease;
 }
 
 .reader-layout {
@@ -247,7 +247,7 @@
     <div class="reader-top-actions">
       <a class="btn btn-outline" href="books.html">← Back to Books</a>
       <div class="reader-top-right">
-        <span class="reader-status" id="progressLabel">0% read</span>
+        <span class="reader-status" id="progressLabel">0/0 chapters</span>
         <button type="button" class="btn btn-outline mobile-settings-btn" id="openSettingsBtn" aria-expanded="false" aria-controls="settingsDrawer">
           ⚙ Settings
         </button>
@@ -273,7 +273,7 @@
           <div class="gold-progress-bar" id="goldProgressBar"></div>
         </div>
         <div class="gold-progress-meta">
-          <span id="progressChapterLabel">Chapter 1</span>
+          <span id="progressChapterLabel">0 of 0 chapters</span>
           <span id="progressCompletedLabel">0% completed</span>
         </div>
       </div>
@@ -413,22 +413,47 @@ function setDrawerOpen(open) {
   openSettingsBtn.setAttribute("aria-expanded", String(open));
 }
 
-function progressKey() {
-  const ch = chapters[currentIndex];
-  return `mythoria_prog_${currentBook?.id || "book"}_${ch?.id || "0"}`;
+function readChaptersKey() {
+  return `mythoria_read_chapters_${currentBook?.id || "book"}`;
 }
 
-function updateScrollProgress() {
-  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-  const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 100;
-  const rounded = Math.round(pct);
-  progressBar.style.width = `${pct.toFixed(1)}%`;
-  progressPctBig.textContent = `${rounded}%`;
-  progressCompletedLabel.textContent = `${rounded}% completed`;
-  progressLabel.textContent = `${rounded}% read`;
-  if (currentBook && chapters[currentIndex]) {
-    localStorage.setItem(progressKey(), pct.toFixed(1));
+function getCompletedChapterIds() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(readChaptersKey()) || "[]");
+    return Array.isArray(raw) ? raw.map(String) : [];
+  } catch (_) {
+    return [];
   }
+}
+
+function markChapterCompleted(chapterId) {
+  if (!currentBook || !chapterId) return;
+  const ids = new Set(getCompletedChapterIds());
+  ids.add(String(chapterId));
+  localStorage.setItem(readChaptersKey(), JSON.stringify([...ids]));
+  renderChapterProgress();
+}
+
+function renderChapterProgress() {
+  const total = chapters.length;
+  if (!total) {
+    progressBar.style.width = "0%";
+    progressPctBig.textContent = "0%";
+    progressChapterLabel.textContent = "0 of 0 chapters";
+    progressCompletedLabel.textContent = "0% completed";
+    progressLabel.textContent = "0/0 chapters";
+    return;
+  }
+
+  const chapterIdSet = new Set(chapters.map(ch => String(ch.id)));
+  const completedCount = getCompletedChapterIds().filter(id => chapterIdSet.has(id)).length;
+  const pct = Math.round((completedCount / total) * 100);
+
+  progressBar.style.width = `${pct}%`;
+  progressPctBig.textContent = `${pct}%`;
+  progressChapterLabel.textContent = `${completedCount} of ${total} chapters`;
+  progressCompletedLabel.textContent = `${pct}% completed`;
+  progressLabel.textContent = `${completedCount}/${total} chapters`;
 }
 
 function applyReaderPrefs() {
@@ -497,7 +522,6 @@ function updateChapter() {
   const prefix = chapter.heading_emoji ? `${chapter.heading_emoji} ` : "";
   document.getElementById("chapterTitle").textContent =
     chapter.title ? `${prefix}${chapter.title}` : `Chapter ${chapter.chapter_number}`;
-  progressChapterLabel.textContent = `Chapter ${chapter.chapter_number}`;
 
   if (chapter.content_html) {
     contentEl.classList.remove("is-plain-text");
@@ -515,14 +539,8 @@ function updateChapter() {
   url.searchParams.set("chapter", chapter.chapter_number);
   history.replaceState({}, "", url);
 
-  const savedPct = parseFloat(localStorage.getItem(progressKey()) || "0");
-  if (savedPct > 0) {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    window.scrollTo({ top: (savedPct / 100) * maxScroll, behavior: "instant" });
-  } else {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
-  updateScrollProgress();
+  window.scrollTo({ top: 0, behavior: "instant" });
+  renderChapterProgress();
 }
 
 async function loadReviews(bookId) {
@@ -621,6 +639,7 @@ async function loadReader() {
     if (book.publication_status === "coming_soon") {
       emptyMessage.textContent = "This story is coming soon.";
       emptyMessage.hidden = false;
+      renderChapterProgress();
       return;
     }
 
@@ -634,6 +653,7 @@ async function loadReader() {
     if (error) throw error;
 
     chapters = data || [];
+    renderChapterProgress();
     if (!chapters.length) { emptyMessage.hidden = false; return; }
 
     chapterArea.hidden = false;
@@ -660,8 +680,19 @@ document.getElementById("previousChapter").addEventListener("click", () => {
   if (currentIndex > 0) { currentIndex--; updateChapter(); }
 });
 document.getElementById("nextChapter").addEventListener("click", () => {
+  const currentCh = chapters[currentIndex];
+  if (currentCh) markChapterCompleted(currentCh.id);
   if (currentIndex < chapters.length - 1) { currentIndex++; updateChapter(); }
 });
+
+window.addEventListener("scroll", () => {
+  const ch = chapters[currentIndex];
+  if (!ch) return;
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  if (maxScroll <= 0 || window.scrollY / maxScroll >= 0.85) {
+    markChapterCompleted(ch.id);
+  }
+}, { passive: true });
 
 document.getElementById("genrePills").addEventListener("click", e => {
   const pill = e.target.closest("[data-genre]");
@@ -705,7 +736,6 @@ document.getElementById("readerReviewForm").addEventListener("submit", async e =
   loadReviews(currentBook.id);
 });
 
-window.addEventListener("scroll", updateScrollProgress, { passive: true });
 bindDrawer();
 applyReaderPrefs();
 loadReader();
