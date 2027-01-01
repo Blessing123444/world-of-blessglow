@@ -8,13 +8,12 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600&family=Cinzel:wght@600;700&family=Dancing+Script:wght@500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Inter:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style.css">
 
 <style>
 :root {
-  --reader-font: Georgia, "Times New Roman", serif;
   --reader-size: 1.08rem;
   --reader-leading: 1.85;
   --reader-bg: #100e13;
@@ -30,28 +29,13 @@
   white-space: nowrap;
 }
 
-/* Gold reading progress bar docked under header */
-.gold-progress-track {
-  position: sticky;
-  top: 72px;
-  z-index: 35;
-  width: 100%;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.08);
-}
-.gold-progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #a67c1e, #f5d061, #d8b56a);
-  box-shadow: 0 0 10px rgba(216, 181, 106, 0.55);
-  transition: width 0.08s linear;
-}
-
 .reader { max-width: 1040px; margin: 36px auto 64px; padding: 0 20px; }
 .reader-top-actions {
   display: flex; justify-content: space-between; align-items: center;
   gap: 12px; flex-wrap: wrap; margin-bottom: 24px;
 }
+.reader-top-right { display: flex; align-items: center; gap: 10px; }
+
 .book-heading { text-align: center; margin-bottom: 28px; }
 .book-heading img {
   width: 150px; max-height: 225px; object-fit: cover;
@@ -66,6 +50,52 @@
 }
 .crown-divider::before, .crown-divider::after {
   content: ""; flex: 1; height: 1px; background: var(--line);
+}
+
+/* Gold Reading Progress Card */
+.gold-progress-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  margin: 18px 0 24px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 0%, rgba(240, 216, 120, 0.14), rgba(10, 9, 13, 0.96) 70%);
+  border: 1.5px solid rgba(212, 175, 55, 0.85);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.22), inset 0 0 12px rgba(212, 175, 55, 0.12);
+}
+.gold-progress-book {
+  font-size: 1.4rem;
+  padding-right: 14px;
+  border-right: 1px solid rgba(212, 175, 55, 0.45);
+  color: #f0d878;
+}
+.gold-progress-top,
+.gold-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.gold-progress-title { font-family: Georgia, serif; color: #f5f3eb; font-size: 1.05rem; }
+.gold-progress-pct { font-family: Georgia, serif; color: #f0d878; font-size: 1.35rem; }
+.gold-progress-meta { font-size: 0.85rem; color: #cbb88a; margin-top: 6px; }
+.gold-progress-rail {
+  height: 10px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  overflow: hidden;
+}
+.gold-progress-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9d7419, #f5d061, #d4af37);
+  box-shadow: 0 0 10px rgba(245, 208, 97, 0.55);
+  transition: width 0.08s linear;
 }
 
 .reader-layout {
@@ -84,11 +114,10 @@
 }
 .drawer button.is-active { background: var(--gold); color: #120f08; font-weight: 700; }
 
-/* Chapter column — inherits --reader-font, preserves inline admin fonts */
+/* Chapter column: preserves admin inline fonts & sizing */
 .chapter-content {
   background: var(--reader-bg);
   color: var(--reader-ink);
-  font-family: var(--reader-font);
   font-size: var(--reader-size);
   line-height: var(--reader-leading);
   border: 1px solid #302817;
@@ -97,27 +126,35 @@
   overflow-wrap: anywhere;
   min-height: 280px;
 }
-.chapter-content.is-plain-text { white-space: pre-wrap; }
-.chapter-content.force-reader-font,
-.chapter-content.force-reader-font * {
-  font-family: var(--reader-font) !important;
-}
+.chapter-content.is-plain-text { white-space: pre-wrap; font-family: "Lora", Georgia, serif; }
 
 .chapter-content img {
   display: block; width: auto; max-width: min(100%, 440px); max-height: 520px;
   margin: 24px auto; border-radius: 10px; border: 1px solid rgba(216, 181, 106, 0.25);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 .chapter-content img.chapter-img-side {
   float: right; max-width: 260px; max-height: 360px; margin: 6px 0 16px 22px;
 }
+.chapter-content figure.chapter-wide-media {
+  margin: 24px auto; max-width: 100%; text-align: center;
+}
+.chapter-content figure.chapter-wide-media img {
+  width: auto; max-width: 100%; max-height: none; margin: 0 auto;
+}
+.chapter-content figcaption {
+  margin-top: 8px; color: #cbb88a; font-size: 0.9rem; font-style: italic;
+}
 
-/* Reading Settings Drawer */
+/* Reading Settings Drawer (Font Style intentionally omitted) */
 .drawer {
   position: sticky; top: 92px;
   background: #111016; border: 1px solid var(--line);
-  border-radius: 12px; padding: 18px; display: grid; gap: 14px;
+  border-radius: 12px; padding: 18px; display: grid; gap: 16px;
 }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .drawer h3 { margin: 0; color: var(--gold); font-size: 1rem; }
+.drawer-close { display: none; padding: 4px 10px !important; }
 .drawer-group { display: grid; gap: 8px; }
 .drawer-group > span { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
 .drawer-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -126,8 +163,14 @@
   padding: 0 !important;
 }
 .swatch.is-active { border-color: var(--gold); box-shadow: 0 0 0 2px #08070b, 0 0 0 4px var(--gold); }
-.drawer-toggle { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--cream); }
-.drawer-toggle input { width: auto; margin: 0; }
+
+.drawer-backdrop {
+  display: none; position: fixed; inset: 0; z-index: 110;
+  background: rgba(6, 5, 10, 0.72);
+}
+.drawer-backdrop.is-open { display: block; }
+
+.mobile-settings-btn { display: none; }
 
 .reader-buttons { display: flex; justify-content: space-between; gap: 15px; margin-top: 22px; }
 .reader button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -150,11 +193,28 @@
 .genre-pill.is-active { background: var(--gold); color: #120f08; font-weight: 700; }
 
 @media (max-width: 900px) {
+  .mobile-settings-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .drawer-close { display: inline-flex; }
   .reader-layout { grid-template-columns: 1fr; }
-  .drawer { position: static; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(320px, 88vw);
+    height: 100vh;
+    z-index: 120;
+    border-radius: 14px 0 0 14px;
+    overflow-y: auto;
+    align-content: start;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+  }
+  .drawer.is-open { transform: translateX(0); }
+  .gold-progress-card { border-radius: 18px; }
 }
 @media (max-width: 600px) {
   .chapter-content { padding: 20px; }
+  .chapter-content img { max-width: 100%; max-height: 420px; }
   .chapter-content img.chapter-img-side { float: none; max-width: 100%; margin: 20px auto; }
   .reader-buttons button { flex: 1; }
 }
@@ -178,9 +238,7 @@
   </nav>
 </header>
 
-<div class="gold-progress-track" aria-hidden="true">
-  <div class="gold-progress-fill" id="goldProgressBar"></div>
-</div>
+<div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
 
 <main class="reader">
   <div id="loading" class="reader-message">Loading your story...</div>
@@ -188,7 +246,12 @@
   <div id="readerArea" hidden>
     <div class="reader-top-actions">
       <a class="btn btn-outline" href="books.html">← Back to Books</a>
-      <span class="reader-status" id="progressLabel">0% read</span>
+      <div class="reader-top-right">
+        <span class="reader-status" id="progressLabel">0% read</span>
+        <button type="button" class="btn btn-outline mobile-settings-btn" id="openSettingsBtn" aria-expanded="false" aria-controls="settingsDrawer">
+          ⚙ Settings
+        </button>
+      </div>
     </div>
 
     <section class="book-heading">
@@ -198,6 +261,23 @@
       <p id="bookDescription"></p>
       <div class="crown-divider" aria-hidden="true">♛</div>
     </section>
+
+    <div class="gold-progress-card" aria-label="Reading progress">
+      <div class="gold-progress-book" aria-hidden="true">📖</div>
+      <div>
+        <div class="gold-progress-top">
+          <span class="gold-progress-title">Reading Progress</span>
+          <span class="gold-progress-pct" id="progressPctBig">0%</span>
+        </div>
+        <div class="gold-progress-rail">
+          <div class="gold-progress-bar" id="goldProgressBar"></div>
+        </div>
+        <div class="gold-progress-meta">
+          <span id="progressChapterLabel">Chapter 1</span>
+          <span id="progressCompletedLabel">0% completed</span>
+        </div>
+      </div>
+    </div>
 
     <div id="chapterArea" hidden>
       <div class="reader-layout">
@@ -218,8 +298,11 @@
           </div>
         </div>
 
-        <aside class="drawer" aria-label="Reading settings">
-          <h3>Reading Settings</h3>
+        <aside class="drawer" id="settingsDrawer" aria-label="Reading settings">
+          <div class="drawer-head">
+            <h3>Reading Settings</h3>
+            <button type="button" class="drawer-close" id="closeSettingsBtn" aria-label="Close reading settings">✕</button>
+          </div>
 
           <div class="drawer-group">
             <span>Font Size</span>
@@ -228,19 +311,6 @@
               <button type="button" class="is-active" data-size="1.08rem">A</button>
               <button type="button" data-size="1.24rem">A+</button>
             </div>
-          </div>
-
-          <div class="drawer-group">
-            <span>Fallback Font Style</span>
-            <div class="drawer-row">
-              <button type="button" class="is-active" data-font="Georgia, 'Times New Roman', serif">Georgia</button>
-              <button type="button" data-font="'Arimo', sans-serif">Arimo</button>
-              <button type="button" data-font="'Playfair Display', serif">Playfair</button>
-            </div>
-            <label class="drawer-toggle">
-              <input type="checkbox" id="forceReaderFont">
-              Override admin fonts
-            </label>
           </div>
 
           <div class="drawer-group">
@@ -319,7 +389,13 @@ const chapterArea = document.getElementById("chapterArea");
 const emptyMessage = document.getElementById("emptyMessage");
 const contentEl = document.getElementById("chapterContent");
 const progressBar = document.getElementById("goldProgressBar");
+const progressPctBig = document.getElementById("progressPctBig");
+const progressCompletedLabel = document.getElementById("progressCompletedLabel");
+const progressChapterLabel = document.getElementById("progressChapterLabel");
 const progressLabel = document.getElementById("progressLabel");
+const settingsDrawer = document.getElementById("settingsDrawer");
+const drawerBackdrop = document.getElementById("drawerBackdrop");
+const openSettingsBtn = document.getElementById("openSettingsBtn");
 
 let currentBook = null;
 let chapters = [];
@@ -331,6 +407,12 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
 
+function setDrawerOpen(open) {
+  settingsDrawer.classList.toggle("is-open", open);
+  drawerBackdrop.classList.toggle("is-open", open);
+  openSettingsBtn.setAttribute("aria-expanded", String(open));
+}
+
 function progressKey() {
   const ch = chapters[currentIndex];
   return `mythoria_prog_${currentBook?.id || "book"}_${ch?.id || "0"}`;
@@ -339,51 +421,51 @@ function progressKey() {
 function updateScrollProgress() {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
   const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 100;
+  const rounded = Math.round(pct);
   progressBar.style.width = `${pct.toFixed(1)}%`;
-  progressLabel.textContent = `${Math.round(pct)}% read`;
+  progressPctBig.textContent = `${rounded}%`;
+  progressCompletedLabel.textContent = `${rounded}% completed`;
+  progressLabel.textContent = `${rounded}% read`;
   if (currentBook && chapters[currentIndex]) {
     localStorage.setItem(progressKey(), pct.toFixed(1));
   }
 }
 
 function applyReaderPrefs() {
-  const savedFont = localStorage.getItem("mythoria_reader_font");
-  const savedForce = localStorage.getItem("mythoria_force_font") === "true";
   const savedSize = localStorage.getItem("mythoria_reader_size");
   const savedLeading = localStorage.getItem("mythoria_reader_leading");
   const savedBg = localStorage.getItem("mythoria_reader_bg");
   const savedInk = localStorage.getItem("mythoria_reader_ink");
 
-  if (savedFont) document.documentElement.style.setProperty("--reader-font", savedFont);
-  if (savedSize) document.documentElement.style.setProperty("--reader-size", savedSize);
-  if (savedLeading) document.documentElement.style.setProperty("--reader-leading", savedLeading);
-  if (savedBg) document.documentElement.style.setProperty("--reader-bg", savedBg);
-  if (savedInk) document.documentElement.style.setProperty("--reader-ink", savedInk);
-
-  const forceBox = document.getElementById("forceReaderFont");
-  forceBox.checked = savedForce;
-  contentEl.classList.toggle("force-reader-font", savedForce);
+  if (savedSize) {
+    document.documentElement.style.setProperty("--reader-size", savedSize);
+    document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("is-active", b.dataset.size === savedSize));
+  }
+  if (savedLeading) {
+    document.documentElement.style.setProperty("--reader-leading", savedLeading);
+    document.querySelectorAll("[data-leading]").forEach(b => b.classList.toggle("is-active", b.dataset.leading === savedLeading));
+  }
+  if (savedBg && savedInk) {
+    document.documentElement.style.setProperty("--reader-bg", savedBg);
+    document.documentElement.style.setProperty("--reader-ink", savedInk);
+    document.querySelectorAll(".swatch").forEach(b => b.classList.toggle("is-active", b.dataset.bg === savedBg));
+  }
 
   const savedName = localStorage.getItem("mythoria_reader_name");
   if (savedName) document.getElementById("reviewerName").value = savedName;
 }
 
 function bindDrawer() {
+  openSettingsBtn.addEventListener("click", () => setDrawerOpen(!settingsDrawer.classList.contains("is-open")));
+  document.getElementById("closeSettingsBtn").addEventListener("click", () => setDrawerOpen(false));
+  drawerBackdrop.addEventListener("click", () => setDrawerOpen(false));
+
   document.querySelectorAll("[data-size]").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-size]").forEach(b => b.classList.remove("is-active"));
       btn.classList.add("is-active");
       document.documentElement.style.setProperty("--reader-size", btn.dataset.size);
       localStorage.setItem("mythoria_reader_size", btn.dataset.size);
-    });
-  });
-
-  document.querySelectorAll("[data-font]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-font]").forEach(b => b.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      document.documentElement.style.setProperty("--reader-font", btn.dataset.font);
-      localStorage.setItem("mythoria_reader_font", btn.dataset.font);
     });
   });
 
@@ -406,11 +488,6 @@ function bindDrawer() {
       localStorage.setItem("mythoria_reader_leading", btn.dataset.leading);
     });
   });
-
-  document.getElementById("forceReaderFont").addEventListener("change", e => {
-    contentEl.classList.toggle("force-reader-font", e.target.checked);
-    localStorage.setItem("mythoria_force_font", String(e.target.checked));
-  });
 }
 
 function updateChapter() {
@@ -420,6 +497,7 @@ function updateChapter() {
   const prefix = chapter.heading_emoji ? `${chapter.heading_emoji} ` : "";
   document.getElementById("chapterTitle").textContent =
     chapter.title ? `${prefix}${chapter.title}` : `Chapter ${chapter.chapter_number}`;
+  progressChapterLabel.textContent = `Chapter ${chapter.chapter_number}`;
 
   if (chapter.content_html) {
     contentEl.classList.remove("is-plain-text");
