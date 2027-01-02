@@ -576,8 +576,8 @@ function updateChapter() {
   const prefix = chapter.heading_emoji ? `${chapter.heading_emoji} ` : "";
   document.getElementById("chapterTitle").textContent =
     chapter.title ? `${prefix}${chapter.title}` : `Chapter ${chapter.chapter_number}`;
-
-   contentEl.style.backgroundColor = "";
+     const chapter1Bg = "#100e13"; // swap to Chapter 1's exact hex if different
+  contentEl.style.backgroundColor = chapter1Bg;
 
   if (chapter.content_html) {
     contentEl.classList.remove("is-plain-text");
@@ -589,7 +589,6 @@ function updateChapter() {
     contentEl.classList.add("is-plain-text");
     contentEl.textContent = chapter.content || "";
   }
-
   document.getElementById("chapterSelect").value = chapter.id;
   document.getElementById("previousChapter").disabled = currentIndex === 0;
   document.getElementById("nextChapter").disabled = currentIndex === chapters.length - 1;
