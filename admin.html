@@ -261,13 +261,18 @@
     #genresPage .gm-status { font-size: 11px; color: var(--gold, #d4af37); text-transform: uppercase; }
     #genresPage .gm-empty { padding: 25px; text-align: center; color: var(--muted, #999); }
        
-    .review-stars {
-      color: #f5d061;
-      letter-spacing: 2px;
-      font-size: 16px;
-      margin: 6px 0;
+        .review-stars {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #f5d061 !important;
+      font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1;
+      margin: 6px 0 10px;
       text-shadow: 0 0 8px rgba(245, 208, 97, 0.35);
     }
+
     
     @media (max-width: 800px) {
       .admin-shell { grid-template-columns: 1fr; }
@@ -2880,11 +2885,16 @@
             const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
             const stars = Math.max(0, Math.min(5, Number(r.rating) || 0));
             const bookLabel = bookTitlesBySlug[r.book_slug] || r.book_slug || 'Unknown book';
-            return `
+                        return `
               <article class="item-card" data-id="${escapeHTML(r.id)}">
                 <h3>${escapeHTML(r.display_name || 'Reader')}</h3>
                 <p>${escapeHTML(bookLabel)}</p>
                 <p class="review-stars" aria-label="${stars} out of 5 stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</p>
+
+              <article class="item-card" data-id="${escapeHTML(r.id)}">
+                <h3>${escapeHTML(r.display_name || 'Reader')}</h3>
+                <p>${escapeHTML(bookLabel)}</p>
+                
                 ${statusBadge(r.deleted_at ? 'trash' : r.status)} <span class="hint">${escapeHTML(date)}</span>
                 <div class="review-answer">${escapeHTML(r.review_text || 'No written review.')}</div>
                 ${answerHTML}
