@@ -577,9 +577,14 @@ function updateChapter() {
   document.getElementById("chapterTitle").textContent =
     chapter.title ? `${prefix}${chapter.title}` : `Chapter ${chapter.chapter_number}`;
 
+   contentEl.style.backgroundColor = "";
+
   if (chapter.content_html) {
     contentEl.classList.remove("is-plain-text");
-    contentEl.innerHTML = chapter.content_html;
+    contentEl.innerHTML = chapter.content_html.replace(
+      /background(?:-color)?\s*:\s*[^;"]+;?/gi,
+      ""
+    );
   } else {
     contentEl.classList.add("is-plain-text");
     contentEl.textContent = chapter.content || "";
