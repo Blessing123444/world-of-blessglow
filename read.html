@@ -246,6 +246,17 @@
   .chapter-content img.chapter-img-side { float: none; max-width: 100%; margin: 20px auto; }
   .reader-buttons button { flex: 1; }
 }
+ 
+  .reader-review-stars {
+  color: #f5d061;
+  letter-spacing: 2px;
+  text-shadow: 0 0 8px rgba(245, 208, 97, 0.35);
+}
+.reader-review-stars .star-dim {
+  color: #5c5544;
+  text-shadow: none;
+}
+
 </style>
 </head>
 
@@ -602,8 +613,8 @@ async function loadReviews(bookId) {
   }
   list.innerHTML = data.map(r => `
     <article class="review-item">
-      <strong>${esc(r.display_name || "Reader")}</strong> · <span>${"★".repeat(Number(r.rating) || 5)}</span>
-      <p style="margin:6px 0 0;color:var(--muted);">${esc(r.review_text || "")}</p>
+     <strong>${esc(r.display_name || "Reader")}</strong> · <span class="reader-review-stars" aria-label="${Math.max(0, Math.min(5, Number(r.rating) || 0))} out of 5 stars">${Array.from({ length: 5 }, (_, i) => i < Math.max(0, Math.min(5, Number(r.rating) || 0)) ? '★' : '<span class="star-dim">☆</span>').join('')}</span>
+     <p style="margin:6px 0 0;color:var(--muted);">${esc(r.review_text || "")}</p>
     </article>
   `).join("");
 }
