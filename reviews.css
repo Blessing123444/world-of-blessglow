@@ -176,6 +176,17 @@
   box-shadow: none !important;
   padding: 0 !important;
 }
+#book-reviews .review-stars,
+#book-reviews .review-stars span {
+  color: #f5d061;
+  text-shadow: 0 0 8px rgba(245, 208, 97, 0.35);
+}
+
+#book-reviews .review-stars .star-empty,
+#book-reviews .review-stars [data-empty="true"] {
+  color: #5c5544;
+  text-shadow: none;
+}
 
 /* READER REVIEWS HEADING */
 
