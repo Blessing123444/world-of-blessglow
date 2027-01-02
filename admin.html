@@ -2886,15 +2886,14 @@
             const stars = Math.max(0, Math.min(5, Number(r.rating) || 0));
             const bookLabel = bookTitlesBySlug[r.book_slug] || r.book_slug || 'Unknown book';
                         return `
+                         const starHTML = Array.from({ length: 5 }, (_, i) =>
+              `<span style="color:${i < stars ? '#f5d061' : '#5c5544'}">${i < stars ? '★' : '☆'}</span>`
+            ).join('');
+            return `
               <article class="item-card" data-id="${escapeHTML(r.id)}">
                 <h3>${escapeHTML(r.display_name || 'Reader')}</h3>
                 <p>${escapeHTML(bookLabel)}</p>
-                <p class="review-stars" aria-label="${stars} out of 5 stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</p>
-
-              <article class="item-card" data-id="${escapeHTML(r.id)}">
-                <h3>${escapeHTML(r.display_name || 'Reader')}</h3>
-                <p>${escapeHTML(bookLabel)}</p>
-                
+                <p class="review-stars" aria-label="${stars} out of 5 stars">${starHTML}</p>
                 ${statusBadge(r.deleted_at ? 'trash' : r.status)} <span class="hint">${escapeHTML(date)}</span>
                 <div class="review-answer">${escapeHTML(r.review_text || 'No written review.')}</div>
                 ${answerHTML}
